@@ -1,11 +1,8 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-
-function seeded(seed: number): number {
-  const x = Math.sin(seed * 91.3 + 17.7) * 43758.5453
-  return x - Math.floor(x)
-}
+import { OUTDOOR_POSITIONS } from '@/scene/outdoors/outdoorConfig'
+import { seededRandom } from '@/scene/outdoors/outdoorUtils'
 
 interface FlameSpec {
   x: number
@@ -52,11 +49,11 @@ export function Wildfire() {
   const flames = useMemo<FlameSpec[]>(() => {
     const colors = ['#ff551a', '#ff8822', '#ffd15c', '#e63314']
     return Array.from({ length: 14 }, (_, i) => ({
-      x: (seeded(i * 4 + 1) - 0.5) * 6.5,
-      z: (seeded(i * 4 + 2) - 0.5) * 5.0,
-      scale: 0.75 + seeded(i * 4 + 3) * 1.1,
-      speed: 2.8 + seeded(i * 4 + 4) * 2.4,
-      phase: seeded(i * 4 + 5) * Math.PI * 2,
+      x: (seededRandom(i * 4 + 1) - 0.5) * 6.5,
+      z: (seededRandom(i * 4 + 2) - 0.5) * 5.0,
+      scale: 0.75 + seededRandom(i * 4 + 3) * 1.1,
+      speed: 2.8 + seededRandom(i * 4 + 4) * 2.4,
+      phase: seededRandom(i * 4 + 5) * Math.PI * 2,
       color: new THREE.Color(colors[i % colors.length]),
     }))
   }, [])
@@ -64,12 +61,12 @@ export function Wildfire() {
   const embers = useMemo<EmberSpec[]>(
     () =>
       Array.from({ length: 16 }, (_, i) => ({
-        x: (seeded(i * 5 + 101) - 0.5) * 7.5,
-        z: (seeded(i * 5 + 102) - 0.5) * 6.0,
-        speed: 0.1 + seeded(i * 5 + 103) * 0.14,
-        drift: (seeded(i * 5 + 104) - 0.5) * 1.4,
-        phase: seeded(i * 5 + 105),
-        scale: 0.09 + seeded(i * 5 + 106) * 0.1,
+        x: (seededRandom(i * 5 + 101) - 0.5) * 7.5,
+        z: (seededRandom(i * 5 + 102) - 0.5) * 6.0,
+        speed: 0.1 + seededRandom(i * 5 + 103) * 0.14,
+        drift: (seededRandom(i * 5 + 104) - 0.5) * 1.4,
+        phase: seededRandom(i * 5 + 105),
+        scale: 0.09 + seededRandom(i * 5 + 106) * 0.1,
       })),
     [],
   )
@@ -77,11 +74,11 @@ export function Wildfire() {
   const smokes = useMemo<SmokeSpec[]>(() => {
     const colors = ['#3b2528', '#22212d', '#1b1d29', '#161824']
     return Array.from({ length: 14 }, (_, i) => ({
-      x: (seeded(i * 4 + 201) - 0.5) * 5.5,
-      z: (seeded(i * 4 + 202) - 0.5) * 4.5,
-      speed: 0.05 + seeded(i * 4 + 203) * 0.03,
+      x: (seededRandom(i * 4 + 201) - 0.5) * 5.5,
+      z: (seededRandom(i * 4 + 202) - 0.5) * 4.5,
+      speed: 0.05 + seededRandom(i * 4 + 203) * 0.03,
       phase: i / 14,
-      scale: 1.7 + seeded(i * 4 + 204) * 1.8,
+      scale: 1.7 + seededRandom(i * 4 + 204) * 1.8,
       color: new THREE.Color(colors[i % colors.length]),
     }))
   }, [])
@@ -158,7 +155,7 @@ export function Wildfire() {
   })
 
   return (
-    <group name="left-window-wildfire" position={[-40.5, 2.2, 54.0]}>
+    <group name="left-window-wildfire" position={OUTDOOR_POSITIONS.wildfire}>
       <group ref={glowGroupRef} position={[0, 2.4, 0]}>
         <mesh>
           <circleGeometry args={[5.2, 20]} />

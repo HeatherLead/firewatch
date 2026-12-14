@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { DayNightSnapshot } from '@/content/timeKeyframes'
+import { seededRandom } from '@/scene/outdoors/outdoorUtils'
 import { createSkyShaderMaterial } from '@/shaders/skyShader'
 
 interface SkySystemProps {
@@ -10,11 +11,6 @@ interface SkySystemProps {
 
 const SUN_CORE_COLOR = new THREE.Color('#fff5db')
 const MOON_CORE_COLOR = new THREE.Color('#f0f4ff')
-
-function seededRandom(seed: number): number {
-  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453
-  return x - Math.floor(x)
-}
 
 /**
  * Procedural sky dome, time-driven Sun & Moon whose apparent sizes vary naturally

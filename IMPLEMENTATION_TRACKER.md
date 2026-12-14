@@ -9,15 +9,15 @@
 
 ## A. Live Dashboard & Current Focus
 
-- **Current Phase:** Phase 2 (`NEEDS_REVIEW`) — Outdoors, Sky & Continuous 240s Day/Night Cycle
-- **Next Up:** Visual review of `2.1–2.4` (Morning / Afternoon / Evening / Night transitions + Iris Xe FPS), then **Phase 3 (Interaction & Camera Transitions)**
-- **Overall Progress:** `8 / 27` sub-phases done (`4` awaiting visual review) (`30%`)
+- **Current Phase:** Phase 2 Complete → Ready for **Phase 3 (Interaction & Camera Transitions)**
+- **Next Up:** `3.1 Interaction State Machine`, `3.2 GSAP Focus & Return Camera Flights`, `3.3 Hover Cues & Keyboard Navigation`, `3.4 Interactive Desk Lamp`
+- **Overall Progress:** `12 / 27` sub-phases done (`44%`)
 
 | Phase | Progress | Status |
 | --- | --- | --- |
 | **Phase 0:** Project Setup & Tracker | `4 / 4` | `DONE` |
 | **Phase 1:** Cabin Greybox & Seated Camera | `4 / 4` | `DONE` |
-| **Phase 2:** Outdoors, Sky & Day/Night Cycle | `4 / 4` built | `NEEDS_REVIEW` |
+| **Phase 2:** Outdoors, Sky & Day/Night Cycle | `4 / 4` | `DONE` |
 | **Phase 3:** Interaction & Camera Transitions | `0 / 4` | `TODO` |
 | **Phase 4:** Portfolio Content & UI Systems | `0 / 6` | `TODO` |
 | **Phase 5:** Art Pass & Visual Cohesion | `0 / 4` | `TODO` |
@@ -91,10 +91,10 @@
 ### Phase 2: Outdoors, Sky & Continuous Day/Night Cycle
 | ID | Sub-Phase | Status | Target Files | Done When |
 | --- | --- | --- | --- | --- |
-| `2.1` | Centralized 240s Clock & Keyframes | `NEEDS_REVIEW` | `src/systems/dayNightClock.ts`, `src/content/timeKeyframes.ts` | Zero-allocation `sampleDayNightState(t)` wraps seamlessly |
-| `2.2` | Procedural Sky Dome, Sun & Stars | `NEEDS_REVIEW` | `src/shaders/skyShader.ts`, `src/scene/outdoors/SkySystem.tsx` | Smooth gradient sky, moving sun disc, fading stars/moon |
-| `2.3` | Layered Firewatch Mountains & Pines | `NEEDS_REVIEW` | `src/scene/outdoors/Landscape.tsx` | 360° layered misty mountain ridges + 260 instanced pines (4 draw calls) |
-| `2.4` | Hybrid Dynamic Lighting Sync | `NEEDS_REVIEW` | `src/systems/SceneLighting.tsx` | Morning/Afternoon/Evening/Night flood cabin smoothly with zero jumps |
+| `2.1` | Centralized 240s Clock & Keyframes | `DONE` | `src/systems/dayNightClock.ts`, `src/content/timeKeyframes.ts` | Zero-allocation linear 4-phase `sampleDayNightState(t)` wraps seamlessly |
+| `2.2` | Procedural Sky Dome, Sun & Stars | `DONE` | `src/shaders/skyShader.ts`, `src/scene/outdoors/SkySystem.tsx` | Smooth gradient sky, size-varying sun & moon, fading stars |
+| `2.3` | Layered Firewatch Mountains, Trees & Landmarks | `DONE` | `src/shaders/mountainShader.ts`, `src/scene/outdoors/*` | Modularized `MountainLayers`, `SmallTrees`, `BigTrees`, `Animals`, `Waterfall`, `UtilityLine`, `Wildfire` |
+| `2.4` | Hybrid Dynamic Lighting Sync | `DONE` | `src/systems/SceneLighting.tsx` | Morning/Afternoon/Evening/Night flood cabin smoothly with zero jumps |
 
 ### Phase 3: Interaction System & Camera Transitions
 | ID | Sub-Phase | Status | Target Files | Done When |
@@ -161,8 +161,6 @@
   - Created master plans (`docs/implementation-plan.md`, `docs/project-setup-plan.md`, `docs/tracker-plan.md`).
   - Locked design decisions `DEC-01` through `DEC-05` based on user input.
   - Executed **Phase 0**: Scaffolded Vite + React 19 + TypeScript + Tailwind v4 + R3F 9 + Drei 10 + GSAP + Zustand + `d3-force` + Resend + `leva` + `r3f-perf`; created folder architecture, `.env.example`, `api/contact.ts` stub, `vercel.json`, and verified `npm run build` + `npm run lint` pass with 0 errors.
-- **2026-12-14 (Session 3 — Phase 2 Outdoors + CR-18 Optimization, Waterfall & Treeline Fix):**
-  - Optimized `MountainLayers.tsx` from ~4,440 triangles down to **912 triangles** (`slopeSteps = 2`, `segments = 76/84/68`) while preserving the 3 connected painterly mountain ranges.
-  - Replaced the distant watchtower in `OutdoorsObjects.tsx` with an animated cascading cliff **Waterfall** + falling foam streaks + plunge mist.
-  - Fixed `SmallTrees.tsx` by matching canvas aspect ratios (`4:1` / `5:1` to eliminate stretching) and switching from inverted-normal `MeshLambertMaterial` to time-of-day-tinted `MeshBasicMaterial` (`R = 30m` varied conifers + `R = 45m` far zig-zag ridge).
-  - **Your Action / Next Step:** Refresh `http://localhost:5173` and check the lower triangle count in `r3f-perf`, the waterfall, and the fixed tree silhouettes!
+- **2026-12-14 (Session 3 — Phase 2 Modular Refactor & Completion):**
+  - Refactored `src/scene/outdoors/` for clean reuse and readability: extracted `outdoorUtils.ts` (shared `seededRandom`, noise, `smoothMax`, `computeSegmentTransform3D`) and `outdoorConfig.ts` (centralized outdoor positions & mountain massif definitions); split `Animals.tsx` into `wildlife/{StagBluff, WolfCliff, BirdFlock}` and `OutdoorsObjects.tsx` into `Waterfall.tsx` & `UtilityLine.tsx`; removed unused `PineForestGroup.tsx`.
+  - Marked Phase 2 `DONE` (`12 / 27` sub-phases complete). Ready for **Phase 3 (Interaction & Camera Transitions)** (tree & waterfall visual polish queued for Phase 5 / art pass).

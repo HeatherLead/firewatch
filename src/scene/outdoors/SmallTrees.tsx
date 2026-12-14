@@ -2,14 +2,10 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { DayNightSnapshot } from '@/content/timeKeyframes'
+import { seededRandom } from '@/scene/outdoors/outdoorUtils'
 
 interface SmallTreesProps {
   snapshotRef: React.MutableRefObject<DayNightSnapshot>
-}
-
-function seeded(seed: number): number {
-  const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453
-  return x - Math.floor(x)
 }
 
 type TreeStyle = 'spruce' | 'alpine-fir' | 'cedar' | 'snag'
@@ -63,8 +59,8 @@ function drawAlpineFir(
   for (let i = 0; i < boughs; i++) {
     const t = i / (boughs - 1)
     const y = baseY - h * (0.9 - t * 0.68)
-    const spanR = w * (0.13 + t * 0.28) * (0.85 + seeded(seed + i) * 0.3)
-    const spanL = w * (0.13 + t * 0.28) * (0.85 + seeded(seed + i + 10) * 0.3)
+    const spanR = w * (0.13 + t * 0.28) * (0.85 + seededRandom(seed + i) * 0.3)
+    const spanL = w * (0.13 + t * 0.28) * (0.85 + seededRandom(seed + i + 10) * 0.3)
     ctx.beginPath()
     ctx.moveTo(cx, y - h * 0.045)
     ctx.lineTo(cx + spanR, y + h * 0.045)
@@ -138,7 +134,7 @@ function drawTreeByStyle(
   if (style === 'spruce') drawSpruce(ctx, cx, baseY, h, w)
   else if (style === 'alpine-fir') drawAlpineFir(ctx, cx, baseY, h, w, seed)
   else if (style === 'cedar') drawCedar(ctx, cx, baseY, h, w)
-  else drawSnag(ctx, cx, baseY, h, w, seeded(seed + 9) > 0.5 ? 1 : -1)
+  else drawSnag(ctx, cx, baseY, h, w, seededRandom(seed + 9) > 0.5 ? 1 : -1)
 }
 
 /** Aspect-matched 4:1 texture (1024x256) for crisp unstretched mid-distance pine silhouettes. */
@@ -167,9 +163,9 @@ function createMidTreelineTexture(): THREE.CanvasTexture {
     ]
     const count = 68
     for (let i = 0; i < count; i++) {
-      const cx = (i / count) * width + (seeded(i * 3 + 1) - 0.5) * 14
-      const style = styles[Math.floor(seeded(i * 7 + 5) * styles.length)]
-      const treeH = height * (0.32 + seeded(i * 3 + 2) * 0.52)
+      const cx = (i / count) * width + (seededRandom(i * 3 + 1) - 0.5) * 14
+      const style = styles[Math.floor(seededRandom(i * 7 + 5) * styles.length)]
+      const treeH = height * (0.32 + seededRandom(i * 3 + 2) * 0.52)
       const treeW = treeH * (style === 'alpine-fir' ? 0.28 : 0.36)
       const baseY = height * 0.91
 
@@ -207,8 +203,8 @@ function createFarZigZagTexture(): THREE.CanvasTexture {
     for (let i = 0; i <= spikes; i++) {
       const x = i * step
       const ridgeWave = Math.sin((i / spikes) * Math.PI * 6) * 0.14
-      const tipY = height * (0.36 + ridgeWave + seeded(i * 11 + 3) * 0.24)
-      const notchY = tipY + height * (0.12 + seeded(i * 11 + 7) * 0.1)
+      const tipY = height * (0.36 + ridgeWave + seededRandom(i * 11 + 3) * 0.24)
+      const notchY = tipY + height * (0.12 + seededRandom(i * 11 + 7) * 0.1)
       ctx.lineTo(x, tipY)
       ctx.lineTo(x + step * 0.5, notchY)
     }
