@@ -40,6 +40,7 @@
 | `CR-01` | 2026-12-14 | Pinboard styled as an Obsidian-style graph where **pushpins** are nodes connected by **strings**, with **sticky notes, images, and links** attached to pins | Phase 4 (`4.2`) | `APPROVED` | Incorporated into `implementation-plan.md` & `DEC-01` |
 | `CR-02` | 2026-12-14 | Watchtower loading screen zooming into the cabin window into the seated camera view | Phase 6 (`6.1`) | `APPROVED` | Using instant-load 2D layered parallax SVG watchtower zooming into the 3D window (`DEC-02`) |
 | `CR-03` | 2026-12-14 | Corner HUD time-of-day control so visitors can preview Morning, Afternoon, Evening, Night immediately | Phase 6 (`6.3`) | `APPROVED` | Incorporated (`DEC-03`) |
+| `CR-04` | 2026-12-14 | Live `/tracker` dashboard route reading `IMPLEMENTATION_TRACKER.md` in real time | Phase 0 (`0.4`) | `DONE` | Built lazy-loaded `TrackerDashboard` + `parseTrackerMarkdown` with Vite `?raw` HMR |
 
 ---
 
