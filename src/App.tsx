@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import { Leva } from 'leva'
 import { Perf } from 'r3f-perf'
 import { LookoutScene } from '@/scene/LookoutScene'
+import { SEATED_CAMERA_POSITION } from '@/content/cameraPresets'
 import { usePortfolioStore } from '@/stores/usePortfolioStore'
 
 const TrackerDashboard = lazy(() =>
@@ -55,7 +56,7 @@ export function App() {
       <Canvas
         shadows={quality === 'high'}
         dpr={quality === 'high' ? [1, 1.5] : [1, 1]}
-        camera={{ position: [0, 1.8, 4], fov: 50, near: 0.1, far: 250 }}
+        camera={{ position: SEATED_CAMERA_POSITION, fov: 56, near: 0.08, far: 250 }}
         gl={{ antialias: quality === 'high', powerPreference: 'high-performance' }}
       >
         <Suspense fallback={null}>
@@ -65,7 +66,9 @@ export function App() {
       </Canvas>
 
       <div className="absolute bottom-4 left-4 flex items-center gap-3 rounded-lg border border-amber-300/20 bg-[#1b1218]/80 px-3 py-2 text-xs text-amber-100/85 backdrop-blur-sm">
-        <span className="pointer-events-none">Phase 0 Setup Ready — Cabin Greybox starts in Phase 1</span>
+        <span className="pointer-events-none">
+          Phase 1 Greybox — Move mouse to look around (~180°)
+        </span>
         {showDebug && (
           <button
             type="button"

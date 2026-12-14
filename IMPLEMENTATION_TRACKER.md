@@ -9,14 +9,14 @@
 
 ## A. Live Dashboard & Current Focus
 
-- **Current Phase:** Phase 0 Complete → Ready for **Phase 1 (Cabin Greybox & Seated Camera)**
-- **Next Up:** `1.1 Cabin Shell & Proportions` + `1.2 Prop Greybox Layout` + `1.3 Seated Mouse-Look Camera Rig`
-- **Overall Progress:** `4 / 27` sub-phases complete (`15%`)
+- **Current Phase:** Phase 1 (`NEEDS_REVIEW`) — Cabin Greybox & Seated Camera built
+- **Next Up:** Visual review of `1.1–1.4` on Iris Xe (`localhost:5173`), then **Phase 2 (Outdoors, Sky & Day/Night Cycle)**
+- **Overall Progress:** `4 / 27` sub-phases done (`4` awaiting visual review) (`15%`)
 
 | Phase | Progress | Status |
 | --- | --- | --- |
 | **Phase 0:** Project Setup & Tracker | `4 / 4` | `DONE` |
-| **Phase 1:** Cabin Greybox & Seated Camera | `0 / 4` | `TODO` |
+| **Phase 1:** Cabin Greybox & Seated Camera | `4 / 4` built | `NEEDS_REVIEW` |
 | **Phase 2:** Outdoors, Sky & Day/Night Cycle | `0 / 4` | `TODO` |
 | **Phase 3:** Interaction & Camera Transitions | `0 / 4` | `TODO` |
 | **Phase 4:** Portfolio Content & UI Systems | `0 / 6` | `TODO` |
@@ -41,6 +41,12 @@
 | `CR-02` | 2026-12-14 | Watchtower loading screen zooming into the cabin window into the seated camera view | Phase 6 (`6.1`) | `APPROVED` | Using instant-load 2D layered parallax SVG watchtower zooming into the 3D window (`DEC-02`) |
 | `CR-03` | 2026-12-14 | Corner HUD time-of-day control so visitors can preview Morning, Afternoon, Evening, Night immediately | Phase 6 (`6.3`) | `APPROVED` | Incorporated (`DEC-03`) |
 | `CR-04` | 2026-12-14 | Live `/tracker` dashboard route reading `IMPLEMENTATION_TRACKER.md` in real time | Phase 0 (`0.4`) | `DONE` | Built lazy-loaded `TrackerDashboard` + `parseTrackerMarkdown` with Vite `?raw` HMR |
+| `CR-05` | 2026-12-14 | 2-pane front window (75% height), windows on right & back walls, desk flush to front wall, Experience Map moved to front-right pier, Pinboard connecting strings, and first-person right-hand pointer | Phase 1 (`1.1–1.3`) | `DONE` | Implemented in `CabinShell`, `GreyboxProps`, `VisitorHand`, and `cameraPresets` |
+| `CR-06` | 2026-12-14 | Left-wall cabin door before Pinboard, desk anchored to left-front corner, horizontal stacked Project Books, and back-right corner bed | Phase 1 (`1.1–1.3`) | `DONE` | Implemented and expanded under `CR-07` |
+| `CR-07` | 2026-12-14 | Double cabin size (`7.6m × 6.4m × 3.1m`), scale desk/props and both boards to `0.68x` | Phase 1 (`1.1–1.3`) | `DONE` | Superseded/refined by `CR-08` |
+| `CR-08` | 2026-12-14 | Resize cabin to `0.7x` (`5.4m × 4.5m × 2.75m`), move door to front-right wall, halve window widths, front wall layout `2-pane window → board → window`, add left-wall window where door was | Phase 1 (`1.1–1.3`) | `DONE` | Implemented across `CabinShell`, `GreyboxProps`, and `cameraPresets` |
+| `CR-09` | 2026-12-14 | Add back-wall kitchenette/stove, small couch beside desk (with door swing clearance), bed corner shelf, bedside chair, and lock eyeHeight `1.19` / maxYaw `115°` | Phase 1 (`1.1–1.3`) | `DONE` | Refined under `CR-10` |
+| `CR-10` | 2026-12-14 | Move chair to space next to right-wall door, lengthen couch (`1.8m`), build Firewatch-style kitchen (potbelly stove + flue, white stove, cream counter/sink, water jug, high window shelf) + center wooden table (`[0, 0, 0.05]`) | Phase 1 (`1.1–1.3`) | `NEEDS_REVIEW` | Updated `CabinFurniture.tsx` and centered rug under table in `CabinShell.tsx` |
 
 ---
 
@@ -69,10 +75,10 @@
 ### Phase 1: Cabin Greybox & Seated Camera
 | ID | Sub-Phase | Status | Target Files | Done When |
 | --- | --- | --- | --- | --- |
-| `1.1` | Cabin Shell & Proportions | `TODO` | `src/scene/room/CabinShell.tsx` | Walls, floor, ceiling beams, window frame, and desk feel cozy and clip-free |
-| `1.2` | Prop Greybox Layout | `TODO` | `src/scene/objects/GreyboxProps.tsx` | Pinboard, Map, Books, Lamp, and Quill/Paper blocks sit naturally in view |
-| `1.3` | Seated Mouse-Look Camera Rig | `TODO` | `src/systems/CameraRig.tsx` | Smooth damped ~180° yaw, clamped pitch, plus mobile touch drag |
-| `1.4` | Baseline Lighting & Iris Xe FPS Check | `TODO` | `src/scene/LookoutScene.tsx` | 60 FPS verified on Intel Iris Xe |
+| `1.1` | Cabin Shell & Proportions | `NEEDS_REVIEW` | `src/scene/room/CabinShell.tsx` | Walls, floor, ceiling beams, window frame, balcony rail, and desk feel cozy and clip-free |
+| `1.2` | Prop Greybox Layout | `NEEDS_REVIEW` | `src/scene/objects/GreyboxProps.tsx` | Pinboard, Map, Books, Lamp, and Quill/Paper blocks sit naturally in view |
+| `1.3` | Seated Mouse-Look Camera Rig | `NEEDS_REVIEW` | `src/systems/CameraRig.tsx` | Smooth damped ~180° yaw, clamped pitch, plus mobile touch drag |
+| `1.4` | Baseline Lighting & Iris Xe FPS Check | `NEEDS_REVIEW` | `src/scene/LookoutScene.tsx` | 60 FPS verified on Intel Iris Xe |
 
 ### Phase 2: Outdoors, Sky & Continuous Day/Night Cycle
 | ID | Sub-Phase | Status | Target Files | Done When |
@@ -147,4 +153,6 @@
   - Created master plans (`docs/implementation-plan.md`, `docs/project-setup-plan.md`, `docs/tracker-plan.md`).
   - Locked design decisions `DEC-01` through `DEC-05` based on user input.
   - Executed **Phase 0**: Scaffolded Vite + React 19 + TypeScript + Tailwind v4 + R3F 9 + Drei 10 + GSAP + Zustand + `d3-force` + Resend + `leva` + `r3f-perf`; created folder architecture, `.env.example`, `api/contact.ts` stub, `vercel.json`, and verified `npm run build` + `npm run lint` pass with 0 errors.
-  - **Your Action / Next Step:** Run `npm run dev` to verify the starter WebGL scene + `r3f-perf` overlay on your Iris Xe laptop (`http://localhost:5173`), and confirm when you are ready to begin **Phase 1 (Cabin Greybox & Seated Camera)**.
+- **2026-12-14 (Session 2 — Phase 1 Greybox + CR-10 Firewatch Kitchen & Layout):**
+  - Moved the reading chair to the open wall space next to the right-wall door (`[2.24, 0, -0.45]`), lengthened the 3-cushion couch to `1.8m` (`[0.12, 0, -1.86]`) while preserving `1.68m` door swing clearance, and built a Firewatch-inspired kitchen along the back window (`Z = 1.94`: potbelly stove + chimney pipe, cream cabin stove/oven with red dish towel & kettle, long cream counter/sink + green water cooler jug, and high window shelf) plus a kitchen prep table (`[0.18, 0, 0.86]`) in front of it.
+  - **Your Action / Next Step:** Refresh `http://localhost:5173` and inspect the back-window kitchen, kitchen table, longer couch, and door-side chair before we move to Phase 2.
