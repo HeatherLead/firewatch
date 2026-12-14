@@ -61,7 +61,7 @@ export function Pinboard() {
       rotation={[0, Math.PI / 2, 0]}
       scale={CABIN_DIMS.propScale}
     >
-      <InteractiveWrapper target="pinboard" label="Pinboard · About & Links" hintPosition={[0, 0.52, 0.05]}>
+      <InteractiveWrapper target="pinboard" label="Pinboard · About & Links">
         <mesh castShadow>
           <boxGeometry args={[1.22, 0.84, 0.04]} />
           <meshStandardMaterial color={CABIN_PALETTE.darkWood} roughness={0.82} />

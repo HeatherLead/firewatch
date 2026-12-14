@@ -5,20 +5,20 @@ import { usePortfolioStore } from '@/stores/usePortfolioStore'
 
 const NO_RAYCAST = () => null
 
+const SECONDARY_FINGERS = [
+  { x: -0.002, len: 0.042, y: -0.008 },
+  { x: 0.015, len: 0.038, y: -0.01 },
+  { x: 0.029, len: 0.03, y: -0.012 },
+] as const
+
 /**
  * Stylized low-poly right hand attached in camera space.
- * - In `idle`: index fingertip tracks the pointer as an in-world cursor.
- * - During book grab (`bookStage === 'grabbing'`): reaches out onto the desk to grab & place the book.
- * - In other focused states: tucks gently below view so it doesn't obstruct reading.
+ * Reads store transiently inside `useFrame` for zero unnecessary React re-renders.
  */
 export function VisitorHand() {
   const anchorRef = useRef<THREE.Group>(null)
   const handRef = useRef<THREE.Group>(null)
-
-  const status = usePortfolioStore((s) => s.status)
-  const activeTarget = usePortfolioStore((s) => s.activeTarget)
-  const bookStage = usePortfolioStore((s) => s.bookStage)
-  const hoveredTarget = usePortfolioStore((s) => s.hoveredTarget)
+  const tipMatRef = useRef<THREE.MeshStandardMaterial>(null)
 
   const smoothedOffset = useRef(new THREE.Vector3(0.18, -0.18, -0.44))
   const aimPointLocal = useRef(new THREE.Vector3(0, 0, -2.5))
@@ -27,11 +27,14 @@ export function VisitorHand() {
   const lookMatrix = useRef(new THREE.Matrix4())
   const targetQuat = useRef(new THREE.Quaternion())
   const reachFactor = useRef(1)
+  const tipGlow = useRef(0.15)
 
   useFrame((state, delta) => {
     const anchor = anchorRef.current
     const hand = handRef.current
     if (!anchor || !hand) return
+
+    const { status, activeTarget, bookStage, hoveredTarget } = usePortfolioStore.getState()
 
     anchor.position.copy(state.camera.position)
     anchor.quaternion.copy(state.camera.quaternion)
@@ -39,6 +42,11 @@ export function VisitorHand() {
     const isGrabbingBook = activeTarget === 'books' && bookStage === 'grabbing'
     const desiredReach = status === 'idle' ? 1 : isGrabbingBook ? 0.95 : 0
     reachFactor.current = THREE.MathUtils.damp(reachFactor.current, desiredReach, 7, delta)
+
+    tipGlow.current = THREE.MathUtils.damp(tipGlow.current, hoveredTarget ? 0.65 : 0.15, 12, delta)
+    if (tipMatRef.current) {
+      tipMatRef.current.emissiveIntensity = tipGlow.current
+    }
 
     const px = THREE.MathUtils.clamp(state.pointer.x, -1, 1)
     const py = THREE.MathUtils.clamp(state.pointer.y, -1, 1)
@@ -48,7 +56,6 @@ export function VisitorHand() {
     let targetZ: number
 
     if (isGrabbingBook) {
-      // Reach forward toward the book placement spot in front of the zoomed camera
       const swing = Math.sin(state.clock.elapsedTime * 5.2) * 0.025
       targetX = 0.04 + swing
       targetY = -0.15
@@ -102,19 +109,16 @@ export function VisitorHand() {
             <mesh position={[0, 0, -0.062]} raycast={NO_RAYCAST}>
               <sphereGeometry args={[0.009, 10, 10]} />
               <meshStandardMaterial
+                ref={tipMatRef}
                 color="#ffd2a6"
                 emissive="#ff9f43"
-                emissiveIntensity={hoveredTarget ? 0.65 : 0.15}
+                emissiveIntensity={0.15}
                 roughness={0.5}
               />
             </mesh>
           </group>
 
-          {[
-            { x: -0.002, len: 0.042, y: -0.008 },
-            { x: 0.015, len: 0.038, y: -0.01 },
-            { x: 0.029, len: 0.03, y: -0.012 },
-          ].map((f, idx) => (
+          {SECONDARY_FINGERS.map((f, idx) => (
             <mesh
               key={idx}
               position={[f.x, f.y, -0.045]}

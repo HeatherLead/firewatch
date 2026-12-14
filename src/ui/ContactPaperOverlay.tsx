@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { CONTACT_FOLD_DURATION_MS } from '@/scene/objects/contact/contactConstants'
 import { usePortfolioStore, type ContactField } from '@/stores/usePortfolioStore'
 
 function wait(ms: number) {
@@ -48,7 +49,7 @@ export function ContactPaperOverlay() {
     setContactStage('folding')
 
     if (!hasContent) {
-      await wait(2050)
+      await wait(CONTACT_FOLD_DURATION_MS)
       setStatusNote('Paper folded, placed in envelope & stamped (preview mode).')
       setContactStage('sent')
       return
@@ -67,7 +68,7 @@ export function ContactPaperOverlay() {
             website,
           }),
         }),
-        wait(2050),
+        wait(CONTACT_FOLD_DURATION_MS),
       ])
 
       if (response.status === 404 || response.status === 503) {
@@ -79,7 +80,7 @@ export function ContactPaperOverlay() {
         return
       }
     } catch {
-      await wait(2050)
+      await wait(CONTACT_FOLD_DURATION_MS)
       nextNote = 'Folded, enveloped & stamped locally.'
     }
 

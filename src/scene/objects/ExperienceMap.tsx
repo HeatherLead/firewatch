@@ -28,7 +28,7 @@ export function ExperienceMap() {
       position={STATION_POSITIONS.experienceMap}
       scale={CABIN_DIMS.propScale}
     >
-      <InteractiveWrapper target="map" label="Experience Map · Career Trail" hintPosition={[0, 0.52, 0.05]}>
+      <InteractiveWrapper target="map" label="Experience Map · Career Trail">
         <mesh castShadow>
           <boxGeometry args={[1.18, 0.84, 0.04]} />
           <meshStandardMaterial color={CABIN_PALETTE.darkWood} roughness={0.82} />

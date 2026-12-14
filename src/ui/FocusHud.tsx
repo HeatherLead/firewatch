@@ -23,11 +23,20 @@ const SHORT_LABELS: Record<FocusableTarget, string> = {
 export function FocusHud() {
   const status = usePortfolioStore((s) => s.status)
   const activeTarget = usePortfolioStore((s) => s.activeTarget)
+  const hoveredTarget = usePortfolioStore((s) => s.hoveredTarget)
   const hoveredLabel = usePortfolioStore((s) => s.hoveredLabel)
   const lampOn = usePortfolioStore((s) => s.lampOn)
   const focusTarget = usePortfolioStore((s) => s.focusTarget)
   const requestReturn = usePortfolioStore((s) => s.requestReturn)
   const toggleLamp = usePortfolioStore((s) => s.toggleLamp)
+
+  // Single centralized pointer cursor manager for all interactive 3D objects
+  useEffect(() => {
+    document.body.style.cursor = hoveredTarget ? 'pointer' : 'auto'
+    return () => {
+      document.body.style.cursor = 'auto'
+    }
+  }, [hoveredTarget])
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

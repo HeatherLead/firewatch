@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import {
@@ -10,17 +10,14 @@ import {
 interface InteractiveWrapperProps {
   target: InteractiveTarget
   label: string
-  hintPosition?: [number, number, number]
   alwaysInteractive?: boolean
   onActivate?: () => void
   children: ReactNode
 }
 
 /**
- * Wraps an interactive 3D station with:
- * - Pointer hover tracking & cursor state
- * - Subtle damped hover scale feedback
- * - Updates store hoveredLabel for the compact top-middle HUD pill
+ * Wraps an interactive 3D station with unified pointer hover tracking,
+ * subtle damped scale feedback, and top-middle HUD label dispatch.
  */
 export function InteractiveWrapper({
   target,
@@ -39,13 +36,6 @@ export function InteractiveWrapper({
 
   const canInteract = alwaysInteractive || status === 'idle'
   const isHovered = hoveredTarget === target && canInteract
-
-  useEffect(() => {
-    document.body.style.cursor = isHovered ? 'pointer' : 'auto'
-    return () => {
-      document.body.style.cursor = 'auto'
-    }
-  }, [isHovered])
 
   useFrame((_, delta) => {
     if (!groupRef.current) return

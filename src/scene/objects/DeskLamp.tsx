@@ -49,7 +49,6 @@ export function DeskLamp() {
       <InteractiveWrapper
         target="lamp"
         label={lampOn ? 'Turn Lamp Off' : 'Turn Lamp On'}
-        hintPosition={[-0.1, 0.56, 0.05]}
         alwaysInteractive
         onActivate={toggleLamp}
       >
