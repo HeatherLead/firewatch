@@ -1,22 +1,31 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
+import gsap from 'gsap'
 import { useControls } from 'leva'
 import * as THREE from 'three'
-import { SEATED_CAMERA_POSITION } from '@/content/cameraPresets'
+import {
+  CAMERA_FOCUS_PRESETS,
+  SEATED_CAMERA_POSITION,
+} from '@/content/cameraPresets'
 import { usePortfolioStore } from '@/stores/usePortfolioStore'
 
 const DEFAULT_MAX_YAW = THREE.MathUtils.degToRad(115)
 const DEFAULT_MAX_PITCH = THREE.MathUtils.degToRad(20)
 const DEFAULT_MIN_PITCH = THREE.MathUtils.degToRad(-28)
 const BASE_PITCH_OFFSET = THREE.MathUtils.degToRad(-4)
+const UP_VEC = new THREE.Vector3(0, 1, 0)
 
 /**
- * Fixed-seat camera rig with frame-rate-independent mouse-look damping
- * and touch-drag support for mobile devices.
+ * Seated camera rig combining:
+ * - Frame-rate-independent mouse-look & touch-drag damping in `idle` state
+ * - Smooth GSAP position + quaternion slerp flights for focusing/returning stations
  */
 export function CameraRig() {
   const gl = useThree((s) => s.gl)
   const status = usePortfolioStore((s) => s.status)
+  const activeTarget = usePortfolioStore((s) => s.activeTarget)
+  const markFocused = usePortfolioStore((s) => s.markFocused)
+  const completeReturn = usePortfolioStore((s) => s.completeReturn)
 
   const { eyeHeight, damping, maxYawDeg } = useControls(
     'Seated Camera',
@@ -28,6 +37,7 @@ export function CameraRig() {
     { collapsed: true },
   )
 
+  const cameraRef = useRef<THREE.Camera | null>(null)
   const initialized = useRef(false)
   const currentYaw = useRef(0)
   const currentPitch = useRef(BASE_PITCH_OFFSET)
@@ -36,6 +46,11 @@ export function CameraRig() {
   const lastTouch = useRef({ x: 0, y: 0 })
   const touchTargetYaw = useRef(0)
   const touchTargetPitch = useRef(BASE_PITCH_OFFSET)
+
+  // Saved idle camera state & GSAP tween handle
+  const savedIdlePos = useRef(new THREE.Vector3(...SEATED_CAMERA_POSITION))
+  const savedIdleQuat = useRef(new THREE.Quaternion())
+  const tweenRef = useRef<gsap.core.Tween | null>(null)
 
   useEffect(() => {
     const dom = gl.domElement
@@ -89,7 +104,75 @@ export function CameraRig() {
     }
   }, [gl, maxYawDeg])
 
+  // Drive GSAP focus & return transitions cleanly outside React render
+  useEffect(() => {
+    const cam = cameraRef.current
+    if (!cam) return
+
+    if (status === 'flying' && activeTarget) {
+      tweenRef.current?.kill()
+
+      const preset = CAMERA_FOCUS_PRESETS[activeTarget]
+      const fromPos = cam.position.clone()
+      const fromQuat = cam.quaternion.clone()
+
+      savedIdlePos.current.copy(fromPos)
+      savedIdleQuat.current.copy(fromQuat)
+
+      const targetPos = new THREE.Vector3(...preset.position)
+      const lookAtPos = new THREE.Vector3(...preset.lookAt)
+      const lookMat = new THREE.Matrix4().lookAt(targetPos, lookAtPos, UP_VEC)
+      const targetQuat = new THREE.Quaternion().setFromRotationMatrix(lookMat)
+
+      const proxy = { t: 0 }
+      tweenRef.current = gsap.to(proxy, {
+        t: 1,
+        duration: 1.05,
+        ease: 'power3.inOut',
+        onUpdate: () => {
+          cam.position.lerpVectors(fromPos, targetPos, proxy.t)
+          cam.quaternion.copy(fromQuat).slerp(targetQuat, proxy.t)
+        },
+        onComplete: () => {
+          tweenRef.current = null
+          markFocused()
+        },
+      })
+    } else if (status === 'returning') {
+      tweenRef.current?.kill()
+
+      const fromPos = cam.position.clone()
+      const fromQuat = cam.quaternion.clone()
+      const targetPos = savedIdlePos.current.clone()
+      const targetQuat = savedIdleQuat.current.clone()
+
+      const proxy = { t: 0 }
+      tweenRef.current = gsap.to(proxy, {
+        t: 1,
+        duration: 0.95,
+        ease: 'power3.inOut',
+        onUpdate: () => {
+          cam.position.lerpVectors(fromPos, targetPos, proxy.t)
+          cam.quaternion.copy(fromQuat).slerp(targetQuat, proxy.t)
+        },
+        onComplete: () => {
+          cam.rotation.order = 'YXZ'
+          tweenRef.current = null
+          completeReturn()
+        },
+      })
+    }
+
+    return () => {
+      if (status === 'idle') {
+        tweenRef.current?.kill()
+      }
+    }
+  }, [status, activeTarget, markFocused, completeReturn])
+
   useFrame((state, delta) => {
+    cameraRef.current = state.camera
+
     if (!initialized.current) {
       state.camera.rotation.order = 'YXZ'
       initialized.current = true

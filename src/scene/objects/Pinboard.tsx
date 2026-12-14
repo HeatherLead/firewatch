@@ -5,6 +5,7 @@ import {
   STATION_POSITIONS,
   computeSegment2D,
 } from '@/scene/cabinConfig'
+import { InteractiveWrapper } from '@/scene/objects/InteractiveWrapper'
 
 interface PinNode {
   id: string
@@ -60,39 +61,41 @@ export function Pinboard() {
       rotation={[0, Math.PI / 2, 0]}
       scale={CABIN_DIMS.propScale}
     >
-      <mesh castShadow>
-        <boxGeometry args={[1.22, 0.84, 0.04]} />
-        <meshStandardMaterial color={CABIN_PALETTE.darkWood} roughness={0.82} />
-      </mesh>
-      <mesh position={[0, 0, 0.015]} receiveShadow>
-        <boxGeometry args={[1.12, 0.74, 0.02]} />
-        <meshStandardMaterial color={CABIN_PALETTE.cork} roughness={0.95} />
-      </mesh>
-
-      {STICKY_NOTES.map((note, idx) => (
-        <mesh key={idx} position={note.pos} rotation={[0, 0, note.rotZ]}>
-          <boxGeometry args={note.size} />
-          <meshStandardMaterial color={note.color} roughness={0.84} />
+      <InteractiveWrapper target="pinboard" label="Pinboard · About & Links" hintPosition={[0, 0.52, 0.05]}>
+        <mesh castShadow>
+          <boxGeometry args={[1.22, 0.84, 0.04]} />
+          <meshStandardMaterial color={CABIN_PALETTE.darkWood} roughness={0.82} />
         </mesh>
-      ))}
-
-      {pinStrings.map((seg, idx) => (
-        <mesh
-          key={`pin-str-${idx}`}
-          position={[seg.mx, seg.my, 0.038]}
-          rotation={[0, 0, seg.angle + Math.PI / 2]}
-        >
-          <cylinderGeometry args={[0.0028, 0.0028, seg.length, 6]} />
-          <meshStandardMaterial color={seg.color} roughness={0.7} />
+        <mesh position={[0, 0, 0.015]} receiveShadow>
+          <boxGeometry args={[1.12, 0.74, 0.02]} />
+          <meshStandardMaterial color={CABIN_PALETTE.cork} roughness={0.95} />
         </mesh>
-      ))}
 
-      {PIN_NODES.map((pin) => (
-        <mesh key={pin.id} position={[pin.x, pin.y, 0.044]}>
-          <sphereGeometry args={[0.018, 12, 12]} />
-          <meshStandardMaterial color={pin.color} roughness={0.4} />
-        </mesh>
-      ))}
+        {STICKY_NOTES.map((note, idx) => (
+          <mesh key={idx} position={note.pos} rotation={[0, 0, note.rotZ]}>
+            <boxGeometry args={note.size} />
+            <meshStandardMaterial color={note.color} roughness={0.84} />
+          </mesh>
+        ))}
+
+        {pinStrings.map((seg, idx) => (
+          <mesh
+            key={`pin-str-${idx}`}
+            position={[seg.mx, seg.my, 0.038]}
+            rotation={[0, 0, seg.angle + Math.PI / 2]}
+          >
+            <cylinderGeometry args={[0.0028, 0.0028, seg.length, 6]} />
+            <meshStandardMaterial color={seg.color} roughness={0.7} />
+          </mesh>
+        ))}
+
+        {PIN_NODES.map((pin) => (
+          <mesh key={pin.id} position={[pin.x, pin.y, 0.044]}>
+            <sphereGeometry args={[0.018, 12, 12]} />
+            <meshStandardMaterial color={pin.color} roughness={0.4} />
+          </mesh>
+        ))}
+      </InteractiveWrapper>
     </group>
   )
 }

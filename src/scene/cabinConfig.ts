@@ -50,7 +50,7 @@ export const STATION_POSITIONS = {
   chair: [-1.78, 0, -1.0] as [number, number, number],
   pinboard: [-2.68, 1.48, -1.06] as [number, number, number],
   experienceMap: [-0.07, 1.54, -2.23] as [number, number, number],
-  projectBooks: [-1.38, 0.728, -1.89] as [number, number, number],
+  projectBooks: [-1.38, 0.728, -2.04] as [number, number, number],
   deskLamp: [-1.14, 0.728, -2.04] as [number, number, number],
   contactDesk: [-2.08, 0.728, -1.86] as [number, number, number],
   couch: [0.12, 0, -1.86] as [number, number, number],

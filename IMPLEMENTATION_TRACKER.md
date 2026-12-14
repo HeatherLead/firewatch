@@ -9,16 +9,16 @@
 
 ## A. Live Dashboard & Current Focus
 
-- **Current Phase:** Phase 2 Complete → Ready for **Phase 3 (Interaction & Camera Transitions)**
-- **Next Up:** `3.1 Interaction State Machine`, `3.2 GSAP Focus & Return Camera Flights`, `3.3 Hover Cues & Keyboard Navigation`, `3.4 Interactive Desk Lamp`
-- **Overall Progress:** `12 / 27` sub-phases done (`44%`)
+- **Current Phase:** Phase 3 (`NEEDS_REVIEW`) — Interaction System & Camera Transitions built
+- **Next Up:** Visual check of hover cues, GSAP focus/return flights, keyboard `1–4` / `Esc`, and Lamp toggle (`L`), then **Phase 4 (Portfolio Content & UI Systems)**
+- **Overall Progress:** `12 / 27` sub-phases done (`4` awaiting visual review) (`44%`)
 
 | Phase | Progress | Status |
 | --- | --- | --- |
 | **Phase 0:** Project Setup & Tracker | `4 / 4` | `DONE` |
 | **Phase 1:** Cabin Greybox & Seated Camera | `4 / 4` | `DONE` |
 | **Phase 2:** Outdoors, Sky & Day/Night Cycle | `4 / 4` | `DONE` |
-| **Phase 3:** Interaction & Camera Transitions | `0 / 4` | `TODO` |
+| **Phase 3:** Interaction & Camera Transitions | `4 / 4` built | `NEEDS_REVIEW` |
 | **Phase 4:** Portfolio Content & UI Systems | `0 / 6` | `TODO` |
 | **Phase 5:** Art Pass & Visual Cohesion | `0 / 4` | `TODO` |
 | **Phase 6:** Loading Intro, Audio & Launch | `0 / 6` | `TODO` |
@@ -55,6 +55,8 @@
 | `CR-16` | 2026-12-14 | Replace isolated mountain pyramids with 2 smooth sculpted Firewatch ridge silhouette layers (`R = 58m, 92m`) featuring painted sunlit/shaded ridge facets and intentional side peaks with open center valley saddles | Phase 2 (`2.3`) | `DONE` | Superseded by true 3D connected painterly terrain under `CR-17` |
 | `CR-17` | 2026-12-14 | Redesign mountains as 3 connected 3D faceted Firewatch mountain range bands with asymmetrical massifs, sharp ridgelines, deep valleys, and a custom painterly atmospheric perspective + valley-mist GLSL shader (`mountainShader.ts`) | Phase 2 (`2.3`) | `DONE` | Optimized & refined under `CR-18` |
 | `CR-18` | 2026-12-14 | Cut `MountainLayers` triangles by ~80% (~912 tris across 3 ranges), replace distant watchtower with an animated cascading cliff `Waterfall`, and fix `SmallTrees` aspect ratio + day/night `MeshBasicMaterial` tinting | Phase 2 (`2.3`) | `NEEDS_REVIEW` | Updated `MountainLayers.tsx`, `OutdoorsObjects.tsx`, `SmallTrees.tsx`, `Landscape.tsx` |
+| `CR-19` | 2026-12-14 | Make `ProjectBooks` dynamic & individually clickable with printed project spines + right-hand grab/lift/open animation + `BookReaderOverlay`; add live 3D quill writing animation + `ContactPaperOverlay` + Enter/Send parchment-to-envelope fold & red wax seal | Phase 3 (`3.4`) | `DONE` | Refined under `CR-20` |
+| `CR-20` | 2026-12-14 | Keep contact paper flat & seamless from start, add graybox open envelope + wooden/brass rubber stamp + Enter-triggered fold -> insert into envelope -> close -> stamp animation; move `projectBooks` toward wall & eliminate forward-slide hover jitter; replace oversized `<Html>` tooltips with compact top-middle HUD pill | Phase 3 (`3.4`) | `NEEDS_REVIEW` | Updated `ContactDeskSet.tsx`, `ContactPaperOverlay.tsx`, `ProjectBooks.tsx`, `InteractiveWrapper.tsx`, `FocusHud.tsx`, `cabinConfig.ts`, `cameraPresets.ts`, `usePortfolioStore.ts` |
 
 ---
 
@@ -99,10 +101,10 @@
 ### Phase 3: Interaction System & Camera Transitions
 | ID | Sub-Phase | Status | Target Files | Done When |
 | --- | --- | --- | --- | --- |
-| `3.1` | Interaction State Machine | `TODO` | `src/stores/usePortfolioStore.ts` | `idle / flying / focused / returning` prevents input conflicts |
-| `3.2` | GSAP Focus & Return Camera Flights | `TODO` | `src/systems/CameraRig.tsx`, `src/content/cameraPresets.ts` | Smooth ~1.2s position + slerp transitions on click & `Esc` return |
-| `3.3` | Hover Cues & Keyboard Navigation | `TODO` | `src/scene/objects/InteractiveWrapper.tsx` | Cursor, subtle emissive outline/label, and `Tab`/`Esc` support |
-| `3.4` | Interactive Desk Lamp | `TODO` | `src/scene/objects/DeskLamp.tsx` | Click toggles warm damped point light + bulb glow at any time of day |
+| `3.1` | Interaction State Machine | `NEEDS_REVIEW` | `src/stores/usePortfolioStore.ts` | `idle / flying / focused / returning` prevents input conflicts |
+| `3.2` | GSAP Focus & Return Camera Flights | `NEEDS_REVIEW` | `src/systems/CameraRig.tsx`, `src/content/cameraPresets.ts` | Smooth ~1.05s position + slerp transitions on click & `Esc` return |
+| `3.3` | Hover Cues & Keyboard Navigation | `NEEDS_REVIEW` | `src/scene/objects/InteractiveWrapper.tsx`, `src/ui/FocusHud.tsx` | Pointer cursor, damped hover scale, floating label pill, and `1–4` / `Esc` / `L` keys |
+| `3.4` | Interactive Desk Lamp | `NEEDS_REVIEW` | `src/scene/objects/DeskLamp.tsx` | Always-mounted PointLight smoothly damps warm pool illumination & bulb glow on click or `L` |
 
 ### Phase 4: Portfolio Content & UI Systems
 | ID | Sub-Phase | Status | Target Files | Done When |
@@ -161,6 +163,8 @@
   - Created master plans (`docs/implementation-plan.md`, `docs/project-setup-plan.md`, `docs/tracker-plan.md`).
   - Locked design decisions `DEC-01` through `DEC-05` based on user input.
   - Executed **Phase 0**: Scaffolded Vite + React 19 + TypeScript + Tailwind v4 + R3F 9 + Drei 10 + GSAP + Zustand + `d3-force` + Resend + `leva` + `r3f-perf`; created folder architecture, `.env.example`, `api/contact.ts` stub, `vercel.json`, and verified `npm run build` + `npm run lint` pass with 0 errors.
-- **2026-12-14 (Session 3 — Phase 2 Modular Refactor & Completion):**
-  - Refactored `src/scene/outdoors/` for clean reuse and readability: extracted `outdoorUtils.ts` (shared `seededRandom`, noise, `smoothMax`, `computeSegmentTransform3D`) and `outdoorConfig.ts` (centralized outdoor positions & mountain massif definitions); split `Animals.tsx` into `wildlife/{StagBluff, WolfCliff, BirdFlock}` and `OutdoorsObjects.tsx` into `Waterfall.tsx` & `UtilityLine.tsx`; removed unused `PineForestGroup.tsx`.
-  - Marked Phase 2 `DONE` (`12 / 27` sub-phases complete). Ready for **Phase 3 (Interaction & Camera Transitions)** (tree & waterfall visual polish queued for Phase 5 / art pass).
+- **2026-12-14 (Session 4 — Phase 3 Interaction System & Camera Transitions):**
+  - Implemented `usePortfolioStore.ts` interaction state machine (`idle`, `flying`, `focused`, `returning`), `cameraPresets.ts` focus views for Pinboard, Experience Map, Project Books, and Contact Paper, and GSAP position + quaternion slerp transitions in `CameraRig.tsx`.
+  - Built `InteractiveWrapper.tsx` (cursor, damped hover scale, floating `<Html>` label) + `FocusHud.tsx` (`Esc` to return, `1–4` quick-focus, `L` for lamp) and upgraded `DeskLamp.tsx` with an always-mounted damped warm `PointLight` + emissive bulb.
+  - Added data-driven individually clickable `ProjectBooks.tsx` (`src/content/projects.ts`) with spine titles, right-hand reach (`VisitorHand.tsx`), hinged GSAP book-open animation, and two-page `BookReaderOverlay.tsx`, plus live typing quill scribble (`ContactDeskSet.tsx`), `ContactPaperOverlay.tsx`, and 3D parchment-to-envelope fold with red wax seal on Send / Enter.
+  - **Your Action / Next Step:** Refresh `http://localhost:5173`, click individual project books to watch the hand grab & open them, click Quill & Paper to type + watch the quill write + press Enter / Fold & Send to fold the envelope!

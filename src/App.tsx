@@ -5,6 +5,9 @@ import { Perf } from 'r3f-perf'
 import { LookoutScene } from '@/scene/LookoutScene'
 import { SEATED_CAMERA_POSITION } from '@/content/cameraPresets'
 import { usePortfolioStore } from '@/stores/usePortfolioStore'
+import { BookReaderOverlay } from '@/ui/BookReaderOverlay'
+import { ContactPaperOverlay } from '@/ui/ContactPaperOverlay'
+import { FocusHud } from '@/ui/FocusHud'
 
 const TrackerDashboard = lazy(() =>
   import('@/ui/TrackerDashboard').then((m) => ({ default: m.TrackerDashboard })),
@@ -65,9 +68,13 @@ export function App() {
         {showDebug && <Perf position="top-left" />}
       </Canvas>
 
+      <FocusHud />
+      <BookReaderOverlay />
+      <ContactPaperOverlay />
+
       <div className="absolute bottom-4 left-4 flex items-center gap-3 rounded-lg border border-amber-300/20 bg-[#1b1218]/80 px-3 py-2 text-xs text-amber-100/85 backdrop-blur-sm">
         <span className="pointer-events-none">
-          Phase 2 Outdoors &amp; 240s Day/Night Cycle — Use Leva (top-right) to scrub phases
+          Phase 3 Interactions — Click objects or press 1–4 · L for Lamp · Esc to return
         </span>
         {showDebug && (
           <button
