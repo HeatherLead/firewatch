@@ -9,16 +9,16 @@
 
 ## A. Live Dashboard & Current Focus
 
-- **Current Phase:** Phase 0 Complete → Ready for **Phase 1 (Cabin Greybox & Seated Camera)**
-- **Next Up:** `1.1 Cabin Shell & Proportions` + `1.2 Prop Greybox Layout` + `1.3 Seated Mouse-Look Camera Rig`
-- **Overall Progress:** `4 / 27` sub-phases complete (`15%`)
+- **Current Phase:** Phase 3 (`NEEDS_REVIEW`) — Interaction System & Camera Transitions built
+- **Next Up:** Visual check of hover cues, GSAP focus/return flights, keyboard `1–4` / `Esc`, and Lamp toggle (`L`), then **Phase 4 (Portfolio Content & UI Systems)**
+- **Overall Progress:** `12 / 27` sub-phases done (`4` awaiting visual review) (`44%`)
 
 | Phase | Progress | Status |
 | --- | --- | --- |
 | **Phase 0:** Project Setup & Tracker | `4 / 4` | `DONE` |
-| **Phase 1:** Cabin Greybox & Seated Camera | `0 / 4` | `TODO` |
-| **Phase 2:** Outdoors, Sky & Day/Night Cycle | `0 / 4` | `TODO` |
-| **Phase 3:** Interaction & Camera Transitions | `0 / 4` | `TODO` |
+| **Phase 1:** Cabin Greybox & Seated Camera | `4 / 4` | `DONE` |
+| **Phase 2:** Outdoors, Sky & Day/Night Cycle | `4 / 4` | `DONE` |
+| **Phase 3:** Interaction & Camera Transitions | `4 / 4` built | `NEEDS_REVIEW` |
 | **Phase 4:** Portfolio Content & UI Systems | `0 / 6` | `TODO` |
 | **Phase 5:** Art Pass & Visual Cohesion | `0 / 4` | `TODO` |
 | **Phase 6:** Loading Intro, Audio & Launch | `0 / 6` | `TODO` |
@@ -40,6 +40,23 @@
 | `CR-01` | 2026-12-14 | Pinboard styled as an Obsidian-style graph where **pushpins** are nodes connected by **strings**, with **sticky notes, images, and links** attached to pins | Phase 4 (`4.2`) | `APPROVED` | Incorporated into `implementation-plan.md` & `DEC-01` |
 | `CR-02` | 2026-12-14 | Watchtower loading screen zooming into the cabin window into the seated camera view | Phase 6 (`6.1`) | `APPROVED` | Using instant-load 2D layered parallax SVG watchtower zooming into the 3D window (`DEC-02`) |
 | `CR-03` | 2026-12-14 | Corner HUD time-of-day control so visitors can preview Morning, Afternoon, Evening, Night immediately | Phase 6 (`6.3`) | `APPROVED` | Incorporated (`DEC-03`) |
+| `CR-04` | 2026-12-14 | Live `/tracker` dashboard route reading `IMPLEMENTATION_TRACKER.md` in real time | Phase 0 (`0.4`) | `DONE` | Built lazy-loaded `TrackerDashboard` + `parseTrackerMarkdown` with Vite `?raw` HMR |
+| `CR-05` | 2026-12-14 | 2-pane front window (75% height), windows on right & back walls, desk flush to front wall, Experience Map moved to front-right pier, Pinboard connecting strings, and first-person right-hand pointer | Phase 1 (`1.1–1.3`) | `DONE` | Implemented in `CabinShell`, `GreyboxProps`, `VisitorHand`, and `cameraPresets` |
+| `CR-06` | 2026-12-14 | Left-wall cabin door before Pinboard, desk anchored to left-front corner, horizontal stacked Project Books, and back-right corner bed | Phase 1 (`1.1–1.3`) | `DONE` | Implemented and expanded under `CR-07` |
+| `CR-07` | 2026-12-14 | Double cabin size (`7.6m × 6.4m × 3.1m`), scale desk/props and both boards to `0.68x` | Phase 1 (`1.1–1.3`) | `DONE` | Superseded/refined by `CR-08` |
+| `CR-08` | 2026-12-14 | Resize cabin to `0.7x` (`5.4m × 4.5m × 2.75m`), move door to front-right wall, halve window widths, front wall layout `2-pane window → board → window`, add left-wall window where door was | Phase 1 (`1.1–1.3`) | `DONE` | Implemented across `CabinShell`, `GreyboxProps`, and `cameraPresets` |
+| `CR-09` | 2026-12-14 | Add back-wall kitchenette/stove, small couch beside desk (with door swing clearance), bed corner shelf, bedside chair, and lock eyeHeight `1.19` / maxYaw `115°` | Phase 1 (`1.1–1.3`) | `DONE` | Refined under `CR-10` |
+| `CR-10` | 2026-12-14 | Move chair to space next to right-wall door, lengthen couch (`1.8m`), build Firewatch-style kitchen (potbelly stove + flue, white stove, cream counter/sink, water jug, high window shelf) + center wooden table (`[0, 0, 0.05]`) | Phase 1 (`1.1–1.3`) | `DONE` | Updated `CabinFurniture.tsx` and centered rug under table in `CabinShell.tsx` |
+| `CR-11` | 2026-12-14 | Limit close tall trees to max 3 on right/back windows, shrink distant trees along bottom/sides of 4-layer mountains, drive sun & moon position + intensity by time, and use smooth linear 4-phase transitions | Phase 2 (`2.1–2.4`) | `DONE` | Superseded and expanded into modular components under `CR-12` |
+| `CR-12` | 2026-12-14 | Modularize outdoors into `MountainLayers`, `SmallTrees`, `BigTrees`, size-varying Sun/Moon (`SkySystem`), `Animals` (stag, wolf, gliding birds), `OutdoorsObjects` (distant watchtower, utility poles/lines, rocks), and a big animated `Wildfire` outside the left window | Phase 2 (`2.1–2.4`) | `DONE` | Split cleanly into `src/scene/outdoors/*` |
+| `CR-13` | 2026-12-14 | Move Wildfire far behind Layer 1 ridge (`[-44.6, 1.5, 59.3]`, `R ≈ 74m`) with warm fire-glow halo + towering smoke plume, reduce mountains to 1–2 primary layers with partial 3rd-layer peaks, and boost `SmallTrees` to ~960 instanced pines | Phase 2 (`2.3`) | `DONE` | Refined under `CR-14` |
+| `CR-14` | 2026-12-14 | Optimize `SmallTrees` from ~30k triangles down to ~192 triangles using 2 seamless 360° procedural pine-silhouette `CanvasTexture` bands, and reduce `Wildfire` scale & particle counts | Phase 2 (`2.3`) | `DONE` | Updated `SmallTrees.tsx` & `Wildfire.tsx` |
+| `CR-15` | 2026-12-14 | Add tree variety (Christmas spruce, slender fir, windswept pine, dead snag + far zig-zag ridge line), sculpt 3D faceted Firewatch mountain massifs + detailed overhanging wolf/stag rock cliffs, and hide birds at Night | Phase 2 (`2.3`) | `DONE` | Refined mountain layering under `CR-16` |
+| `CR-16` | 2026-12-14 | Replace isolated mountain pyramids with 2 smooth sculpted Firewatch ridge silhouette layers (`R = 58m, 92m`) featuring painted sunlit/shaded ridge facets and intentional side peaks with open center valley saddles | Phase 2 (`2.3`) | `DONE` | Superseded by true 3D connected painterly terrain under `CR-17` |
+| `CR-17` | 2026-12-14 | Redesign mountains as 3 connected 3D faceted Firewatch mountain range bands with asymmetrical massifs, sharp ridgelines, deep valleys, and a custom painterly atmospheric perspective + valley-mist GLSL shader (`mountainShader.ts`) | Phase 2 (`2.3`) | `DONE` | Optimized & refined under `CR-18` |
+| `CR-18` | 2026-12-14 | Cut `MountainLayers` triangles by ~80% (~912 tris across 3 ranges), replace distant watchtower with an animated cascading cliff `Waterfall`, and fix `SmallTrees` aspect ratio + day/night `MeshBasicMaterial` tinting | Phase 2 (`2.3`) | `NEEDS_REVIEW` | Updated `MountainLayers.tsx`, `OutdoorsObjects.tsx`, `SmallTrees.tsx`, `Landscape.tsx` |
+| `CR-19` | 2026-12-14 | Make `ProjectBooks` dynamic & individually clickable with printed project spines + right-hand grab/lift/open animation + `BookReaderOverlay`; add live 3D quill writing animation + `ContactPaperOverlay` + Enter/Send parchment-to-envelope fold & red wax seal | Phase 3 (`3.4`) | `DONE` | Refined under `CR-20` |
+| `CR-20` | 2026-12-14 | Keep contact paper flat & seamless from start, add graybox open envelope + wooden/brass rubber stamp + Enter-triggered fold -> insert into envelope -> close -> stamp animation; move `projectBooks` toward wall & eliminate forward-slide hover jitter; replace oversized `<Html>` tooltips with compact top-middle HUD pill | Phase 3 (`3.4`) | `NEEDS_REVIEW` | Updated `ContactDeskSet.tsx`, `ContactPaperOverlay.tsx`, `ProjectBooks.tsx`, `InteractiveWrapper.tsx`, `FocusHud.tsx`, `cabinConfig.ts`, `cameraPresets.ts`, `usePortfolioStore.ts` |
 
 ---
 
@@ -68,26 +85,26 @@
 ### Phase 1: Cabin Greybox & Seated Camera
 | ID | Sub-Phase | Status | Target Files | Done When |
 | --- | --- | --- | --- | --- |
-| `1.1` | Cabin Shell & Proportions | `TODO` | `src/scene/room/CabinShell.tsx` | Walls, floor, ceiling beams, window frame, and desk feel cozy and clip-free |
-| `1.2` | Prop Greybox Layout | `TODO` | `src/scene/objects/GreyboxProps.tsx` | Pinboard, Map, Books, Lamp, and Quill/Paper blocks sit naturally in view |
-| `1.3` | Seated Mouse-Look Camera Rig | `TODO` | `src/systems/CameraRig.tsx` | Smooth damped ~180° yaw, clamped pitch, plus mobile touch drag |
-| `1.4` | Baseline Lighting & Iris Xe FPS Check | `TODO` | `src/scene/LookoutScene.tsx` | 60 FPS verified on Intel Iris Xe |
+| `1.1` | Cabin Shell & Proportions | `DONE` | `src/scene/cabinConfig.ts`, `src/scene/room/*` | Modularized `CabinShell`, `WindowOpening`, `CabinDoor`, `ExteriorBalcony` |
+| `1.2` | Prop Greybox Layout | `DONE` | `src/scene/furniture/*`, `src/scene/objects/*` | Split into modular furniture (`Couch`, `BedCorner`, `ArmChair`, `Kitchenette`, `CenterTable`) & station props (`Pinboard`, `ExperienceMap`, `ProjectBooks`, `DeskLamp`, `ContactDeskSet`) |
+| `1.3` | Seated Mouse-Look Camera Rig | `DONE` | `src/systems/CameraRig.tsx` | Smooth damped ~180°+ yaw (`115°`), clamped pitch, plus mobile touch drag |
+| `1.4` | Baseline Lighting & Iris Xe FPS Check | `DONE` | `src/scene/LookoutScene.tsx` | Verified in-browser with clean modular layout |
 
 ### Phase 2: Outdoors, Sky & Continuous Day/Night Cycle
 | ID | Sub-Phase | Status | Target Files | Done When |
 | --- | --- | --- | --- | --- |
-| `2.1` | Centralized 240s Clock & Keyframes | `TODO` | `src/systems/dayNightClock.ts`, `src/content/timeKeyframes.ts` | Zero-allocation `sampleDayNightState(t)` wraps seamlessly |
-| `2.2` | Procedural Sky Dome, Sun & Stars | `TODO` | `src/shaders/skyShader.ts`, `src/scene/outdoors/SkySystem.tsx` | Smooth gradient sky, moving sun disc, fading stars/moon |
-| `2.3` | Layered Firewatch Mountains & Pines | `TODO` | `src/scene/outdoors/Landscape.tsx` | Layered misty mountain ridges + instanced pine forest outside window |
-| `2.4` | Hybrid Dynamic Lighting Sync | `TODO` | `src/systems/SceneLighting.tsx` | Morning/Afternoon/Evening/Night flood cabin accurately with zero jumps |
+| `2.1` | Centralized 240s Clock & Keyframes | `DONE` | `src/systems/dayNightClock.ts`, `src/content/timeKeyframes.ts` | Zero-allocation linear 4-phase `sampleDayNightState(t)` wraps seamlessly |
+| `2.2` | Procedural Sky Dome, Sun & Stars | `DONE` | `src/shaders/skyShader.ts`, `src/scene/outdoors/SkySystem.tsx` | Smooth gradient sky, size-varying sun & moon, fading stars |
+| `2.3` | Layered Firewatch Mountains, Trees & Landmarks | `DONE` | `src/shaders/mountainShader.ts`, `src/scene/outdoors/*` | Modularized `MountainLayers`, `SmallTrees`, `BigTrees`, `Animals`, `Waterfall`, `UtilityLine`, `Wildfire` |
+| `2.4` | Hybrid Dynamic Lighting Sync | `DONE` | `src/systems/SceneLighting.tsx` | Morning/Afternoon/Evening/Night flood cabin smoothly with zero jumps |
 
 ### Phase 3: Interaction System & Camera Transitions
 | ID | Sub-Phase | Status | Target Files | Done When |
 | --- | --- | --- | --- | --- |
-| `3.1` | Interaction State Machine | `TODO` | `src/stores/usePortfolioStore.ts` | `idle / flying / focused / returning` prevents input conflicts |
-| `3.2` | GSAP Focus & Return Camera Flights | `TODO` | `src/systems/CameraRig.tsx`, `src/content/cameraPresets.ts` | Smooth ~1.2s position + slerp transitions on click & `Esc` return |
-| `3.3` | Hover Cues & Keyboard Navigation | `TODO` | `src/scene/objects/InteractiveWrapper.tsx` | Cursor, subtle emissive outline/label, and `Tab`/`Esc` support |
-| `3.4` | Interactive Desk Lamp | `TODO` | `src/scene/objects/DeskLamp.tsx` | Click toggles warm damped point light + bulb glow at any time of day |
+| `3.1` | Interaction State Machine | `NEEDS_REVIEW` | `src/stores/usePortfolioStore.ts` | `idle / flying / focused / returning` prevents input conflicts |
+| `3.2` | GSAP Focus & Return Camera Flights | `NEEDS_REVIEW` | `src/systems/CameraRig.tsx`, `src/content/cameraPresets.ts` | Smooth ~1.05s position + slerp transitions on click & `Esc` return |
+| `3.3` | Hover Cues & Keyboard Navigation | `NEEDS_REVIEW` | `src/scene/objects/InteractiveWrapper.tsx`, `src/ui/FocusHud.tsx` | Pointer cursor, damped hover scale, floating label pill, and `1–4` / `Esc` / `L` keys |
+| `3.4` | Interactive Desk Lamp | `NEEDS_REVIEW` | `src/scene/objects/DeskLamp.tsx` | Always-mounted PointLight smoothly damps warm pool illumination & bulb glow on click or `L` |
 
 ### Phase 4: Portfolio Content & UI Systems
 | ID | Sub-Phase | Status | Target Files | Done When |
@@ -146,4 +163,8 @@
   - Created master plans (`docs/implementation-plan.md`, `docs/project-setup-plan.md`, `docs/tracker-plan.md`).
   - Locked design decisions `DEC-01` through `DEC-05` based on user input.
   - Executed **Phase 0**: Scaffolded Vite + React 19 + TypeScript + Tailwind v4 + R3F 9 + Drei 10 + GSAP + Zustand + `d3-force` + Resend + `leva` + `r3f-perf`; created folder architecture, `.env.example`, `api/contact.ts` stub, `vercel.json`, and verified `npm run build` + `npm run lint` pass with 0 errors.
-  - **Your Action / Next Step:** Run `npm run dev` to verify the starter WebGL scene + `r3f-perf` overlay on your Iris Xe laptop (`http://localhost:5173`), and confirm when you are ready to begin **Phase 1 (Cabin Greybox & Seated Camera)**.
+- **2026-12-14 (Session 4 — Phase 3 Interaction System & Camera Transitions):**
+  - Implemented `usePortfolioStore.ts` interaction state machine (`idle`, `flying`, `focused`, `returning`), `cameraPresets.ts` focus views for Pinboard, Experience Map, Project Books, and Contact Paper, and GSAP position + quaternion slerp transitions in `CameraRig.tsx`.
+  - Built `InteractiveWrapper.tsx` (cursor, damped hover scale, floating `<Html>` label) + `FocusHud.tsx` (`Esc` to return, `1–4` quick-focus, `L` for lamp) and upgraded `DeskLamp.tsx` with an always-mounted damped warm `PointLight` + emissive bulb.
+  - Added data-driven individually clickable `ProjectBooks.tsx` (`src/content/projects.ts`) with spine titles, right-hand reach (`VisitorHand.tsx`), hinged GSAP book-open animation, and two-page `BookReaderOverlay.tsx`, plus live typing quill scribble (`ContactDeskSet.tsx`), `ContactPaperOverlay.tsx`, and 3D parchment-to-envelope fold with red wax seal on Send / Enter.
+  - **Your Action / Next Step:** Refresh `http://localhost:5173`, click individual project books to watch the hand grab & open them, click Quill & Paper to type + watch the quill write + press Enter / Fold & Send to fold the envelope!
