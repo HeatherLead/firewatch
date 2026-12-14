@@ -56,7 +56,7 @@ export function App() {
       <Canvas
         shadows={quality === 'high'}
         dpr={quality === 'high' ? [1, 1.5] : [1, 1]}
-        camera={{ position: SEATED_CAMERA_POSITION, fov: 56, near: 0.08, far: 250 }}
+        camera={{ position: SEATED_CAMERA_POSITION, fov: 56, near: 0.08, far: 400 }}
         gl={{ antialias: quality === 'high', powerPreference: 'high-performance' }}
       >
         <Suspense fallback={null}>
@@ -67,7 +67,7 @@ export function App() {
 
       <div className="absolute bottom-4 left-4 flex items-center gap-3 rounded-lg border border-amber-300/20 bg-[#1b1218]/80 px-3 py-2 text-xs text-amber-100/85 backdrop-blur-sm">
         <span className="pointer-events-none">
-          Phase 1 Greybox — Move mouse to look around (~180°)
+          Phase 2 Outdoors &amp; 240s Day/Night Cycle — Use Leva (top-right) to scrub phases
         </span>
         {showDebug && (
           <button

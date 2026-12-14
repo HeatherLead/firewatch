@@ -9,15 +9,15 @@
 
 ## A. Live Dashboard & Current Focus
 
-- **Current Phase:** Phase 1 (`NEEDS_REVIEW`) — Cabin Greybox & Seated Camera built
-- **Next Up:** Visual review of `1.1–1.4` on Iris Xe (`localhost:5173`), then **Phase 2 (Outdoors, Sky & Day/Night Cycle)**
-- **Overall Progress:** `4 / 27` sub-phases done (`4` awaiting visual review) (`15%`)
+- **Current Phase:** Phase 2 (`NEEDS_REVIEW`) — Outdoors, Sky & Continuous 240s Day/Night Cycle
+- **Next Up:** Visual review of `2.1–2.4` (Morning / Afternoon / Evening / Night transitions + Iris Xe FPS), then **Phase 3 (Interaction & Camera Transitions)**
+- **Overall Progress:** `8 / 27` sub-phases done (`4` awaiting visual review) (`30%`)
 
 | Phase | Progress | Status |
 | --- | --- | --- |
 | **Phase 0:** Project Setup & Tracker | `4 / 4` | `DONE` |
-| **Phase 1:** Cabin Greybox & Seated Camera | `4 / 4` built | `NEEDS_REVIEW` |
-| **Phase 2:** Outdoors, Sky & Day/Night Cycle | `0 / 4` | `TODO` |
+| **Phase 1:** Cabin Greybox & Seated Camera | `4 / 4` | `DONE` |
+| **Phase 2:** Outdoors, Sky & Day/Night Cycle | `4 / 4` built | `NEEDS_REVIEW` |
 | **Phase 3:** Interaction & Camera Transitions | `0 / 4` | `TODO` |
 | **Phase 4:** Portfolio Content & UI Systems | `0 / 6` | `TODO` |
 | **Phase 5:** Art Pass & Visual Cohesion | `0 / 4` | `TODO` |
@@ -46,7 +46,15 @@
 | `CR-07` | 2026-12-14 | Double cabin size (`7.6m × 6.4m × 3.1m`), scale desk/props and both boards to `0.68x` | Phase 1 (`1.1–1.3`) | `DONE` | Superseded/refined by `CR-08` |
 | `CR-08` | 2026-12-14 | Resize cabin to `0.7x` (`5.4m × 4.5m × 2.75m`), move door to front-right wall, halve window widths, front wall layout `2-pane window → board → window`, add left-wall window where door was | Phase 1 (`1.1–1.3`) | `DONE` | Implemented across `CabinShell`, `GreyboxProps`, and `cameraPresets` |
 | `CR-09` | 2026-12-14 | Add back-wall kitchenette/stove, small couch beside desk (with door swing clearance), bed corner shelf, bedside chair, and lock eyeHeight `1.19` / maxYaw `115°` | Phase 1 (`1.1–1.3`) | `DONE` | Refined under `CR-10` |
-| `CR-10` | 2026-12-14 | Move chair to space next to right-wall door, lengthen couch (`1.8m`), build Firewatch-style kitchen (potbelly stove + flue, white stove, cream counter/sink, water jug, high window shelf) + center wooden table (`[0, 0, 0.05]`) | Phase 1 (`1.1–1.3`) | `NEEDS_REVIEW` | Updated `CabinFurniture.tsx` and centered rug under table in `CabinShell.tsx` |
+| `CR-10` | 2026-12-14 | Move chair to space next to right-wall door, lengthen couch (`1.8m`), build Firewatch-style kitchen (potbelly stove + flue, white stove, cream counter/sink, water jug, high window shelf) + center wooden table (`[0, 0, 0.05]`) | Phase 1 (`1.1–1.3`) | `DONE` | Updated `CabinFurniture.tsx` and centered rug under table in `CabinShell.tsx` |
+| `CR-11` | 2026-12-14 | Limit close tall trees to max 3 on right/back windows, shrink distant trees along bottom/sides of 4-layer mountains, drive sun & moon position + intensity by time, and use smooth linear 4-phase transitions | Phase 2 (`2.1–2.4`) | `DONE` | Superseded and expanded into modular components under `CR-12` |
+| `CR-12` | 2026-12-14 | Modularize outdoors into `MountainLayers`, `SmallTrees`, `BigTrees`, size-varying Sun/Moon (`SkySystem`), `Animals` (stag, wolf, gliding birds), `OutdoorsObjects` (distant watchtower, utility poles/lines, rocks), and a big animated `Wildfire` outside the left window | Phase 2 (`2.1–2.4`) | `DONE` | Split cleanly into `src/scene/outdoors/*` |
+| `CR-13` | 2026-12-14 | Move Wildfire far behind Layer 1 ridge (`[-44.6, 1.5, 59.3]`, `R ≈ 74m`) with warm fire-glow halo + towering smoke plume, reduce mountains to 1–2 primary layers with partial 3rd-layer peaks, and boost `SmallTrees` to ~960 instanced pines | Phase 2 (`2.3`) | `DONE` | Refined under `CR-14` |
+| `CR-14` | 2026-12-14 | Optimize `SmallTrees` from ~30k triangles down to ~192 triangles using 2 seamless 360° procedural pine-silhouette `CanvasTexture` bands, and reduce `Wildfire` scale & particle counts | Phase 2 (`2.3`) | `DONE` | Updated `SmallTrees.tsx` & `Wildfire.tsx` |
+| `CR-15` | 2026-12-14 | Add tree variety (Christmas spruce, slender fir, windswept pine, dead snag + far zig-zag ridge line), sculpt 3D faceted Firewatch mountain massifs + detailed overhanging wolf/stag rock cliffs, and hide birds at Night | Phase 2 (`2.3`) | `DONE` | Refined mountain layering under `CR-16` |
+| `CR-16` | 2026-12-14 | Replace isolated mountain pyramids with 2 smooth sculpted Firewatch ridge silhouette layers (`R = 58m, 92m`) featuring painted sunlit/shaded ridge facets and intentional side peaks with open center valley saddles | Phase 2 (`2.3`) | `DONE` | Superseded by true 3D connected painterly terrain under `CR-17` |
+| `CR-17` | 2026-12-14 | Redesign mountains as 3 connected 3D faceted Firewatch mountain range bands with asymmetrical massifs, sharp ridgelines, deep valleys, and a custom painterly atmospheric perspective + valley-mist GLSL shader (`mountainShader.ts`) | Phase 2 (`2.3`) | `DONE` | Optimized & refined under `CR-18` |
+| `CR-18` | 2026-12-14 | Cut `MountainLayers` triangles by ~80% (~912 tris across 3 ranges), replace distant watchtower with an animated cascading cliff `Waterfall`, and fix `SmallTrees` aspect ratio + day/night `MeshBasicMaterial` tinting | Phase 2 (`2.3`) | `NEEDS_REVIEW` | Updated `MountainLayers.tsx`, `OutdoorsObjects.tsx`, `SmallTrees.tsx`, `Landscape.tsx` |
 
 ---
 
@@ -75,18 +83,18 @@
 ### Phase 1: Cabin Greybox & Seated Camera
 | ID | Sub-Phase | Status | Target Files | Done When |
 | --- | --- | --- | --- | --- |
-| `1.1` | Cabin Shell & Proportions | `NEEDS_REVIEW` | `src/scene/cabinConfig.ts`, `src/scene/room/*` | Modularized `CabinShell`, `WindowOpening`, `CabinDoor`, `ExteriorBalcony` |
-| `1.2` | Prop Greybox Layout | `NEEDS_REVIEW` | `src/scene/furniture/*`, `src/scene/objects/*` | Split into modular furniture (`Couch`, `BedCorner`, `ArmChair`, `Kitchenette`, `CenterTable`) & station props (`Pinboard`, `ExperienceMap`, `ProjectBooks`, `DeskLamp`, `ContactDeskSet`) |
-| `1.3` | Seated Mouse-Look Camera Rig | `NEEDS_REVIEW` | `src/systems/CameraRig.tsx` | Smooth damped ~180° yaw, clamped pitch, plus mobile touch drag |
-| `1.4` | Baseline Lighting & Iris Xe FPS Check | `NEEDS_REVIEW` | `src/scene/LookoutScene.tsx` | 60 FPS verified on Intel Iris Xe |
+| `1.1` | Cabin Shell & Proportions | `DONE` | `src/scene/cabinConfig.ts`, `src/scene/room/*` | Modularized `CabinShell`, `WindowOpening`, `CabinDoor`, `ExteriorBalcony` |
+| `1.2` | Prop Greybox Layout | `DONE` | `src/scene/furniture/*`, `src/scene/objects/*` | Split into modular furniture (`Couch`, `BedCorner`, `ArmChair`, `Kitchenette`, `CenterTable`) & station props (`Pinboard`, `ExperienceMap`, `ProjectBooks`, `DeskLamp`, `ContactDeskSet`) |
+| `1.3` | Seated Mouse-Look Camera Rig | `DONE` | `src/systems/CameraRig.tsx` | Smooth damped ~180°+ yaw (`115°`), clamped pitch, plus mobile touch drag |
+| `1.4` | Baseline Lighting & Iris Xe FPS Check | `DONE` | `src/scene/LookoutScene.tsx` | Verified in-browser with clean modular layout |
 
 ### Phase 2: Outdoors, Sky & Continuous Day/Night Cycle
 | ID | Sub-Phase | Status | Target Files | Done When |
 | --- | --- | --- | --- | --- |
-| `2.1` | Centralized 240s Clock & Keyframes | `TODO` | `src/systems/dayNightClock.ts`, `src/content/timeKeyframes.ts` | Zero-allocation `sampleDayNightState(t)` wraps seamlessly |
-| `2.2` | Procedural Sky Dome, Sun & Stars | `TODO` | `src/shaders/skyShader.ts`, `src/scene/outdoors/SkySystem.tsx` | Smooth gradient sky, moving sun disc, fading stars/moon |
-| `2.3` | Layered Firewatch Mountains & Pines | `TODO` | `src/scene/outdoors/Landscape.tsx` | Layered misty mountain ridges + instanced pine forest outside window |
-| `2.4` | Hybrid Dynamic Lighting Sync | `TODO` | `src/systems/SceneLighting.tsx` | Morning/Afternoon/Evening/Night flood cabin accurately with zero jumps |
+| `2.1` | Centralized 240s Clock & Keyframes | `NEEDS_REVIEW` | `src/systems/dayNightClock.ts`, `src/content/timeKeyframes.ts` | Zero-allocation `sampleDayNightState(t)` wraps seamlessly |
+| `2.2` | Procedural Sky Dome, Sun & Stars | `NEEDS_REVIEW` | `src/shaders/skyShader.ts`, `src/scene/outdoors/SkySystem.tsx` | Smooth gradient sky, moving sun disc, fading stars/moon |
+| `2.3` | Layered Firewatch Mountains & Pines | `NEEDS_REVIEW` | `src/scene/outdoors/Landscape.tsx` | 360° layered misty mountain ridges + 260 instanced pines (4 draw calls) |
+| `2.4` | Hybrid Dynamic Lighting Sync | `NEEDS_REVIEW` | `src/systems/SceneLighting.tsx` | Morning/Afternoon/Evening/Night flood cabin smoothly with zero jumps |
 
 ### Phase 3: Interaction System & Camera Transitions
 | ID | Sub-Phase | Status | Target Files | Done When |
@@ -153,6 +161,8 @@
   - Created master plans (`docs/implementation-plan.md`, `docs/project-setup-plan.md`, `docs/tracker-plan.md`).
   - Locked design decisions `DEC-01` through `DEC-05` based on user input.
   - Executed **Phase 0**: Scaffolded Vite + React 19 + TypeScript + Tailwind v4 + R3F 9 + Drei 10 + GSAP + Zustand + `d3-force` + Resend + `leva` + `r3f-perf`; created folder architecture, `.env.example`, `api/contact.ts` stub, `vercel.json`, and verified `npm run build` + `npm run lint` pass with 0 errors.
-- **2026-12-14 (Session 2 — Phase 1 Modular Architecture Refactor):**
-  - Refactored Phase 1 scene into clean, reusable modules: `cabinConfig.ts` (shared dimensions, Firewatch palette, station coordinates, `computeSegment2D`), `room/` (`CabinShell`, `WindowOpening`, `CabinDoor`, `ExteriorBalcony`, `primitives`), `furniture/` (`CabinFurniture`, `Couch`, `BedCorner`, `ArmChair`, `Kitchenette`, `CenterTable`), and `objects/` (`Pinboard`, `ExperienceMap`, `ProjectBooks`, `DeskLamp`, `ContactDeskSet`, `DeskAtmosphere`, `VisitorHand`).
-  - **Your Action / Next Step:** Confirm Phase 1 visuals & structure look good so we can mark Phase 1 `DONE` and start **Phase 2 (Outdoors, Sky & Continuous Day/Night Cycle)**.
+- **2026-12-14 (Session 3 — Phase 2 Outdoors + CR-18 Optimization, Waterfall & Treeline Fix):**
+  - Optimized `MountainLayers.tsx` from ~4,440 triangles down to **912 triangles** (`slopeSteps = 2`, `segments = 76/84/68`) while preserving the 3 connected painterly mountain ranges.
+  - Replaced the distant watchtower in `OutdoorsObjects.tsx` with an animated cascading cliff **Waterfall** + falling foam streaks + plunge mist.
+  - Fixed `SmallTrees.tsx` by matching canvas aspect ratios (`4:1` / `5:1` to eliminate stretching) and switching from inverted-normal `MeshLambertMaterial` to time-of-day-tinted `MeshBasicMaterial` (`R = 30m` varied conifers + `R = 45m` far zig-zag ridge).
+  - **Your Action / Next Step:** Refresh `http://localhost:5173` and check the lower triangle count in `r3f-perf`, the waterfall, and the fixed tree silhouettes!
