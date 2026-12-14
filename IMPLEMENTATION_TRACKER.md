@@ -75,8 +75,8 @@
 ### Phase 1: Cabin Greybox & Seated Camera
 | ID | Sub-Phase | Status | Target Files | Done When |
 | --- | --- | --- | --- | --- |
-| `1.1` | Cabin Shell & Proportions | `NEEDS_REVIEW` | `src/scene/room/CabinShell.tsx` | Walls, floor, ceiling beams, window frame, balcony rail, and desk feel cozy and clip-free |
-| `1.2` | Prop Greybox Layout | `NEEDS_REVIEW` | `src/scene/objects/GreyboxProps.tsx` | Pinboard, Map, Books, Lamp, and Quill/Paper blocks sit naturally in view |
+| `1.1` | Cabin Shell & Proportions | `NEEDS_REVIEW` | `src/scene/cabinConfig.ts`, `src/scene/room/*` | Modularized `CabinShell`, `WindowOpening`, `CabinDoor`, `ExteriorBalcony` |
+| `1.2` | Prop Greybox Layout | `NEEDS_REVIEW` | `src/scene/furniture/*`, `src/scene/objects/*` | Split into modular furniture (`Couch`, `BedCorner`, `ArmChair`, `Kitchenette`, `CenterTable`) & station props (`Pinboard`, `ExperienceMap`, `ProjectBooks`, `DeskLamp`, `ContactDeskSet`) |
 | `1.3` | Seated Mouse-Look Camera Rig | `NEEDS_REVIEW` | `src/systems/CameraRig.tsx` | Smooth damped ~180° yaw, clamped pitch, plus mobile touch drag |
 | `1.4` | Baseline Lighting & Iris Xe FPS Check | `NEEDS_REVIEW` | `src/scene/LookoutScene.tsx` | 60 FPS verified on Intel Iris Xe |
 
@@ -153,6 +153,6 @@
   - Created master plans (`docs/implementation-plan.md`, `docs/project-setup-plan.md`, `docs/tracker-plan.md`).
   - Locked design decisions `DEC-01` through `DEC-05` based on user input.
   - Executed **Phase 0**: Scaffolded Vite + React 19 + TypeScript + Tailwind v4 + R3F 9 + Drei 10 + GSAP + Zustand + `d3-force` + Resend + `leva` + `r3f-perf`; created folder architecture, `.env.example`, `api/contact.ts` stub, `vercel.json`, and verified `npm run build` + `npm run lint` pass with 0 errors.
-- **2026-12-14 (Session 2 — Phase 1 Greybox + CR-10 Firewatch Kitchen & Layout):**
-  - Moved the reading chair to the open wall space next to the right-wall door (`[2.24, 0, -0.45]`), lengthened the 3-cushion couch to `1.8m` (`[0.12, 0, -1.86]`) while preserving `1.68m` door swing clearance, and built a Firewatch-inspired kitchen along the back window (`Z = 1.94`: potbelly stove + chimney pipe, cream cabin stove/oven with red dish towel & kettle, long cream counter/sink + green water cooler jug, and high window shelf) plus a kitchen prep table (`[0.18, 0, 0.86]`) in front of it.
-  - **Your Action / Next Step:** Refresh `http://localhost:5173` and inspect the back-window kitchen, kitchen table, longer couch, and door-side chair before we move to Phase 2.
+- **2026-12-14 (Session 2 — Phase 1 Modular Architecture Refactor):**
+  - Refactored Phase 1 scene into clean, reusable modules: `cabinConfig.ts` (shared dimensions, Firewatch palette, station coordinates, `computeSegment2D`), `room/` (`CabinShell`, `WindowOpening`, `CabinDoor`, `ExteriorBalcony`, `primitives`), `furniture/` (`CabinFurniture`, `Couch`, `BedCorner`, `ArmChair`, `Kitchenette`, `CenterTable`), and `objects/` (`Pinboard`, `ExperienceMap`, `ProjectBooks`, `DeskLamp`, `ContactDeskSet`, `DeskAtmosphere`, `VisitorHand`).
+  - **Your Action / Next Step:** Confirm Phase 1 visuals & structure look good so we can mark Phase 1 `DONE` and start **Phase 2 (Outdoors, Sky & Continuous Day/Night Cycle)**.

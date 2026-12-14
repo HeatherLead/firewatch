@@ -1,14 +1,18 @@
-import { CabinShell } from '@/scene/room/CabinShell'
-import { CabinFurniture } from '@/scene/objects/CabinFurniture'
-import { GreyboxProps } from '@/scene/objects/GreyboxProps'
+import { CabinFurniture } from '@/scene/furniture/CabinFurniture'
+import { ContactDeskSet } from '@/scene/objects/ContactDeskSet'
+import { DeskAtmosphere } from '@/scene/objects/DeskAtmosphere'
+import { DeskLamp } from '@/scene/objects/DeskLamp'
+import { ExperienceMap } from '@/scene/objects/ExperienceMap'
+import { Pinboard } from '@/scene/objects/Pinboard'
+import { ProjectBooks } from '@/scene/objects/ProjectBooks'
 import { VisitorHand } from '@/scene/objects/VisitorHand'
+import { CabinShell } from '@/scene/room/CabinShell'
 import { CameraRig } from '@/systems/CameraRig'
 
 /**
- * Phase 1 Lookout Cabin scene:
- * - Doubled cabin dimensions (7.6m x 6.4m x 3.1m) with wrap-around balcony & 3 windowed walls
- * - Corner desk & all desk/wall props scaled to ~0.68x
- * - Seated CameraRig + stylized VisitorHand pointer
+ * Lookout Cabin 3D Scene Root.
+ * Composes camera rig, lighting, room architecture, furniture, interactive stations,
+ * and exterior horizon silhouettes (replaced by Phase 2 outdoors & 240s clock next).
  */
 export function LookoutScene() {
   return (
@@ -37,16 +41,21 @@ export function LookoutScene() {
         shadow-bias={-0.0003}
         shadow-normalBias={0.02}
       />
-      {/* Soft warm interior bounce fill across the larger cabin */}
       <pointLight position={[0, 2.35, 0]} intensity={1.3} distance={11} color="#ffc794" />
 
       <CabinShell />
       <CabinFurniture />
-      <GreyboxProps />
 
-      {/* Temporary Firewatch horizon silhouettes outside Front, Right, Left, and Back windows */}
+      {/* Portfolio interactive stations */}
+      <Pinboard />
+      <ExperienceMap />
+      <ProjectBooks />
+      <DeskLamp />
+      <ContactDeskSet />
+      <DeskAtmosphere />
+
+      {/* Temporary Firewatch horizon silhouettes outside windows (Phase 2 builds full outdoors) */}
       <group name="greybox-horizon">
-        {/* Front vista */}
         <mesh position={[-16, -2, -32]}>
           <coneGeometry args={[18, 15, 5]} />
           <meshStandardMaterial color="#87484f" roughness={1} />
@@ -59,8 +68,6 @@ export function LookoutScene() {
           <coneGeometry args={[30, 24, 6]} />
           <meshStandardMaterial color="#4e304a" roughness={1} />
         </mesh>
-
-        {/* Right window vista */}
         <mesh position={[34, -2, -10]}>
           <coneGeometry args={[18, 16, 5]} />
           <meshStandardMaterial color="#7d444d" roughness={1} />
@@ -69,14 +76,10 @@ export function LookoutScene() {
           <coneGeometry args={[22, 18, 5]} />
           <meshStandardMaterial color="#5c354c" roughness={1} />
         </mesh>
-
-        {/* Left window / door vista */}
         <mesh position={[-36, -2, 4]}>
           <coneGeometry args={[18, 16, 5]} />
           <meshStandardMaterial color="#78414d" roughness={1} />
         </mesh>
-
-        {/* Back window vista */}
         <mesh position={[-10, -3, 36]}>
           <coneGeometry args={[20, 17, 5]} />
           <meshStandardMaterial color="#6e3e4d" roughness={1} />
