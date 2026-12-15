@@ -30,25 +30,22 @@ export const MOUNTAIN_FRAGMENT_SHADER = /* glsl */ `
     vec3 sunDir = normalize(uSunDir);
     float sunVis = smoothstep(-0.15, 0.2, sunDir.y);
 
-    // Painterly stepped diffuse lighting: crisp sunlit facets vs cool shadowed slopes
+    // Firewatch painterly layered silhouettes: deep cool shadow face, warm rim facet, pine base
     float ndl = dot(n, sunDir);
-    float lightBand = smoothstep(-0.22, 0.38, ndl);
-    float highlightBand = smoothstep(0.32, 0.72, ndl) * sunVis;
+    float lightBand = smoothstep(-0.35, 0.35, ndl);
+    float highlightBand = smoothstep(0.18, 0.72, ndl) * sunVis;
+    float ridgeRim = smoothstep(2.0, 14.0, vWorldPos.y) * (1.0 - uLayerDepth * 0.35);
 
-    // Subtle elevation-based forested foothill -> rocky upper ridge transition
-    float forestMask = (1.0 - smoothstep(-2.0, 7.5, vWorldPos.y)) * (1.0 - uLayerDepth * 0.7);
-    vec3 rockTone = mix(uShadowColor, uBaseColor, lightBand);
-    rockTone = mix(rockTone, uSunlitColor, highlightBand * uDetailStrength);
+    float forestMask = (1.0 - smoothstep(-3.0, 4.5, vWorldPos.y)) * (1.0 - uLayerDepth * 0.78);
+    vec3 rockTone = mix(uShadowColor, uBaseColor, lightBand * 0.72);
+    rockTone = mix(rockTone, uSunlitColor, max(highlightBand * uDetailStrength * 0.65, ridgeRim * 0.22));
     vec3 col = mix(rockTone, uForestColor, forestMask * 0.65);
 
-    // Vertical valley mist settling into deep basins between overlapping ranges
-    float valleyMist = 1.0 - smoothstep(-7.5, 5.5 + uLayerDepth * 4.5, vWorldPos.y);
-    float mistAmount = valleyMist * (0.28 + uLayerDepth * 0.34);
-
-    // Distance atmospheric perspective: distant ranges become lighter & less saturated
+    // Distance atmospheric perspective: near ridges stay rich dark teal/plum, far ranges glow into horizon mist
+    float valleyMist = 1.0 - smoothstep(-8.2, 0.5 + uLayerDepth * 6.5, vWorldPos.y);
     float dist = length(vWorldPos.xz);
-    float aerialHaze = smoothstep(42.0, 145.0, dist) * (0.35 + uLayerDepth * 0.45);
-    float totalHaze = clamp(max(aerialHaze, mistAmount), 0.0, 0.88);
+    float aerialHaze = smoothstep(46.0, 138.0, dist) * (0.14 + uLayerDepth * 0.62);
+    float totalHaze = clamp(max(aerialHaze, valleyMist * (0.22 + uLayerDepth * 0.42)), 0.0, 0.84);
 
     col = mix(col, uMistColor, totalHaze);
     gl_FragColor = vec4(col, 1.0);

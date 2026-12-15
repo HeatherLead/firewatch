@@ -73,12 +73,20 @@ export const CREDITS: CreditEntry[] = [
     notes: 'Ink pen (CC0), Posted Letter envelope (Jarlan Perez, CC-BY 3.0), Thumbtack (Kevin Lim, CC-BY 3.0), Cushion (Poly by Google, CC-BY 3.0), Blank Picture Frame (Jarlan Perez, CC-BY 3.0), Cup of Coffee (Aaron Clifford, CC-BY 3.0), Human hand (Nouri Mohamed, CC-BY 3.0).',
   },
   {
-    name: 'Kenney Nature Kit (Pines, Valley Rocks, Firewood Stack)',
+    name: 'Kenney Nature Kit (Tall Pines, Cliff Crest, Stumps, Logs & Boulders)',
     category: '3D Assets',
     author: 'Kenney',
     license: 'CC0 1.0 Universal',
     url: 'https://opengameart.org/content/nature-kit',
-    notes: 'GLB hero pine trees, boulders, and exterior firewood stack recolored to Firewatch forest hues.',
+    notes: 'GLB instanced & hero conifers (tree_pineTallA_detailed, tree_pineTallB_detailed, tree_pineDefaultA), waterfall cliff crest & rock boulders, wildfire stumps & campfire logs, and balcony firewood recolored to Firewatch atmospheric spruce hues.',
+  },
+  {
+    name: 'Quaternius Stylized Nature (Pine, Rock Cluster & Dead Tree)',
+    category: '3D Assets',
+    author: 'Quaternius',
+    license: 'CC0 1.0 Universal',
+    url: 'https://quaternius.com/packs/stylizednaturemegakit.html',
+    notes: 'Quaternius CC0 stylized nature GLBs via Poly Pizza (q_pine, q_rock_cluster, q_dead_tree), optimized with gltf-transform and recolored to Firewatch atmospheric pines, boulders, and wildfire snags.',
   },
   {
     name: 'Procedural Cabin Geometry & Canvas Textures',

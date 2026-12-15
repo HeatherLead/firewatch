@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { DayNightSnapshot } from '@/content/timeKeyframes'
@@ -110,7 +111,7 @@ function drawSnag(
 ) {
   ctx.lineWidth = Math.max(2, w * 0.12)
   ctx.lineCap = 'round'
-  ctx.strokeStyle = '#ffffff'
+  ctx.strokeStyle = ctx.fillStyle
   ctx.beginPath()
   ctx.moveTo(cx, baseY)
   ctx.lineTo(cx + flip * w * 0.08, baseY - h * 0.55)
@@ -148,7 +149,11 @@ function createMidTreelineTexture(): THREE.CanvasTexture {
 
   if (ctx) {
     ctx.clearRect(0, 0, width, height)
-    ctx.fillStyle = '#ffffff'
+    const canopyGrad = ctx.createLinearGradient(0, height * 0.14, 0, height)
+    canopyGrad.addColorStop(0, '#f4fff0')
+    canopyGrad.addColorStop(0.55, '#badbbe')
+    canopyGrad.addColorStop(1, '#689375')
+    ctx.fillStyle = canopyGrad
     ctx.fillRect(0, height * 0.88, width, height * 0.12)
 
     const styles: TreeStyle[] = [
@@ -176,6 +181,7 @@ function createMidTreelineTexture(): THREE.CanvasTexture {
   }
 
   const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
   tex.wrapS = THREE.RepeatWrapping
   tex.wrapT = THREE.ClampToEdgeWrapping
   tex.repeat.set(6, 1)
@@ -194,7 +200,10 @@ function createFarZigZagTexture(): THREE.CanvasTexture {
 
   if (ctx) {
     ctx.clearRect(0, 0, width, height)
-    ctx.fillStyle = '#ffffff'
+    const ridgeGrad = ctx.createLinearGradient(0, height * 0.2, 0, height)
+    ridgeGrad.addColorStop(0, '#eefaf3')
+    ridgeGrad.addColorStop(1, '#7ea696')
+    ctx.fillStyle = ridgeGrad
 
     const spikes = 160
     const step = width / spikes
@@ -214,6 +223,7 @@ function createFarZigZagTexture(): THREE.CanvasTexture {
   }
 
   const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
   tex.wrapS = THREE.RepeatWrapping
   tex.wrapT = THREE.ClampToEdgeWrapping
   tex.repeat.set(9, 1)
@@ -221,9 +231,157 @@ function createFarZigZagTexture(): THREE.CanvasTexture {
   return tex
 }
 
-const BASE_PINE_COLOR = new THREE.Color('#1a3029')
+const NEAR_SILHOUETTE_PINE = new THREE.Color('#20332b')
+const FAR_SILHOUETTE_TEAL = new THREE.Color('#2c4340')
+const NIGHT_SKY_DARK = new THREE.Color('#0f1922')
 const SCRATCH_NEAR_TINT = new THREE.Color()
 const SCRATCH_FAR_TINT = new THREE.Color()
+const SCRATCH_LEAF_TINT = new THREE.Color()
+const INSTANCE_DUMMY = new THREE.Object3D()
+
+interface TreePlacement {
+  pos: [number, number, number]
+  rotY: number
+  scale: number
+}
+
+const TALL_A_PLACEMENTS: TreePlacement[] = [
+  { pos: [-10.8, -5.2, -16.5], rotY: 0.4, scale: 6.4 },
+  { pos: [-15.2, -5.4, -22.0], rotY: 2.1, scale: 6.8 },
+  { pos: [17.8, -5.2, -14.0], rotY: 1.5, scale: 6.2 },
+  { pos: [21.5, -5.5, -24.5], rotY: 3.8, scale: 6.6 },
+  { pos: [-19.0, -5.5, 4.5], rotY: 0.9, scale: 6.0 },
+  { pos: [19.5, -5.4, 8.5], rotY: 4.4, scale: 6.3 },
+  { pos: [-11.5, -5.4, 19.0], rotY: 2.6, scale: 5.9 },
+  { pos: [9.5, -5.3, -11.5], rotY: 5.1, scale: 5.6 },
+]
+
+const TALL_B_PLACEMENTS: TreePlacement[] = [
+  { pos: [-13.5, -5.4, -18.5], rotY: 1.2, scale: 5.6 },
+  { pos: [-21.0, -5.6, -12.0], rotY: 3.4, scale: 6.0 },
+  { pos: [15.5, -5.4, -17.5], rotY: 0.7, scale: 5.5 },
+  { pos: [23.0, -5.6, -4.5], rotY: 2.9, scale: 5.8 },
+  { pos: [-20.5, -5.6, -2.5], rotY: 4.8, scale: 5.9 },
+  { pos: [17.0, -5.5, 16.5], rotY: 1.9, scale: 5.4 },
+  { pos: [-16.0, -5.5, 14.5], rotY: 5.5, scale: 5.7 },
+  { pos: [-7.5, -5.6, -22.5], rotY: 2.2, scale: 5.4 },
+]
+
+const DEFAULT_A_PLACEMENTS: TreePlacement[] = [
+  { pos: [-17.5, -5.6, -26.0], rotY: 0.8, scale: 5.8 },
+  { pos: [-8.8, -5.5, -14.0], rotY: 2.4, scale: 5.4 },
+  { pos: [20.0, -5.6, -19.5], rotY: 3.9, scale: 5.7 },
+  { pos: [22.0, -5.7, 2.5], rotY: 1.1, scale: 5.5 },
+  { pos: [-22.5, -5.8, -20.0], rotY: 4.6, scale: 6.1 },
+  { pos: [7.8, -5.7, -20.5], rotY: 5.3, scale: 5.2 },
+]
+
+const Q_PINE_PLACEMENTS: TreePlacement[] = [
+  { pos: [-12.5, -5.8, -24.5], rotY: 0.6, scale: 1.05 },
+  { pos: [-23.0, -6.0, -8.5], rotY: 2.2, scale: 1.12 },
+  { pos: [18.5, -5.8, -9.5], rotY: 3.5, scale: 1.02 },
+  { pos: [24.0, -6.0, -16.0], rotY: 4.9, scale: 1.08 },
+  { pos: [-14.0, -5.8, 12.0], rotY: 1.4, scale: 1.0 },
+]
+
+const LEAF_MAT_NAMES = new Set(['Leaves_Pine', 'leafsDark'])
+
+interface InstancedTreeBatchProps {
+  url: string
+  placements: TreePlacement[]
+  leafColor: string
+  snapshotRef: React.MutableRefObject<DayNightSnapshot>
+}
+
+function InstancedTreeBatch({
+  url,
+  placements,
+  leafColor,
+  snapshotRef,
+}: InstancedTreeBatchProps) {
+  const gltf = useGLTF(url)
+  const meshRefs = useRef<Array<THREE.InstancedMesh | null>>([])
+  const baseLeaf = useMemo(() => new THREE.Color(leafColor), [leafColor])
+
+  const parts = useMemo(() => {
+    gltf.scene.updateMatrixWorld(true)
+    const extracted: Array<{
+      geometry: THREE.BufferGeometry
+      material: THREE.MeshLambertMaterial
+      isLeaf: boolean
+    }> = []
+
+    gltf.scene.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh) || !obj.geometry) return
+      const geometry = obj.geometry.clone()
+      geometry.applyMatrix4(obj.matrixWorld)
+      const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material
+      const matName = srcMat?.name ?? ''
+      const isLeaf = LEAF_MAT_NAMES.has(matName)
+      const material = new THREE.MeshLambertMaterial({
+        color: isLeaf ? leafColor : '#3a2218',
+        flatShading: true,
+      })
+      extracted.push({ geometry, material, isLeaf })
+    })
+
+    return extracted
+  }, [gltf.scene, leafColor])
+
+  useEffect(() => {
+    return () => {
+      for (const p of parts) {
+        p.geometry.dispose()
+        p.material.dispose()
+      }
+    }
+  }, [parts])
+
+  useLayoutEffect(() => {
+    for (let mIdx = 0; mIdx < parts.length; mIdx++) {
+      const im = meshRefs.current[mIdx]
+      if (!im) continue
+      for (let i = 0; i < placements.length; i++) {
+        const p = placements[i]
+        INSTANCE_DUMMY.position.set(p.pos[0], p.pos[1], p.pos[2])
+        INSTANCE_DUMMY.rotation.set(0, p.rotY, 0)
+        INSTANCE_DUMMY.scale.setScalar(p.scale)
+        INSTANCE_DUMMY.updateMatrix()
+        im.setMatrixAt(i, INSTANCE_DUMMY.matrix)
+      }
+      im.instanceMatrix.needsUpdate = true
+    }
+  }, [parts, placements])
+
+  useFrame(() => {
+    const snap = snapshotRef.current
+    const nightMix = THREE.MathUtils.clamp(snap.starsOpacity * 0.72, 0, 0.65)
+    const sunWarmth = THREE.MathUtils.clamp(snap.sunIntensity / 2.35, 0, 1) * 0.16
+    SCRATCH_LEAF_TINT.copy(baseLeaf)
+      .lerp(NIGHT_SKY_DARK, nightMix)
+      .lerp(snap.fogColor, 0.22)
+      .lerp(snap.sunColor, sunWarmth)
+    for (const part of parts) {
+      if (part.isLeaf) part.material.color.copy(SCRATCH_LEAF_TINT)
+    }
+  })
+
+  return (
+    <>
+      {parts.map((part, idx) => (
+        <instancedMesh
+          key={idx}
+          ref={(el) => {
+            meshRefs.current[idx] = el
+          }}
+          args={[part.geometry, part.material, placements.length]}
+          frustumCulled={false}
+          raycast={() => undefined}
+        />
+      ))}
+    </>
+  )
+}
 
 /**
  * Crisp 2-layer Firewatch treeline (~192 tris total, 2 draw calls) using aspect-matched
@@ -244,41 +402,69 @@ export function SmallTrees({ snapshotRef }: SmallTreesProps) {
 
   useFrame(() => {
     const snap = snapshotRef.current
+    const nightMix = THREE.MathUtils.clamp(snap.starsOpacity * 0.75, 0, 0.65)
+    const sunWarmth = THREE.MathUtils.clamp(snap.sunIntensity / 2.35, 0, 1) * 0.12
     if (nearMatRef.current) {
-      SCRATCH_NEAR_TINT.copy(BASE_PINE_COLOR)
-        .lerp(snap.hemiGround, 0.45)
-        .lerp(snap.fogColor, 0.18)
+      SCRATCH_NEAR_TINT.copy(NEAR_SILHOUETTE_PINE)
+        .lerp(NIGHT_SKY_DARK, nightMix)
+        .lerp(snap.fogColor, 0.36)
+        .lerp(snap.sunColor, sunWarmth)
       nearMatRef.current.color.copy(SCRATCH_NEAR_TINT)
     }
     if (farMatRef.current) {
-      SCRATCH_FAR_TINT.copy(BASE_PINE_COLOR)
-        .lerp(snap.hemiGround, 0.35)
-        .lerp(snap.fogColor, 0.46)
+      SCRATCH_FAR_TINT.copy(FAR_SILHOUETTE_TEAL)
+        .lerp(NIGHT_SKY_DARK, nightMix)
+        .lerp(snap.fogColor, 0.54)
       farMatRef.current.color.copy(SCRATCH_FAR_TINT)
     }
   })
 
   return (
     <group name="small-trees-silhouette">
-      {/* Mid-distance varied conifer forest (R = 30m, tree tops reach Y ≈ +3.0m in window sightline) */}
-      <mesh position={[0, -0.6, 0]}>
-        <cylinderGeometry args={[30, 30, 7.2, 48, 1, true]} />
+      <InstancedTreeBatch
+        url="/models/nature/tree_pineTallA_detailed.glb"
+        placements={TALL_A_PLACEMENTS}
+        leafColor="#1d3227"
+        snapshotRef={snapshotRef}
+      />
+      <InstancedTreeBatch
+        url="/models/nature/tree_pineTallB_detailed.glb"
+        placements={TALL_B_PLACEMENTS}
+        leafColor="#22382b"
+        snapshotRef={snapshotRef}
+      />
+      <InstancedTreeBatch
+        url="/models/nature/tree_pineDefaultA.glb"
+        placements={DEFAULT_A_PLACEMENTS}
+        leafColor="#1a2c22"
+        snapshotRef={snapshotRef}
+      />
+      <InstancedTreeBatch
+        url="/models/nature/q_pine.glb"
+        placements={Q_PINE_PLACEMENTS}
+        leafColor="#20352a"
+        snapshotRef={snapshotRef}
+      />
+
+      {/* Hazy distant forest carpet sitting low along mountain foothills (R = 46m) */}
+      <mesh position={[0, -2.5, 0]}>
+        <cylinderGeometry args={[46, 46, 4.6, 48, 1, true]} />
         <meshBasicMaterial
           ref={nearMatRef}
           map={midTex}
-          color="#1f312c"
+          color="#20332b"
           alphaTest={0.45}
           side={THREE.BackSide}
         />
       </mesh>
 
-      {/* Far foothill fine zig-zag conifer ridge strictly in front of Layer 1 mountains (R = 45m) */}
-      <mesh position={[0, 0.4, 0]}>
-        <cylinderGeometry args={[45, 45, 6.2, 48, 1, true]} />
+      {/* Far mountain-skirt zig-zag conifer ridge between Layer 1 & Layer 2 mountains (R = 68m) */}
+      <mesh position={[0, 0.0, 0]}>
+        <cylinderGeometry args={[68, 68, 5.8, 48, 1, true]} />
         <meshBasicMaterial
           ref={farMatRef}
           map={farZigZagTex}
-          color="#383e46"
+          color="#2c4340"
           alphaTest={0.45}
           side={THREE.BackSide}
         />

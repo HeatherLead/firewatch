@@ -3,6 +3,20 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { OUTDOOR_POSITIONS } from '@/scene/outdoors/outdoorConfig'
 import { seededRandom } from '@/scene/outdoors/outdoorUtils'
+import { RecoloredModel } from '@/scene/objects/RecoloredModel'
+
+const CHARRED_DEADWOOD_COLORS = {
+  Bark_DeadTree: '#1a1216',
+}
+
+const CHARRED_STUMP_COLORS = {
+  woodBark: '#211618',
+}
+
+const BURNING_LOG_COLORS = {
+  wood: '#462216',
+  woodDark: '#1c1213',
+}
 
 interface FlameSpec {
   x: number
@@ -190,6 +204,43 @@ export function Wildfire() {
         <octahedronGeometry args={[1, 0]} />
         <meshBasicMaterial color="#ffc45c" fog={false} />
       </instancedMesh>
+
+      <RecoloredModel
+        url="/models/nature/q_dead_tree.glb"
+        position={[-3.2, -0.7, -1.0]}
+        rotation={[0.06, 0.7, -0.05]}
+        scale={0.62}
+        materialColors={CHARRED_DEADWOOD_COLORS}
+        roughness={0.96}
+        noRaycast
+      />
+      <RecoloredModel
+        url="/models/nature/q_dead_tree.glb"
+        position={[3.6, -0.8, 0.8]}
+        rotation={[-0.04, 2.5, 0.08]}
+        scale={0.54}
+        materialColors={CHARRED_DEADWOOD_COLORS}
+        roughness={0.96}
+        noRaycast
+      />
+      <RecoloredModel
+        url="/models/nature/stump_oldTall.glb"
+        position={[-1.5, -0.6, 1.4]}
+        rotation={[0, 1.1, 0.12]}
+        scale={5.0}
+        materialColors={CHARRED_STUMP_COLORS}
+        roughness={0.95}
+        noRaycast
+      />
+      <RecoloredModel
+        url="/models/nature/campfire_logs.glb"
+        position={[0.3, -0.35, 0.4]}
+        rotation={[0, 0.5, 0]}
+        scale={11.0}
+        materialColors={BURNING_LOG_COLORS}
+        roughness={0.94}
+        noRaycast
+      />
 
       <instancedMesh ref={smokeRef} args={[undefined, undefined, smokes.length]}>
         <icosahedronGeometry args={[1, 0]} />

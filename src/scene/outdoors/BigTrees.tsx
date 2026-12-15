@@ -1,18 +1,18 @@
 import { RecoloredModel } from '@/scene/objects/RecoloredModel'
 
 const PINE_A_COLORS = {
-  woodBarkDark: '#3b261d',
-  leafsDark: '#193229',
+  woodBarkDark: '#3b2419',
+  leafsDark: '#1c3126',
 }
 
 const PINE_B_COLORS = {
-  woodBarkDark: '#37231a',
-  leafsDark: '#1b362d',
+  woodBarkDark: '#382218',
+  leafsDark: '#21362a',
 }
 
 const PINE_C_COLORS = {
-  woodBarkDark: '#3b261d',
-  leafsDark: '#162b25',
+  woodBarkDark: '#3b2419',
+  leafsDark: '#192b21',
 }
 
 /**

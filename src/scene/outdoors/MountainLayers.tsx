@@ -43,12 +43,10 @@ function buildMountainRangeBand(spec: RangeBandSpec): THREE.BufferGeometry {
     segments,
   } = spec
 
-  const slopeSteps = 2 // 0=valley foot -> 1=mid faceted spur -> 2=sharp ridgeline crest
-  const ringRadii = [
-    innerRadius,
-    THREE.MathUtils.lerp(innerRadius, crestRadius, 0.48),
-    crestRadius,
-  ]
+  const slopeSteps = 4 // 0=valley foot -> multi-tiered faceted ridges -> 4=sharp crest
+  const ringRadii = Array.from({ length: slopeSteps + 1 }, (_, s) =>
+    THREE.MathUtils.lerp(innerRadius, crestRadius, s / slopeSteps),
+  )
 
   const sampleCrestHeight = (angle: number) => {
     let h = floorHeight
@@ -75,10 +73,11 @@ function buildMountainRangeBand(spec: RangeBandSpec): THREE.BufferGeometry {
 
     for (let s = 0; s <= slopeSteps; s++) {
       const slopeT = s / slopeSteps
-      const spur = s === 1 ? valueNoise1D(angle * 6.4 + seed) * 2.8 : 0
+      const spur =
+        s > 0 && s < slopeSteps ? valueNoise1D(angle * (5.2 + s * 2.1) + seed + s) * 2.6 : 0
       const r = ringRadii[s] + crestWander * slopeT - Math.max(0, spur)
-      const profileCurve = Math.pow(slopeT, 1.2)
-      const y = THREE.MathUtils.lerp(baseY, crestY, profileCurve) + spur * 0.4
+      const profileCurve = Math.pow(slopeT, 1.15)
+      const y = THREE.MathUtils.lerp(baseY, crestY, profileCurve) + spur * 0.45
 
       ringPoints.push([Math.sin(angle) * r, y, Math.cos(angle) * r])
     }
@@ -149,8 +148,8 @@ export function MountainLayers({ snapshotRef }: MountainLayersProps) {
         floorHeight: -1.5,
         massifs: LAYER_1_MASSIFS,
         seed: 1.4,
-        detailAmp: 1.8,
-        segments: 76,
+        detailAmp: 2.6,
+        segments: 128,
       }),
     [],
   )
@@ -164,8 +163,8 @@ export function MountainLayers({ snapshotRef }: MountainLayersProps) {
         floorHeight: 0.5,
         massifs: LAYER_2_MASSIFS,
         seed: 4.8,
-        detailAmp: 2.8,
-        segments: 84,
+        detailAmp: 3.4,
+        segments: 132,
       }),
     [],
   )
@@ -179,8 +178,8 @@ export function MountainLayers({ snapshotRef }: MountainLayersProps) {
         floorHeight: 1.5,
         massifs: LAYER_3_MASSIFS,
         seed: 8.3,
-        detailAmp: 2.4,
-        segments: 68,
+        detailAmp: 3.0,
+        segments: 108,
       }),
     [],
   )
@@ -206,11 +205,11 @@ export function MountainLayers({ snapshotRef }: MountainLayersProps) {
   useFrame(() => {
     const snap = snapshotRef.current
 
-    SCRATCH_MIST.copy(snap.fogColor).lerp(snap.skyHorizon, 0.35)
-    SCRATCH_BASE.copy(snap.hemiSky).lerp(snap.hemiGround, 0.62)
-    SCRATCH_SUNLIT.copy(snap.activeLightColor).lerp(snap.skyHorizon, 0.25)
-    SCRATCH_SHADOW.copy(snap.hemiGround).multiplyScalar(0.78)
-    SCRATCH_FOREST.set('#20332b').lerp(snap.hemiGround, 0.48)
+    SCRATCH_MIST.copy(snap.fogColor).lerp(snap.skyHorizon, 0.42)
+    SCRATCH_BASE.set('#2b3b3b').lerp(snap.hemiGround, 0.35).lerp(snap.skyHorizon, 0.16)
+    SCRATCH_SUNLIT.copy(snap.activeLightColor).lerp(snap.skyHorizon, 0.4)
+    SCRATCH_SHADOW.set('#1e2a2d').lerp(snap.hemiGround, 0.32)
+    SCRATCH_FOREST.set('#20332b').lerp(snap.hemiGround, 0.25)
 
     const layers = [
       { mat: nearMat, hazeShift: 0.0 },
@@ -249,7 +248,7 @@ export function MountainLayers({ snapshotRef }: MountainLayersProps) {
       </mesh>
 
       <mesh geometry={riverGeo}>
-        <meshBasicMaterial color="#d8b9a6" transparent opacity={0.45} />
+        <meshBasicMaterial color="#9bbbc9" transparent opacity={0.48} />
       </mesh>
 
       <mesh geometry={nearGeo} material={nearMat} />

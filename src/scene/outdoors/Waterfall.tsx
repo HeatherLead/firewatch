@@ -2,6 +2,19 @@ import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { OUTDOOR_POSITIONS } from '@/scene/outdoors/outdoorConfig'
+import { RecoloredModel } from '@/scene/objects/RecoloredModel'
+
+const WATERFALL_ROCK_COLORS = {
+  dirt: '#38303e',
+  dirtDark: '#27212e',
+  grass: '#263d34',
+  water: '#89bfd4',
+  _defaultMat: '#302836',
+}
+
+const PLUNGE_BOULDER_COLORS = {
+  Stone_Dark: '#302836',
+}
 
 const WATER_STREAKS = [
   { x: -0.45, phase: 0.0, speed: 0.72, w: 0.24 },
@@ -49,42 +62,74 @@ export function Waterfall() {
 
   return (
     <group name="valley-waterfall" position={OUTDOOR_POSITIONS.waterfall} rotation={[0, -0.45, 0]}>
-      <mesh position={[-2.6, 1.4, -0.4]} rotation={[0, 0.2, 0.12]}>
-        <dodecahedronGeometry args={[3.4, 0]} />
-        <meshLambertMaterial color="#2b2430" flatShading />
-      </mesh>
-      <mesh position={[2.5, 1.1, -0.3]} rotation={[0.1, -0.3, -0.1]}>
-        <dodecahedronGeometry args={[3.2, 0]} />
-        <meshLambertMaterial color="#27212c" flatShading />
-      </mesh>
-      <mesh position={[0, 1.8, -1.6]}>
-        <boxGeometry args={[4.6, 7.2, 2.2]} />
-        <meshLambertMaterial color="#241e29" flatShading />
-      </mesh>
+      <RecoloredModel
+        url="/models/nature/cliff_waterfallTop_rock.glb"
+        position={[0, -2.1, -1.8]}
+        scale={[3.6, 6.8, 2.8]}
+        materialColors={WATERFALL_ROCK_COLORS}
+        roughness={0.95}
+        noRaycast
+      />
+      <RecoloredModel
+        url="/models/nature/rock_tallA.glb"
+        position={[-2.9, -2.9, -1.0]}
+        rotation={[0, 0.35, 0.08]}
+        scale={[3.2, 6.0, 3.0]}
+        materialColors={WATERFALL_ROCK_COLORS}
+        roughness={0.95}
+        noRaycast
+      />
+      <RecoloredModel
+        url="/models/nature/rock_tallA.glb"
+        position={[2.8, -2.9, -1.0]}
+        rotation={[0, -0.45, -0.06]}
+        scale={[3.0, 5.6, 2.8]}
+        materialColors={WATERFALL_ROCK_COLORS}
+        roughness={0.95}
+        noRaycast
+      />
+      <RecoloredModel
+        url="/models/nature/rock_largeA.glb"
+        position={[-2.0, -3.1, 0.8]}
+        rotation={[0, 0.6, 0]}
+        scale={3.6}
+        materialColors={WATERFALL_ROCK_COLORS}
+        roughness={0.95}
+        noRaycast
+      />
+      <RecoloredModel
+        url="/models/nature/q_rock_cluster.glb"
+        position={[1.9, -3.0, 1.0]}
+        rotation={[0, 1.8, 0]}
+        scale={8.0}
+        materialColors={PLUNGE_BOULDER_COLORS}
+        roughness={0.95}
+        noRaycast
+      />
 
       <mesh position={[0, 1.4, 0.08]} rotation={[-0.1, 0, 0]}>
-        <planeGeometry args={[1.65, 7.6]} />
-        <meshBasicMaterial color="#9fc7db" transparent opacity={0.72} />
+        <planeGeometry args={[1.55, 7.2]} />
+        <meshBasicMaterial color="#96cadc" transparent opacity={0.76} />
       </mesh>
 
       <group ref={streaksRef} position={[0, 0, 0.16]} rotation={[-0.1, 0, 0]}>
         {WATER_STREAKS.map((s, idx) => (
           <mesh key={idx} position={[s.x, 1.5, 0]}>
-            <planeGeometry args={[s.w, 1.7]} />
-            <meshBasicMaterial color="#e8f6ff" transparent opacity={0.68} />
+            <planeGeometry args={[s.w, 1.65]} />
+            <meshBasicMaterial color="#edf7fc" transparent opacity={0.72} />
           </mesh>
         ))}
       </group>
 
       <mesh position={[0, -2.75, 1.3]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[2.6, 14]} />
-        <meshBasicMaterial color="#9ec3d6" transparent opacity={0.55} />
+        <circleGeometry args={[2.5, 14]} />
+        <meshBasicMaterial color="#96c4d6" transparent opacity={0.56} />
       </mesh>
       <group ref={mistRef} position={[0, 0, 1.0]}>
         {MIST_PUFFS.map((p, idx) => (
           <mesh key={idx} position={[p.x, -2.3, p.z]}>
             <icosahedronGeometry args={[0.75, 0]} />
-            <meshBasicMaterial color="#e4eff7" transparent opacity={0.38} depthWrite={false} />
+            <meshBasicMaterial color="#e8f3fa" transparent opacity={0.38} depthWrite={false} />
           </mesh>
         ))}
       </group>
