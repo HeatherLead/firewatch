@@ -1,11 +1,17 @@
+import type { DayNightSnapshot } from '@/content/timeKeyframes'
 import { RecoloredModel } from '@/scene/objects/RecoloredModel'
 import { UtilityLine } from '@/scene/outdoors/UtilityLine'
 import { Waterfall } from '@/scene/outdoors/Waterfall'
+import { sampleValleyHeight } from '@/scene/outdoors/outdoorUtils'
+
+interface OutdoorsObjectsProps {
+  snapshotRef: React.MutableRefObject<DayNightSnapshot>
+}
 
 const ROCK_COLORS = {
-  dirt: '#2d2630',
-  grass: '#3b4a36',
-  _defaultMat: '#2d2630',
+  dirt: '#332b36',
+  grass: '#25382e',
+  _defaultMat: '#2c2530',
 }
 
 const LOG_COLORS = {
@@ -14,26 +20,26 @@ const LOG_COLORS = {
   woodDark: '#361f14',
 }
 
-const VALLEY_ROCKS: Array<{ url: string; pos: [number, number, number]; scale: number; rotY: number }> = [
-  { url: '/models/nature/rock_largeA.glb', pos: [-5.5, -7.8, -18], scale: 3.4, rotY: 0.4 },
-  { url: '/models/nature/rock_tallA.glb', pos: [6.0, -7.9, -29], scale: 3.2, rotY: 1.5 },
-  { url: '/models/nature/rock_largeA.glb', pos: [-18.0, -7.2, -32], scale: 4.8, rotY: 2.3 },
+const VALLEY_ROCKS: Array<{ url: string; x: number; z: number; scale: number; rotY: number }> = [
+  { url: '/models/nature/rock_largeA.glb', x: -5.5, z: -18, scale: 3.4, rotY: 0.4 },
+  { url: '/models/nature/rock_tallA.glb', x: 6.0, z: -29, scale: 3.2, rotY: 1.5 },
+  { url: '/models/nature/rock_largeA.glb', x: -18.0, z: -32, scale: 4.8, rotY: 2.3 },
 ]
 
 /**
  * Composition root for outdoor landmarks: cascading waterfall, utility line,
- * valley rocks, and exterior firewood stack (Kenney Nature Kit).
+ * valley rocks grounded on the continuous valley terrain, and exterior firewood stack.
  */
-export function OutdoorsObjects() {
+export function OutdoorsObjects({ snapshotRef }: OutdoorsObjectsProps) {
   return (
     <group name="outdoors-objects">
-      <Waterfall />
+      <Waterfall snapshotRef={snapshotRef} />
       <UtilityLine />
       {VALLEY_ROCKS.map((rock, idx) => (
         <RecoloredModel
           key={idx}
           url={rock.url}
-          position={rock.pos}
+          position={[rock.x, sampleValleyHeight(rock.x, rock.z) - 0.15, rock.z]}
           rotation={[0, rock.rotY, 0]}
           scale={rock.scale}
           materialColors={ROCK_COLORS}

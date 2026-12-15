@@ -24,9 +24,9 @@ export function Landscape({ snapshotRef }: LandscapeProps) {
     <group name="firewatch-landscape">
       <MountainLayers snapshotRef={snapshotRef} />
       <SmallTrees snapshotRef={snapshotRef} />
-      <BigTrees />
+      <BigTrees snapshotRef={snapshotRef} />
       <Animals snapshotRef={snapshotRef} />
-      <OutdoorsObjects />
+      <OutdoorsObjects snapshotRef={snapshotRef} />
       <Wildfire />
     </group>
   )

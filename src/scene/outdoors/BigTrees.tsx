@@ -1,59 +1,71 @@
-import { RecoloredModel } from '@/scene/objects/RecoloredModel'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import * as THREE from 'three'
+import type { DayNightSnapshot } from '@/content/timeKeyframes'
+import { sampleValleyHeight } from '@/scene/outdoors/outdoorUtils'
+import {
+  buildCrossedPineGeometry,
+  createFeatheredPineTexture,
+  createFoliageShaderMaterial,
+  updateFoliageUniforms,
+} from '@/shaders/foliageShader'
 
-const PINE_A_COLORS = {
-  woodBarkDark: '#3b2419',
-  leafsDark: '#1c3126',
+interface BigTreesProps {
+  snapshotRef: React.MutableRefObject<DayNightSnapshot>
 }
 
-const PINE_B_COLORS = {
-  woodBarkDark: '#382218',
-  leafsDark: '#21362a',
+interface HeroPineSpec {
+  x: number
+  z: number
+  rotY: number
+  width: number
+  height: number
 }
 
-const PINE_C_COLORS = {
-  woodBarkDark: '#3b2419',
-  leafsDark: '#192b21',
-}
+const HERO_PINES: HeroPineSpec[] = [
+  { x: 14.5, z: -3.2, rotY: 0.3, width: 6.4, height: 12.2 },
+  { x: 11.8, z: 10.6, rotY: 1.1, width: 5.8, height: 11.4 },
+  { x: -9.8, z: 13.8, rotY: 0.6, width: 6.2, height: 11.8 },
+]
 
 /**
- * Max 3 close hero trees on the right & back windows (Kenney Nature Kit GLBs)
- * recolored to deep Firewatch pine greens and cedar bark.
+ * 3 close hero Ponderosa/Spire pines framing the right and back windows with feathery
+ * backlit foliage cards so sky glow filters organically through close-up branches.
  */
-export function BigTrees() {
+export function BigTrees({ snapshotRef }: BigTreesProps) {
+  const starGeo = useMemo(() => buildCrossedPineGeometry(), [])
+  const heroTex = useMemo(() => createFeatheredPineTexture(409, 'ponderosa'), [])
+  const heroMat = useMemo(() => createFoliageShaderMaterial(heroTex), [heroTex])
+  const groupRef = useRef<THREE.Group>(null)
+
+  useEffect(() => {
+    return () => {
+      starGeo.dispose()
+      heroTex.dispose()
+      heroMat.dispose()
+    }
+  }, [starGeo, heroTex, heroMat])
+
+  useFrame(({ clock }) => {
+    updateFoliageUniforms(heroMat, clock.elapsedTime, snapshotRef.current)
+  })
+
   return (
-    <group name="big-trees">
-      {/* 1. Right window — Tall layered pine */}
-      <RecoloredModel
-        url="/models/nature/tree_pineTallA_detailed.glb"
-        position={[14.5, -5.6, -3.2]}
-        rotation={[0, 0.3, 0]}
-        scale={6.2}
-        materialColors={PINE_A_COLORS}
-        roughness={0.94}
-        flatShading
-      />
-
-      {/* 2. Right-back corner — Tall alpine fir */}
-      <RecoloredModel
-        url="/models/nature/tree_pineTallB_detailed.glb"
-        position={[11.8, -5.6, 10.6]}
-        rotation={[0, 1.1, 0]}
-        scale={5.4}
-        materialColors={PINE_B_COLORS}
-        roughness={0.94}
-        flatShading
-      />
-
-      {/* 3. Back window — Classic pine silhouette */}
-      <RecoloredModel
-        url="/models/nature/tree_pineDefaultA.glb"
-        position={[-9.8, -5.6, 13.8]}
-        rotation={[0, 0.6, 0.04]}
-        scale={5.2}
-        materialColors={PINE_C_COLORS}
-        roughness={0.94}
-        flatShading
-      />
+    <group ref={groupRef} name="big-trees">
+      {HERO_PINES.map((pine, idx) => {
+        const groundY = sampleValleyHeight(pine.x, pine.z)
+        return (
+          <mesh
+            key={idx}
+            geometry={starGeo}
+            material={heroMat}
+            position={[pine.x, groundY - 0.35, pine.z]}
+            rotation={[0, pine.rotY, 0]}
+            scale={[pine.width, pine.height, pine.width]}
+            raycast={() => undefined}
+          />
+        )
+      })}
     </group>
   )
 }

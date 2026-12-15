@@ -5,16 +5,20 @@ import type { DayNightSnapshot } from '@/content/timeKeyframes'
 import {
   LAYER_1_MASSIFS,
   LAYER_2_MASSIFS,
-  LAYER_3_MASSIFS,
   type MassifDef,
 } from '@/scene/outdoors/outdoorConfig'
 import {
   ridgedDetail,
+  sampleStreamCenterX,
+  sampleValleyHeight,
   smoothMax,
   valueNoise1D,
   wrapAngleDiff,
 } from '@/scene/outdoors/outdoorUtils'
-import { createMountainShaderMaterial } from '@/shaders/mountainShader'
+import {
+  createMountainShaderMaterial,
+  updateMountainShaderUniforms,
+} from '@/shaders/mountainShader'
 
 interface MountainLayersProps {
   snapshotRef: React.MutableRefObject<DayNightSnapshot>
@@ -43,7 +47,7 @@ function buildMountainRangeBand(spec: RangeBandSpec): THREE.BufferGeometry {
     segments,
   } = spec
 
-  const slopeSteps = 4 // 0=valley foot -> multi-tiered faceted ridges -> 4=sharp crest
+  const slopeSteps = 3 // 0=valley foot -> broad mountain shoulders -> 3=sweeping crest
   const ringRadii = Array.from({ length: slopeSteps + 1 }, (_, s) =>
     THREE.MathUtils.lerp(innerRadius, crestRadius, s / slopeSteps),
   )
@@ -55,50 +59,85 @@ function buildMountainRangeBand(spec: RangeBandSpec): THREE.BufferGeometry {
       const span = d >= 0 ? m.rightSpan : m.leftSpan
       const t = Math.abs(d) / span
       if (t < 1.35) {
-        const shape = Math.pow(Math.max(0, 1 - t / 1.35), 1.4)
-        h = smoothMax(h, floorHeight + m.height * shape, 3.6)
+        const shape = Math.pow(Math.max(0, 1 - t / 1.35), 1.35)
+        h = smoothMax(h, floorHeight + m.height * shape, 3.8)
       }
     }
-    const ridgeNoise = ridgedDetail(angle, seed)
-    return h + (ridgeNoise - 0.45) * detailAmp * Math.max(0.25, h / 24)
+    const ridgeNoise = ridgedDetail(angle * 0.72, seed)
+    return h + (ridgeNoise - 0.45) * detailAmp * Math.max(0.25, h / 22)
   }
 
-  const grid: Array<Array<[number, number, number]>> = []
+  const cols = slopeSteps + 1
+  const positions: number[] = []
+  const indices: number[] = []
 
-  for (let i = 0; i <= segments; i++) {
+  for (let i = 0; i < segments; i++) {
     const angle = (i / segments) * Math.PI * 2
     const crestY = sampleCrestHeight(angle)
-    const crestWander = valueNoise1D(angle * 3.8 + seed) * 3.8
-    const ringPoints: Array<[number, number, number]> = []
+    const crestWander = valueNoise1D(angle * 2.4 + seed) * 2.6
 
-    for (let s = 0; s <= slopeSteps; s++) {
+    for (let s = 0; s < cols; s++) {
       const slopeT = s / slopeSteps
       const spur =
-        s > 0 && s < slopeSteps ? valueNoise1D(angle * (5.2 + s * 2.1) + seed + s) * 2.6 : 0
+        s > 0 && s < slopeSteps ? valueNoise1D(angle * (3.2 + s * 1.1) + seed + s) * 1.3 : 0
       const r = ringRadii[s] + crestWander * slopeT - Math.max(0, spur)
-      const profileCurve = Math.pow(slopeT, 1.15)
-      const y = THREE.MathUtils.lerp(baseY, crestY, profileCurve) + spur * 0.45
+      const profileCurve = Math.pow(slopeT, 1.12)
+      const y = THREE.MathUtils.lerp(baseY, crestY, profileCurve) + spur * 0.25
 
-      ringPoints.push([Math.sin(angle) * r, y, Math.cos(angle) * r])
+      positions.push(Math.sin(angle) * r, y, Math.cos(angle) * r)
     }
-    grid.push(ringPoints)
   }
 
-  const positions: number[] = []
   for (let i = 0; i < segments; i++) {
+    const nextI = (i + 1) % segments
     for (let s = 0; s < slopeSteps; s++) {
-      const a = grid[i][s]
-      const b = grid[i + 1][s]
-      const c = grid[i][s + 1]
-      const d = grid[i + 1][s + 1]
+      const a = i * cols + s
+      const b = nextI * cols + s
+      const c = i * cols + s + 1
+      const d = nextI * cols + s + 1
 
-      positions.push(...a, ...c, ...d)
-      positions.push(...a, ...d, ...b)
+      indices.push(a, c, d, a, d, b)
     }
   }
 
   const geo = new THREE.BufferGeometry()
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geo.setIndex(indices)
+  geo.computeVertexNormals()
+  return geo
+}
+
+function buildRollingValleyTerrainGeometry(): THREE.BufferGeometry {
+  const angularSegs = 72
+  const ringRadii = [2, 8, 14, 21, 29, 37, 45, 53, 62]
+  const cols = ringRadii.length
+  const positions: number[] = []
+  const indices: number[] = []
+
+  for (let i = 0; i < angularSegs; i++) {
+    const angle = (i / angularSegs) * Math.PI * 2
+    for (let rIdx = 0; rIdx < cols; rIdx++) {
+      const r = ringRadii[rIdx]
+      const x = Math.sin(angle) * r
+      const z = Math.cos(angle) * r
+      positions.push(x, sampleValleyHeight(x, z), z)
+    }
+  }
+
+  for (let i = 0; i < angularSegs; i++) {
+    const nextI = (i + 1) % angularSegs
+    for (let s = 0; s < cols - 1; s++) {
+      const a = i * cols + s
+      const b = nextI * cols + s
+      const c = i * cols + s + 1
+      const d = nextI * cols + s + 1
+      indices.push(a, c, d, a, d, b)
+    }
+  }
+
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geo.setIndex(indices)
   geo.computeVertexNormals()
   return geo
 }
@@ -106,17 +145,17 @@ function buildMountainRangeBand(spec: RangeBandSpec): THREE.BufferGeometry {
 function buildWindingRiverGeometry(): THREE.BufferGeometry {
   const segments = 24
   const positions: number[] = []
-  const y = -7.95
+  const y = -7.88
 
   for (let i = 0; i < segments; i++) {
     const t0 = i / segments
     const t1 = (i + 1) / segments
-    const z0 = THREE.MathUtils.lerp(-14, -46, t0)
-    const z1 = THREE.MathUtils.lerp(-14, -46, t1)
-    const cx0 = -2.2 + Math.sin(t0 * Math.PI * 2.4) * 3.8
-    const cx1 = -2.2 + Math.sin(t1 * Math.PI * 2.4) * 3.8
-    const w0 = 1.1 + t0 * 1.3
-    const w1 = 1.1 + t1 * 1.3
+    const z0 = THREE.MathUtils.lerp(-14, -45.5, t0)
+    const z1 = THREE.MathUtils.lerp(-14, -45.5, t1)
+    const cx0 = sampleStreamCenterX(z0)
+    const cx1 = sampleStreamCenterX(z1)
+    const w0 = 1.05 + t0 * 1.25
+    const w1 = 1.05 + t1 * 1.25
 
     positions.push(cx0 - w0, y, z0, cx0 + w0, y, z0, cx1 + w1, y, z1)
     positions.push(cx0 - w0, y, z0, cx1 + w1, y, z1, cx1 - w1, y, z1)
@@ -128,43 +167,24 @@ function buildWindingRiverGeometry(): THREE.BufferGeometry {
   return geo
 }
 
-const SCRATCH_MIST = new THREE.Color()
-const SCRATCH_BASE = new THREE.Color()
-const SCRATCH_SUNLIT = new THREE.Color()
-const SCRATCH_SHADOW = new THREE.Color()
-const SCRATCH_FOREST = new THREE.Color()
-
 /**
  * Painterly 3D Firewatch mountain ranges (~912 tris across 3 overlapping bands),
  * synced to the centralized 240s clock via mountainShader.ts.
  */
 export function MountainLayers({ snapshotRef }: MountainLayersProps) {
+  const terrainGeo = useMemo(() => buildRollingValleyTerrainGeometry(), [])
+
   const nearGeo = useMemo(
     () =>
       buildMountainRangeBand({
-        innerRadius: 48,
-        crestRadius: 58,
-        baseY: -9.0,
-        floorHeight: -1.5,
+        innerRadius: 46,
+        crestRadius: 60,
+        baseY: -9.5,
+        floorHeight: -1.4,
         massifs: LAYER_1_MASSIFS,
         seed: 1.4,
-        detailAmp: 2.6,
-        segments: 128,
-      }),
-    [],
-  )
-
-  const midGeo = useMemo(
-    () =>
-      buildMountainRangeBand({
-        innerRadius: 72,
-        crestRadius: 88,
-        baseY: -10.0,
-        floorHeight: 0.5,
-        massifs: LAYER_2_MASSIFS,
-        seed: 4.8,
-        detailAmp: 3.4,
-        segments: 132,
+        detailAmp: 1.25,
+        segments: 112,
       }),
     [],
   )
@@ -172,60 +192,41 @@ export function MountainLayers({ snapshotRef }: MountainLayersProps) {
   const farGeo = useMemo(
     () =>
       buildMountainRangeBand({
-        innerRadius: 104,
-        crestRadius: 124,
-        baseY: -11.0,
-        floorHeight: 1.5,
-        massifs: LAYER_3_MASSIFS,
+        innerRadius: 84,
+        crestRadius: 116,
+        baseY: -11.5,
+        floorHeight: 1.8,
+        massifs: LAYER_2_MASSIFS,
         seed: 8.3,
-        detailAmp: 3.0,
-        segments: 108,
+        detailAmp: 1.65,
+        segments: 112,
       }),
     [],
   )
 
   const riverGeo = useMemo(() => buildWindingRiverGeometry(), [])
 
-  const nearMat = useMemo(() => createMountainShaderMaterial(0.0, 1.0), [])
-  const midMat = useMemo(() => createMountainShaderMaterial(0.48, 0.8), [])
-  const farMat = useMemo(() => createMountainShaderMaterial(0.92, 0.45), [])
+  const terrainMat = useMemo(() => createMountainShaderMaterial(-0.15, 0.65), [])
+  const nearMat = useMemo(() => createMountainShaderMaterial(0.0, 0.88), [])
+  const farMat = useMemo(() => createMountainShaderMaterial(0.86, 0.45), [])
 
   useEffect(() => {
     return () => {
+      terrainGeo.dispose()
       nearGeo.dispose()
-      midGeo.dispose()
       farGeo.dispose()
       riverGeo.dispose()
+      terrainMat.dispose()
       nearMat.dispose()
-      midMat.dispose()
       farMat.dispose()
     }
-  }, [nearGeo, midGeo, farGeo, riverGeo, nearMat, midMat, farMat])
+  }, [terrainGeo, nearGeo, farGeo, riverGeo, terrainMat, nearMat, farMat])
 
   useFrame(() => {
     const snap = snapshotRef.current
-
-    SCRATCH_MIST.copy(snap.fogColor).lerp(snap.skyHorizon, 0.42)
-    SCRATCH_BASE.set('#2b3b3b').lerp(snap.hemiGround, 0.35).lerp(snap.skyHorizon, 0.16)
-    SCRATCH_SUNLIT.copy(snap.activeLightColor).lerp(snap.skyHorizon, 0.4)
-    SCRATCH_SHADOW.set('#1e2a2d').lerp(snap.hemiGround, 0.32)
-    SCRATCH_FOREST.set('#20332b').lerp(snap.hemiGround, 0.25)
-
-    const layers = [
-      { mat: nearMat, hazeShift: 0.0 },
-      { mat: midMat, hazeShift: 0.28 },
-      { mat: farMat, hazeShift: 0.56 },
-    ]
-
-    for (const { mat, hazeShift } of layers) {
-      const u = mat.uniforms
-      u.uSunDir.value.copy(snap.activeLightDir)
-      u.uMistColor.value.copy(SCRATCH_MIST)
-      u.uBaseColor.value.copy(SCRATCH_BASE).lerp(SCRATCH_MIST, hazeShift)
-      u.uSunlitColor.value.copy(SCRATCH_SUNLIT).lerp(SCRATCH_MIST, hazeShift * 0.7)
-      u.uShadowColor.value.copy(SCRATCH_SHADOW).lerp(SCRATCH_MIST, hazeShift * 0.85)
-      u.uForestColor.value.copy(SCRATCH_FOREST).lerp(SCRATCH_MIST, hazeShift * 0.8)
-    }
+    updateMountainShaderUniforms(terrainMat, 0.0, snap)
+    updateMountainShaderUniforms(nearMat, 0.08, snap)
+    updateMountainShaderUniforms(farMat, 0.56, snap)
   })
 
   return (
@@ -236,23 +237,24 @@ export function MountainLayers({ snapshotRef }: MountainLayersProps) {
         [-3.0, 2.5],
         [3.0, 2.5],
       ].map(([x, z], idx) => (
-        <mesh key={idx} position={[x, -3.5, z]}>
-          <boxGeometry args={[0.24, 7.0, 0.24]} />
+        <mesh key={idx} position={[x, -3.8, z]}>
+          <boxGeometry args={[0.24, 7.6, 0.24]} />
           <meshLambertMaterial color="#361e14" />
         </mesh>
       ))}
 
-      <mesh position={[0, -8.2, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[136, 40]} />
-        <meshLambertMaterial color="#252c26" />
+      <mesh position={[0, -12.0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[142, 32]} />
+        <meshLambertMaterial color="#1f2524" />
       </mesh>
 
+      <mesh geometry={terrainGeo} material={terrainMat} />
+
       <mesh geometry={riverGeo}>
-        <meshBasicMaterial color="#9bbbc9" transparent opacity={0.48} />
+        <meshBasicMaterial color="#9bbbc9" transparent opacity={0.42} />
       </mesh>
 
       <mesh geometry={nearGeo} material={nearMat} />
-      <mesh geometry={midGeo} material={midMat} />
       <mesh geometry={farGeo} material={farMat} />
     </group>
   )

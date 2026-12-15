@@ -165,14 +165,12 @@
 | `paper_sheet.glb` | Contact parchment sheet (`ContactDeskSet.tsx`) | https://poly.pizza/m/4qDtAbPYnT | Quaternius | CC0 1.0 | 304 tris / 22.9 KB | Yes |
 | `window_large.glb` | Multi-pane framed cabin windows (`primitives.tsx`) | https://poly.pizza/m/EipzkrS9nG | Quaternius | CC0 1.0 | 372 tris / 20.2 KB | Yes |
 | `door_wood.glb` | Solid wood cabin door (`CabinDoor.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 184 tris / 21.3 KB | Yes |
-| `tree_pineTallA_detailed.glb`, `tree_pineTallB_detailed.glb`, `tree_pineDefaultA.glb` | Close window hero pines (`BigTrees.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 530 tris / 40.6 KB | Yes |
-| `rock_largeA.glb`, `rock_tallA.glb`, `log_stackLarge.glb` | Valley cliff boulders & balcony firewood (`OutdoorsObjects.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 526 tris / 37.2 KB | Yes |
-| `cliff_waterfallTop_rock.glb`, `cliff_waterfall_rock.glb`, `cliff_large_rock.glb` | Sculpted waterfall crest, cascade ledge & flanking walls (`Waterfall.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 200 tris (in scene) / 11.8 KB | Yes |
-| `tree_pineSmallA.glb`, `tree_pineRoundA.glb` | Instanced midground valley conifers (`SmallTrees.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 301 tris base (8 inst.) / 23.8 KB | Yes |
+| `rock_largeA.glb`, `rock_tallA.glb`, `log_stackLarge.glb` | Valley cliff boulders & balcony firewood (`OutdoorsObjects.tsx`, `Waterfall.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 526 tris / 37.2 KB | Yes |
+| `cliff_waterfallTop_rock.glb` | Waterfall crest cliff (`Waterfall.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 41 tris / 5.5 KB | Yes |
 | `stump_oldTall.glb`, `campfire_logs.glb` | Wildfire charred stump & glowing log pile (`Wildfire.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 196 tris / 16.0 KB | Yes |
-| `q_pine.glb` | Instanced Quaternius midground pines (`SmallTrees.tsx`) | https://quaternius.com/packs/stylizednaturemegakit.html | Quaternius (Poly Pizza) | CC0 1.0 | 316 tris base (6 inst.) / 20.5 KB | Yes |
-| `q_mountains.glb`, `q_rock_cluster.glb` | Sculpted foothill ridges, riverbank boulders & plunge rocks (`MountainLayers.tsx`, `Waterfall.tsx`) | https://quaternius.com/packs/stylizednaturemegakit.html | Quaternius (Poly Pizza) | CC0 1.0 | 524 tris base / 40.4 KB | Yes |
+| `q_rock_cluster.glb` | Waterfall plunge boulder (`Waterfall.tsx`) | https://quaternius.com/packs/stylizednaturemegakit.html | Quaternius (Poly Pizza) | CC0 1.0 | 84 tris / 7.0 KB | Yes |
 | `q_dead_tree.glb` | Charred skeletal dead trees flanking wildfire (`Wildfire.tsx`) | https://quaternius.com/packs/stylizednaturemegakit.html | Quaternius (Poly Pizza) | CC0 1.0 | 227 tris base (x2) / 11.1 KB | Yes |
+| Painterly Landscape Shaders & Feathered Pine Cards | Rolling valley heightfield, atmospheric mountain haze, backlit feathered spruce cards (`mountainShader.ts`, `foliageShader.ts`, `SmallTrees.tsx`) | — | Ayush Bangar | Original GLSL / Canvas | 0 MB external | Yes |
 | Procedural Cabin & Prop Textures | Floor planks, wall paneling, desk oak, woven rug, cork, topo map, contact shadows | `src/scene/materials/cabinTextures.ts` | Ayush Bangar | Original Procedural Canvas | 0 MB external | Yes |
 
 ---
@@ -185,7 +183,7 @@
 | Phase 1 Greybox | — | — | — | — | — | Target: 60 FPS |
 | Phase 2 Outdoors + Cycle | — | — | — | — | — | Target: 60 FPS |
 | Phase 5 Art Pass | 2026-12-15 | *Check `r3f-perf` in dev* | ~215 (-39 instanced) | ~9,000 (-5.7k opt) | 0.35 MB GLBs | `InstancedPushpins`, `ExteriorBalcony` instancing & `@gltf-transform` weld/simplify |
-| Exterior Nature Pass | 2026-12-15 | *Check `r3f-perf` in dev* | ~226 (+11 w/ instancing) | ~15,000 (+6.0k ext.) | 0.47 MB GLBs | Kenney + Quaternius Nature GLBs across `Waterfall`, `Wildfire`, `SmallTrees`, `MountainLayers` |
+| Exterior Nature Pass | 2026-12-15 | *Check `r3f-perf` in dev* | ~218 | ~16,500 | 0.42 MB GLBs | Rolling heightfield terrain, feathered alpha-card pine groves (`foliageShader`), fractured mountain haze (`mountainShader`), HDR `Bloom` + ACES `ToneMapping` |
 
 ---
 
@@ -218,4 +216,4 @@
   - Replaced the floor with a soft light honey-pine stylized Firewatch plank texture (`getFloorPlankTexture()` in `cabinTextures.ts`), kept all lookout windows closed & framed cleanly, baked a palm-down mirrored right hand (`visitor_hand_v3.glb`) fixing the 180° twist, and replaced the crumpled envelope with `envelope_v2.glb` (Jarlan Perez Posted Letter).
   - Optimized Phase 5 assets & code: ran `@gltf-transform` `weld`, `simplify`, `dedup`, `prune` across all 29 GLBs (`537.5 KB → 346.3 KB`, cutting ~5,300 in-scene triangles across `pushpin`, `window_large`, `visitor_hand_v3`, `bed_cot`, `envelope_v2`, `radio_retro`, `sofa_cushion`, `paper_sheet`), instanced pushpins (`InstancedPushpins.tsx`) and 24 balcony balusters (`ExteriorBalcony.tsx`), and lowered distant segment counts in `Kitchenette.tsx` & `CenterTable.tsx` (~5,750 tris & ~39 draw calls saved).
   - Tuned Morning/Afternoon/Evening/Night keyframes in `src/content/timeKeyframes.ts` to complement textured wood grain and warm Desk Lamp pools.
-  - Upgraded exterior landscape (`Waterfall.tsx`, `Wildfire.tsx`, `SmallTrees.tsx`, `MountainLayers.tsx`) using 11 optimized CC0 GLBs (`123.7 KB` total, textures stripped cleanly on Quaternius trees via `@gltf-transform`) from Kenney Nature Kit and Quaternius Stylized Nature: sculpted cliff faces & plunge boulders at the waterfall, charred `q_dead_tree` snags + `stump_oldTall` + `campfire_logs` at the wildfire ridge, instanced midground pines (`q_pine`, `tree_pineSmallA`, `tree_pineRoundA`, +3,100 tris in 6 draw calls) dynamically tinted by day/night snapshot, and sculpted `q_mountains` foothill ridges + `q_rock_cluster` riverbank outcrops.
+  - Upgraded exterior landscape (`Waterfall.tsx`, `Wildfire.tsx`, `SmallTrees.tsx`, `MountainLayers.tsx`, `BigTrees.tsx`, `LookoutScene.tsx`) with painterly Firewatch depth: replaced flat ground disc with a continuous rolling valley heightfield (`sampleValleyHeight`), removed cardboard cutout tree cylinders in favor of `102` instanced + `3` hero feathered alpha-card pines (`foliageShader.ts` with wind sway, backlit needle rim glow, and monotonic depth mist), increased mountain ridgelines (`176–204` segments with backlit ridge rim & height fog in `mountainShader.ts`), grounded waterfall boulders & valley rocks on the heightfield, and added `@react-three/postprocessing` `Bloom` + `Vignette` + ACES Filmic `ToneMapping`.

@@ -1,5 +1,8 @@
 import { useRef } from 'react'
+import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing'
+import { ToneMappingMode } from 'postprocessing'
 import { createDayNightSnapshot, type DayNightSnapshot } from '@/content/timeKeyframes'
+import { usePortfolioStore } from '@/stores/usePortfolioStore'
 import { CabinFurniture } from '@/scene/furniture/CabinFurniture'
 import { ContactDeskSet } from '@/scene/objects/ContactDeskSet'
 import { DeskAtmosphere } from '@/scene/objects/DeskAtmosphere'
@@ -21,6 +24,7 @@ import { SceneLighting } from '@/systems/SceneLighting'
  */
 export function LookoutScene() {
   const snapshotRef = useRef<DayNightSnapshot>(createDayNightSnapshot())
+  const quality = usePortfolioStore((s) => s.quality)
 
   return (
     <>
@@ -41,6 +45,18 @@ export function LookoutScene() {
       <DeskLamp />
       <ContactDeskSet />
       <DeskAtmosphere />
+
+      <EffectComposer multisampling={quality === 'high' ? 4 : 0}>
+        <Bloom
+          mipmapBlur
+          luminanceThreshold={0.76}
+          luminanceSmoothing={0.28}
+          intensity={0.42}
+          radius={0.62}
+        />
+        <Vignette offset={0.34} darkness={0.35} />
+        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      </EffectComposer>
     </>
   )
 }
