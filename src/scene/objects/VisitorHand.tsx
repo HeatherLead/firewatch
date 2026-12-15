@@ -79,16 +79,16 @@ export function VisitorHand() {
   return (
     <group ref={anchorRef} name="visitor-hand-anchor">
       <group ref={handRef} name="visitor-right-hand">
-        <group rotation={[0.04, 0.04, -0.45]} scale={0.76}>
+        <group rotation={[0.06, 0.04, -0.14]} scale={0.76}>
           {/* Firewatch flannel sleeve cuff around forearm */}
           <mesh position={[0.002, -0.006, 0.165]} rotation={[Math.PI / 2, 0, 0]} raycast={NO_RAYCAST}>
             <cylinderGeometry args={[0.032, 0.042, 0.17, 12]} />
             <meshStandardMaterial color="#8d3625" roughness={0.85} />
           </mesh>
 
-          {/* Smooth sculpted low-poly right hand & forearm */}
+          {/* Palm-down sculpted low-poly right hand & forearm */}
           <RecoloredModel
-            url="/models/furniture/visitor_hand_v2.glb"
+            url="/models/furniture/visitor_hand_v3.glb"
             position={[0, 0, 0.04]}
             scale={1.45}
             materialColors={HAND_COLORS}

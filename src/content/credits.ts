@@ -70,7 +70,7 @@ export const CREDITS: CreditEntry[] = [
     author: 'scaranto, reyshapes, Kevin Lim, Poly by Google, Jarlan Perez, Aaron Clifford & Nouri Mohamed',
     license: 'CC0 1.0 / CC-BY 3.0',
     url: 'https://poly.pizza/m/eMSuJKMz6vx',
-    notes: 'Ink pen & envelope (CC0), Thumbtack (Kevin Lim, CC-BY 3.0), Cushion (Poly by Google, CC-BY 3.0), Blank Picture Frame (Jarlan Perez, CC-BY 3.0), Cup of Coffee (Aaron Clifford, CC-BY 3.0), Human hand (Nouri Mohamed, CC-BY 3.0).',
+    notes: 'Ink pen (CC0), Posted Letter envelope (Jarlan Perez, CC-BY 3.0), Thumbtack (Kevin Lim, CC-BY 3.0), Cushion (Poly by Google, CC-BY 3.0), Blank Picture Frame (Jarlan Perez, CC-BY 3.0), Cup of Coffee (Aaron Clifford, CC-BY 3.0), Human hand (Nouri Mohamed, CC-BY 3.0).',
   },
   {
     name: 'Kenney Nature Kit (Pines, Valley Rocks, Firewood Stack)',

@@ -159,9 +159,9 @@
 | `bed_cot.glb` | Corner lookout cot (`BedCorner.tsx`) | https://opengameart.org/content/furniture-low-poly | Quaternius | CC0 1.0 | 528 tris / 43.6 KB | Yes |
 | `potted_plant.glb` | Corner potted cabin plant (`CabinFurniture.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 60 tris / 9.0 KB | Yes |
 | `radio_retro.glb` | Desk Two Forks field radio (`DeskAtmosphere.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 432 tris / 46.3 KB | Yes |
-| `visitor_hand_v2.glb` | Camera-space right hand (`VisitorHand.tsx`) | https://poly.pizza/m/eMSuJKMz6vx | Nouri Mohamed | CC-BY 3.0 | 1,045 tris / 28.8 KB | Yes |
+| `visitor_hand_v3.glb` | Camera-space palm-down right hand (`VisitorHand.tsx`) | https://poly.pizza/m/eMSuJKMz6vx | Nouri Mohamed | CC-BY 3.0 | 1,045 tris / 28.8 KB | Yes |
 | `inkwell.glb` & `quill_pen.glb` | Contact inkwell & feather quill (`DeskQuill.tsx`) | https://poly.pizza/m/mvIEvKJnmZ | scaranto | CC0 1.0 | 180 tris / 17.9 KB | Yes |
-| `envelope_desk.glb` | Contact sealed envelope (`ContactDeskSet.tsx`) | https://poly.pizza/m/M9mVmRXHif | reyshapes | CC0 1.0 | 86 tris / 7.9 KB | Yes |
+| `envelope_v2.glb` | Contact sealed envelope (`ContactDeskSet.tsx`) | https://poly.pizza/m/4RKKC0BC4gb | Jarlan Perez | CC-BY 3.0 | 444 tris / 24.0 KB | Yes |
 | `paper_sheet.glb` | Contact parchment sheet (`ContactDeskSet.tsx`) | https://poly.pizza/m/4qDtAbPYnT | Quaternius | CC0 1.0 | 304 tris / 22.9 KB | Yes |
 | `window_large.glb` | Multi-pane framed cabin windows (`primitives.tsx`) | https://poly.pizza/m/EipzkrS9nG | Quaternius | CC0 1.0 | 372 tris / 20.2 KB | Yes |
 | `door_wood.glb` | Solid wood cabin door (`CabinDoor.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 184 tris / 21.3 KB | Yes |
@@ -208,5 +208,5 @@
   - Fitted exact-frame Kenney solid wood door (`door_wood.glb`), widened window frame embeds in `primitives.tsx` to seal door-side edge gaps, raised the cot height (`BedCorner.tsx`), and removed the corner bed shelf.
   - Added `table_books.glb`, `lantern_table.glb`, and `coffee_cup.glb` to `CenterTable.tsx`; raised `BedCorner.tsx` onto 0.25m cedar `WoodLegs`; replaced sofa cushions with baked `Poly by Google` plump cushions (`sofa_cushion.glb`) seated cleanly on `Y = 0.378`; upgraded `Pinboard.tsx` & `ExperienceMap.tsx` with 3D `pushpin.glb` pins plus Polaroid & sticky-note `CanvasTexture` prints.
   - Added study desk props (`photo_frame.glb` with Firewatch photo, `pencil_cup.glb`, `desk_clock.glb`), replaced the center table lantern with a bright open-cage glowing brass lantern & separated tabletop props so none overlap from the chair, and upgraded `CabinShell.tsx` with Poly Haven 1K CC0 PBR wood floor maps (`plank_flooring`), cedar baseboards, and Quaternius `rug_cabin.glb`.
-  - Replaced the floor with a soft light honey-pine stylized Firewatch plank texture (`getFloorPlankTexture()` in `cabinTextures.ts`), kept all lookout windows closed & framed cleanly, and replaced `visitor_hand.glb` with the smoother 1,045-tri sculpted hand (`visitor_hand_v2.glb`, Nouri Mohamed CC-BY 3.0).
+  - Replaced the floor with a soft light honey-pine stylized Firewatch plank texture (`getFloorPlankTexture()` in `cabinTextures.ts`), kept all lookout windows closed & framed cleanly, baked a palm-down mirrored right hand (`visitor_hand_v3.glb`) fixing the 180° twist, and replaced the crumpled envelope with `envelope_v2.glb` (Jarlan Perez Posted Letter).
   - Tuned Morning/Afternoon/Evening/Night keyframes in `src/content/timeKeyframes.ts` to complement textured wood grain and warm Desk Lamp pools.

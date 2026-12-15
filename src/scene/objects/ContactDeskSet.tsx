@@ -18,7 +18,10 @@ import { RubberStamp } from '@/scene/objects/contact/RubberStamp'
 import { usePortfolioStore } from '@/stores/usePortfolioStore'
 
 const ENVELOPE_COLORS = {
-  envelope: '#e6d2b0',
+  mat18: '#ebd9b9',
+  mat8: '#c94a29',
+  mat3: '#e8b954',
+  mat17: '#4a3222',
 }
 
 const PAPER_STACK_COLORS = {
@@ -176,12 +179,12 @@ export function ContactDeskSet() {
           </group>
         </group>
 
-        {/* CC0 Sculpted Envelope resting when idle/sent + Animated Folding Envelope */}
+        {/* CC0/CC-BY Sculpted Envelope when sent + Animated Hinged Envelope */}
         <group ref={envelopeGroupRef} position={ENVELOPE_REST_POS} rotation={[0, 0.14, 0]}>
           {contactStage === 'sent' ? (
             <RecoloredModel
-              url="/models/furniture/envelope_desk.glb"
-              scale={[0.031, 0.03, 0.022]}
+              url="/models/furniture/envelope_v2.glb"
+              scale={1}
               materialColors={ENVELOPE_COLORS}
               roughness={0.86}
               castShadow
