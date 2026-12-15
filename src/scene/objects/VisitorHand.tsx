@@ -7,12 +7,12 @@ import { usePortfolioStore } from '@/stores/usePortfolioStore'
 const NO_RAYCAST = () => null
 
 const HAND_COLORS = {
-  Brown: '#e2ad87',
+  skin: '#e2ad87',
 }
 
 /**
- * Stylized low-poly right hand (Quaternius CC0 model) attached in camera space
- * with a Firewatch flannel sleeve cuff and transient `useFrame` pointer tracking.
+ * Smooth sculpted low-poly right hand (Nouri Mohamed CC-BY via Poly Pizza)
+ * attached in camera space with a Firewatch flannel sleeve cuff and transient `useFrame` tracking.
  */
 export function VisitorHand() {
   const anchorRef = useRef<THREE.Group>(null)
@@ -79,25 +79,20 @@ export function VisitorHand() {
   return (
     <group ref={anchorRef} name="visitor-hand-anchor">
       <group ref={handRef} name="visitor-right-hand">
-        <group rotation={[0.08, 0.06, -0.22]} scale={0.78}>
-          {/* Firewatch flannel sleeve cuff */}
-          <mesh position={[0.008, -0.012, 0.15]} rotation={[Math.PI / 2, 0, 0]} raycast={NO_RAYCAST}>
-            <cylinderGeometry args={[0.036, 0.044, 0.17, 10]} />
+        <group rotation={[0.04, 0.04, -0.45]} scale={0.76}>
+          {/* Firewatch flannel sleeve cuff around forearm */}
+          <mesh position={[0.002, -0.006, 0.165]} rotation={[Math.PI / 2, 0, 0]} raycast={NO_RAYCAST}>
+            <cylinderGeometry args={[0.032, 0.042, 0.17, 12]} />
             <meshStandardMaterial color="#8d3625" roughness={0.85} />
           </mesh>
-          <mesh position={[0.004, -0.006, 0.062]} rotation={[Math.PI / 2, 0, 0]} raycast={NO_RAYCAST}>
-            <cylinderGeometry args={[0.028, 0.033, 0.04, 10]} />
-            <meshStandardMaterial color="#e0aa84" roughness={0.75} />
-          </mesh>
 
-          {/* CC0 sculpted low-poly hand model rotated so fingertips point -Z and thumb sits -X */}
+          {/* Smooth sculpted low-poly right hand & forearm */}
           <RecoloredModel
-            url="/models/furniture/visitor_hand.glb"
-            position={[0, -0.004, -0.015]}
-            rotation={[0, Math.PI, 0]}
-            scale={0.155}
+            url="/models/furniture/visitor_hand_v2.glb"
+            position={[0, 0, 0.04]}
+            scale={1.45}
             materialColors={HAND_COLORS}
-            roughness={0.72}
+            roughness={0.7}
             noRaycast
           />
         </group>

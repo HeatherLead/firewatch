@@ -10,7 +10,7 @@ const COUCH_COLORS = {
 const PILLOW_RUST = { carpet: '#d46b34' }
 const PILLOW_MUSTARD = { carpet: '#d99b26' }
 
-/** Three-cushion forest-green couch with Kenney throw pillows seated on top. */
+/** Three-cushion forest-green couch with plump Poly Pizza throw cushions seated on top. */
 export function Couch() {
   return (
     <group name="cabin-couch" position={STATION_POSITIONS.couch}>
@@ -25,23 +25,23 @@ export function Couch() {
         receiveShadow
       />
 
-      {/* Accent CC0 throw pillows seated cleanly on the sofa cushions */}
+      {/* Plump throw cushions resting cleanly on the Y = 0.379 seat leaning against Z = -0.189 backrest */}
       <RecoloredModel
-        url="/models/furniture/sofa_pillow.glb"
-        position={[-0.54, 0.275, -0.06]}
-        rotation={[-0.32, 0.28, 0.08]}
-        scale={0.135}
+        url="/models/furniture/sofa_cushion.glb"
+        position={[-0.5, 0.378, -0.095]}
+        rotation={[-0.22, 0.28, 0.04]}
+        scale={1}
         materialColors={PILLOW_RUST}
-        roughness={0.9}
+        roughness={0.92}
         castShadow
       />
       <RecoloredModel
-        url="/models/furniture/sofa_pillow.glb"
-        position={[0.54, 0.275, -0.06]}
-        rotation={[-0.32, -0.28, -0.08]}
-        scale={0.135}
+        url="/models/furniture/sofa_cushion.glb"
+        position={[0.5, 0.378, -0.095]}
+        rotation={[-0.22, -0.28, -0.04]}
+        scale={1}
         materialColors={PILLOW_MUSTARD}
-        roughness={0.9}
+        roughness={0.92}
         castShadow
       />
     </group>

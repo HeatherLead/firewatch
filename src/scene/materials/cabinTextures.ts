@@ -107,11 +107,49 @@ function drawWoodPlanks(
 
 export function getFloorPlankTexture(): THREE.CanvasTexture {
   return makeTexture(
-    'floor-planks',
+    'floor-planks-soft',
     512,
     512,
-    (ctx, w, h) => drawWoodPlanks(ctx, w, h, '#643a27', 8, false),
-    { repeatX: 2, repeatY: 2 },
+    (ctx, w, h) => {
+      ctx.fillStyle = '#a47450'
+      ctx.fillRect(0, 0, w, h)
+
+      const plankCount = 7
+      const step = w / plankCount
+      for (let i = 0; i < plankCount; i++) {
+        // Soft subtle tonal shift per plank
+        const shift = (hash(i + 5) - 0.5) * 10
+        ctx.fillStyle = `rgba(${shift > 0 ? 255 : 40}, ${shift > 0 ? 225 : 22}, ${
+          shift > 0 ? 190 : 12
+        }, ${Math.abs(shift) / 110})`
+        ctx.fillRect(i * step, 0, step, h)
+
+        // Very soft low-contrast wood grain waves
+        for (let g = 0; g < 9; g++) {
+          const seed = i * 29 + g
+          ctx.strokeStyle =
+            g % 2 === 0 ? 'rgba(85, 48, 28, 0.065)' : 'rgba(245, 210, 175, 0.065)'
+          ctx.lineWidth = 1.5 + hash(seed) * 1.5
+          ctx.beginPath()
+          const x0 = i * step + hash(seed + 2) * step
+          ctx.moveTo(x0, 0)
+          ctx.bezierCurveTo(
+            x0 + (hash(seed + 3) - 0.5) * 5,
+            h * 0.33,
+            x0 + (hash(seed + 4) - 0.5) * 5,
+            h * 0.66,
+            x0,
+            h,
+          )
+          ctx.stroke()
+        }
+
+        // Gentle plank seam
+        ctx.fillStyle = 'rgba(72, 40, 22, 0.22)'
+        ctx.fillRect(i * step, 0, 1.5, h)
+      }
+    },
+    { repeatX: 2.5, repeatY: 2.5 },
   )
 }
 
@@ -259,13 +297,84 @@ export function getCorkTexture(): THREE.CanvasTexture {
   })
 }
 
+export function getPinboardPhotoTexture(): THREE.CanvasTexture {
+  return makeTexture('pinboard-photo', 240, 280, (ctx, w, h) => {
+    ctx.fillStyle = '#f6ecd9'
+    ctx.fillRect(0, 0, w, h)
+
+    // Twilight Firewatch sky frame inside Polaroid
+    const grad = ctx.createLinearGradient(16, 16, 16, h - 66)
+    grad.addColorStop(0, '#382552')
+    grad.addColorStop(0.55, '#b54a42')
+    grad.addColorStop(1, '#f2994a')
+    ctx.fillStyle = grad
+    ctx.fillRect(16, 16, w - 32, h - 82)
+
+    // Distant ridge silhouette & lookout silhouette
+    ctx.fillStyle = '#2b192d'
+    ctx.beginPath()
+    ctx.moveTo(16, h - 66)
+    ctx.lineTo(75, 130)
+    ctx.lineTo(135, 155)
+    ctx.lineTo(190, 118)
+    ctx.lineTo(w - 16, 145)
+    ctx.lineTo(w - 16, h - 66)
+    ctx.closePath()
+    ctx.fill()
+
+    // Initials badge
+    ctx.fillStyle = '#fde68a'
+    ctx.font = 'bold 34px Georgia, serif'
+    ctx.textAlign = 'center'
+    ctx.fillText('AB', w / 2, 102)
+
+    // Handwritten Polaroid caption
+    ctx.fillStyle = '#2d1b12'
+    ctx.font = 'bold 17px Georgia, serif'
+    ctx.fillText('TWO FORKS · DEV', w / 2, h - 32)
+  })
+}
+
+export function getStickyNoteTexture(
+  key: string,
+  bgHex: string,
+  title: string,
+  line1: string,
+  line2: string,
+): THREE.CanvasTexture {
+  return makeTexture(`sticky-${key}`, 220, 180, (ctx, w, h) => {
+    ctx.fillStyle = bgHex
+    ctx.fillRect(0, 0, w, h)
+
+    // Slight top tape/shadow strip
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.06)'
+    ctx.fillRect(0, 0, w, 24)
+
+    ctx.fillStyle = '#5c2618'
+    ctx.font = 'bold 18px Georgia, serif'
+    ctx.fillText(title, 16, 48)
+
+    ctx.strokeStyle = 'rgba(90, 50, 30, 0.25)'
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    ctx.moveTo(16, 60)
+    ctx.lineTo(w - 16, 60)
+    ctx.stroke()
+
+    ctx.fillStyle = '#2d1c13'
+    ctx.font = '15px sans-serif'
+    ctx.fillText(line1, 16, 94)
+    ctx.fillText(line2, 16, 124)
+  })
+}
+
 export function getTopoMapTexture(): THREE.CanvasTexture {
   return makeTexture('topo-map', 512, 360, (ctx, w, h) => {
     ctx.fillStyle = '#ead8b6'
     ctx.fillRect(0, 0, w, h)
 
     // Ranger grid lines
-    ctx.strokeStyle = 'rgba(130, 102, 68, 0.2)'
+    ctx.strokeStyle = 'rgba(130, 102, 68, 0.22)'
     ctx.lineWidth = 1
     for (let x = 64; x < w; x += 64) {
       ctx.beginPath()
@@ -281,32 +390,62 @@ export function getTopoMapTexture(): THREE.CanvasTexture {
     }
 
     // Topographic contour lines
-    ctx.strokeStyle = 'rgba(116, 138, 98, 0.65)'
+    ctx.strokeStyle = 'rgba(116, 138, 98, 0.7)'
     ctx.lineWidth = 2
+    for (let ring = 0; ring < 5; ring++) {
+      ctx.beginPath()
+      ctx.ellipse(382, 102, 28 + ring * 24, 18 + ring * 15, -0.22, 0, Math.PI * 2)
+      ctx.stroke()
+    }
     for (let ring = 0; ring < 4; ring++) {
       ctx.beginPath()
-      ctx.ellipse(370, 96, 35 + ring * 26, 22 + ring * 16, -0.2, 0, Math.PI * 2)
+      ctx.ellipse(148, 240, 30 + ring * 25, 20 + ring * 16, 0.3, 0, Math.PI * 2)
       ctx.stroke()
     }
     for (let ring = 0; ring < 3; ring++) {
       ctx.beginPath()
-      ctx.ellipse(155, 235, 36 + ring * 28, 24 + ring * 18, 0.3, 0, Math.PI * 2)
+      ctx.ellipse(275, 168, 24 + ring * 20, 16 + ring * 14, -0.1, 0, Math.PI * 2)
       ctx.stroke()
     }
 
     // River / creek line
-    ctx.strokeStyle = 'rgba(98, 142, 138, 0.65)'
+    ctx.strokeStyle = 'rgba(84, 132, 130, 0.7)'
     ctx.lineWidth = 5
     ctx.beginPath()
-    ctx.moveTo(28, 102)
-    ctx.quadraticCurveTo(155, 142, 260, 108)
-    ctx.quadraticCurveTo(340, 82, 412, 34)
+    ctx.moveTo(28, 108)
+    ctx.quadraticCurveTo(155, 148, 260, 112)
+    ctx.quadraticCurveTo(340, 82, 424, 34)
     ctx.stroke()
 
-    // Sector header stamp
+    // Compass rose
+    ctx.strokeStyle = '#6f3a22'
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    ctx.arc(54, 62, 18, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.fillStyle = '#b93822'
+    ctx.beginPath()
+    ctx.moveTo(54, 46)
+    ctx.lineTo(58, 62)
+    ctx.lineTo(54, 78)
+    ctx.lineTo(50, 62)
+    ctx.closePath()
+    ctx.fill()
+
+    // Sector header stamp & legend box
     ctx.fillStyle = '#6f3a22'
     ctx.font = 'bold 16px Georgia, serif'
-    ctx.fillText('SHOSHONE LOOKOUT SECTOR', 22, 34)
+    ctx.fillText('SHOSHONE CAREER TRAIL', 90, 34)
+
+    ctx.fillStyle = 'rgba(235, 214, 174, 0.9)'
+    ctx.fillRect(326, 286, 166, 56)
+    ctx.strokeStyle = 'rgba(110, 65, 36, 0.45)'
+    ctx.strokeRect(326, 286, 166, 56)
+    ctx.fillStyle = '#4e2c1d'
+    ctx.font = 'bold 11px Georgia, serif'
+    ctx.fillText('SECTOR 4 · CAREER MAP', 338, 306)
+    ctx.font = '10px sans-serif'
+    ctx.fillText('Click pins to inspect stops', 338, 326)
   })
 }
 

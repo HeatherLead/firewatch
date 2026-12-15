@@ -120,7 +120,7 @@
 ### Phase 5: Art Pass & Visual Cohesion
 | ID | Sub-Phase | Status | Target Files | Done When |
 | --- | --- | --- | --- | --- |
-| `5.1` | Asset Sourcing, Auditing & GLB Optimization | `NEEDS_REVIEW` | `public/models/*`, `src/content/credits.ts` | 22 CC0 GLBs (~409 KB total) audited, normalized & logged in Section F |
+| `5.1` | Asset Sourcing, Auditing & GLB Optimization | `NEEDS_REVIEW` | `public/models/*`, `src/content/credits.ts` | 29 CC0/CC-BY GLBs (~540 KB total) audited & logged in Section F |
 | `5.2` | Unified Wood Textures & Palette Recolor | `NEEDS_REVIEW` | `src/scene/materials/cabinTextures.ts`, `src/scene/objects/RecoloredModel.tsx`, `src/scene/*` | Two-tone blue & cedar walls, framed windows, wood door & GLB props recolored to Firewatch palette + contact shadows |
 | `5.3` | Cozy Atmospheric Cabin Props | `NEEDS_REVIEW` | `src/scene/objects/DeskAtmosphere.tsx`, `src/scene/objects/ContactDeskSet.tsx`, `src/scene/objects/DeskLamp.tsx`, `src/scene/objects/VisitorHand.tsx`, `src/scene/furniture/*`, `src/scene/room/*` | Sofa + pillows, center table + plant, desk lamp, inkwell/quill/paper/envelope, retro radio, mug, binoculars, armchair, cot, visitor hand, wood door, framed windows & pines integrated |
 | `5.4` | Final Lighting & Keyframe Color Grading | `NEEDS_REVIEW` | `src/content/timeKeyframes.ts` | Sunset & Night look cinematic across final textured materials |
@@ -145,19 +145,26 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `chair_cabin.glb` | Door-side reading chair (`ArmChair.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 128 tris / 14.9 KB | Yes |
 | `sofa_cabin.glb` | Cabin 3-cushion couch (`Couch.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 128 tris / 14.9 KB | Yes |
-| `sofa_pillow.glb` | Sofa throw cushions (`Couch.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 112 tris / 6.1 KB | Yes |
+| `sofa_cushion.glb` | Sofa throw cushions (`Couch.tsx`) | https://poly.pizza/m/5HGIMbKF6-0 | Poly by Google | CC-BY 3.0 | 224 tris / 5.6 KB | Yes |
+| `table_books.glb` | Center table stacked books (`CenterTable.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 120 tris / 8.7 KB | Yes |
+| `rug_cabin.glb` | Cabin woven floor rug (`CabinShell.tsx`) | https://poly.pizza/m/7H5qKjuxVY | Quaternius | CC0 1.0 | 108 tris / 6.0 KB | Yes |
+| `photo_frame.glb` | Study desk photo frame (`DeskAtmosphere.tsx`) | https://poly.pizza/m/89xZIizrRZ0 | Jarlan Perez | CC-BY 3.0 | 102 tris / 9.3 KB | Yes |
+| `pencil_cup.glb` | Study desk pen/tool holder (`DeskAtmosphere.tsx`) | https://poly.pizza/m/4jSgnM5WWk | CreativeTrio | CC0 1.0 | 610 tris / 55.0 KB | Yes |
+| `desk_clock.glb` | Study desk alarm clock (`DeskAtmosphere.tsx`) | https://poly.pizza/m/y5f363OS9C | CreativeTrio | CC0 1.0 | 458 tris / 43.1 KB | Yes |
+| `coffee_cup.glb` | Center table coffee cup (`CenterTable.tsx`) | https://poly.pizza/m/fXHSaZrKxiI | Aaron Clifford | CC-BY 3.0 | 128 tris / 11.3 KB | Yes |
+| `pushpin.glb` | 3D pushpins on Pinboard & Map (`Pinboard.tsx`, `ExperienceMap.tsx`) | https://poly.pizza/m/dZpKQs9NgKE | Kevin Lim | CC-BY 3.0 | 326 tris / 24.8 KB | Yes |
 | `center_table.glb` | Center cabin coffee table (`CenterTable.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 124 tris / 13.2 KB | Yes |
 | `lamp_table.glb` | Interactive desk lamp (`DeskLamp.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 76 tris / 9.6 KB | Yes |
 | `plant_table.glb` | Center table potted home plant (`CenterTable.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 158 tris / 18.1 KB | Yes |
 | `bed_cot.glb` | Corner lookout cot (`BedCorner.tsx`) | https://opengameart.org/content/furniture-low-poly | Quaternius | CC0 1.0 | 528 tris / 43.6 KB | Yes |
 | `potted_plant.glb` | Corner potted cabin plant (`CabinFurniture.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 60 tris / 9.0 KB | Yes |
 | `radio_retro.glb` | Desk Two Forks field radio (`DeskAtmosphere.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 432 tris / 46.3 KB | Yes |
-| `visitor_hand.glb` | Camera-space right hand (`VisitorHand.tsx`) | https://poly.pizza/m/l1zv4LaA4I | Quaternius | CC0 1.0 | 456 tris / 40.8 KB | Yes |
+| `visitor_hand_v2.glb` | Camera-space right hand (`VisitorHand.tsx`) | https://poly.pizza/m/eMSuJKMz6vx | Nouri Mohamed | CC-BY 3.0 | 1,045 tris / 28.8 KB | Yes |
 | `inkwell.glb` & `quill_pen.glb` | Contact inkwell & feather quill (`DeskQuill.tsx`) | https://poly.pizza/m/mvIEvKJnmZ | scaranto | CC0 1.0 | 180 tris / 17.9 KB | Yes |
 | `envelope_desk.glb` | Contact sealed envelope (`ContactDeskSet.tsx`) | https://poly.pizza/m/M9mVmRXHif | reyshapes | CC0 1.0 | 86 tris / 7.9 KB | Yes |
 | `paper_sheet.glb` | Contact parchment sheet (`ContactDeskSet.tsx`) | https://poly.pizza/m/4qDtAbPYnT | Quaternius | CC0 1.0 | 304 tris / 22.9 KB | Yes |
 | `window_large.glb` | Multi-pane framed cabin windows (`primitives.tsx`) | https://poly.pizza/m/EipzkrS9nG | Quaternius | CC0 1.0 | 372 tris / 20.2 KB | Yes |
-| `door_wood.glb` | Paneled solid wood cabin door (`CabinDoor.tsx`) | https://poly.pizza/m/a948jjnuaL | Quaternius | CC0 1.0 | 848 tris / 46.1 KB | Yes |
+| `door_wood.glb` | Solid wood cabin door (`CabinDoor.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 184 tris / 21.3 KB | Yes |
 | `tree_pineTallA_detailed.glb`, `tree_pineTallB_detailed.glb`, `tree_pineDefaultA.glb` | Close window hero pines (`BigTrees.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 530 tris / 40.6 KB | Yes |
 | `rock_largeA.glb`, `rock_tallA.glb`, `log_stackLarge.glb` | Valley cliff boulders & balcony firewood (`OutdoorsObjects.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 526 tris / 37.2 KB | Yes |
 | Procedural Cabin & Prop Textures | Floor planks, wall paneling, desk oak, woven rug, cork, topo map, contact shadows | `src/scene/materials/cabinTextures.ts` | Ayush Bangar | Original Procedural Canvas | 0 MB external | Yes |
@@ -197,5 +204,9 @@
 - **2026-12-15 (Session 6 — Phase 5 Art Pass & Visual Cohesion):**
   - Marked Phase 4 `NEEDS_REVIEW` and completed Phase 5 (`5.1–5.4`) using a zero-external-payload procedural art pass.
   - Built cached `CanvasTexture` material suite (`src/scene/materials/cabinTextures.ts`) for cedar floor planks (eliminating 11 seam meshes), wall paneling, desk wood, woven Firewatch center rug, speckled corkboard, topographic map, and radial contact-shadow decals (`ContactShadowDecal.tsx`).
-  - Downloaded & integrated 22 CC0 GLTF/GLB assets (~409 KB total) across furniture, nature, framed windows, wood door, sofa cushions, visitor hand, and contact stationery (`inkwell.glb`, `quill_pen.glb`, `paper_sheet.glb`, `envelope_desk.glb`) plus two-tone Firewatch slate-blue & cedar wood walls (`getBlueWallWoodTexture()` + `getDispatchPaperTexture()` + `getEnvelopeTexture()`).
+  - Downloaded & integrated 22 CC0 GLTF/GLB assets (~384 KB total) across furniture, nature, framed windows, wood door, sofa cushions, visitor hand, and contact stationery (`inkwell.glb`, `quill_pen.glb`, `paper_sheet.glb`, `envelope_desk.glb`) plus two-tone Firewatch slate-blue & cedar wood walls (`getBlueWallWoodTexture()` + `getDispatchPaperTexture()` + `getEnvelopeTexture()`).
+  - Fitted exact-frame Kenney solid wood door (`door_wood.glb`), widened window frame embeds in `primitives.tsx` to seal door-side edge gaps, raised the cot height (`BedCorner.tsx`), and removed the corner bed shelf.
+  - Added `table_books.glb`, `lantern_table.glb`, and `coffee_cup.glb` to `CenterTable.tsx`; raised `BedCorner.tsx` onto 0.25m cedar `WoodLegs`; replaced sofa cushions with baked `Poly by Google` plump cushions (`sofa_cushion.glb`) seated cleanly on `Y = 0.378`; upgraded `Pinboard.tsx` & `ExperienceMap.tsx` with 3D `pushpin.glb` pins plus Polaroid & sticky-note `CanvasTexture` prints.
+  - Added study desk props (`photo_frame.glb` with Firewatch photo, `pencil_cup.glb`, `desk_clock.glb`), replaced the center table lantern with a bright open-cage glowing brass lantern & separated tabletop props so none overlap from the chair, and upgraded `CabinShell.tsx` with Poly Haven 1K CC0 PBR wood floor maps (`plank_flooring`), cedar baseboards, and Quaternius `rug_cabin.glb`.
+  - Replaced the floor with a soft light honey-pine stylized Firewatch plank texture (`getFloorPlankTexture()` in `cabinTextures.ts`), kept all lookout windows closed & framed cleanly, and replaced `visitor_hand.glb` with the smoother 1,045-tri sculpted hand (`visitor_hand_v2.glb`, Nouri Mohamed CC-BY 3.0).
   - Tuned Morning/Afternoon/Evening/Night keyframes in `src/content/timeKeyframes.ts` to complement textured wood grain and warm Desk Lamp pools.

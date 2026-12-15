@@ -76,8 +76,8 @@ export function WindowOpening({
       </mesh>
       <RecoloredModel
         url="/models/furniture/window_large.glb"
-        position={[0, CABIN_DIMS.windowBottomY, 0.01]}
-        scale={[width / 1.832, h / 1.698, 1]}
+        position={[0, CABIN_DIMS.windowBottomY - 0.015, 0.01]}
+        scale={[(width + 0.14) / 1.832, (h + 0.04) / 1.698, 1.15]}
         materialColors={WINDOW_COLORS}
         materialOpacity={WINDOW_OPACITY}
         roughness={0.82}

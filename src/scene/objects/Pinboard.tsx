@@ -5,8 +5,13 @@ import {
   STATION_POSITIONS,
   computeSegment2D,
 } from '@/scene/cabinConfig'
-import { getCorkTexture } from '@/scene/materials/cabinTextures'
+import {
+  getCorkTexture,
+  getPinboardPhotoTexture,
+  getStickyNoteTexture,
+} from '@/scene/materials/cabinTextures'
 import { InteractiveWrapper } from '@/scene/objects/InteractiveWrapper'
+import { RecoloredModel } from '@/scene/objects/RecoloredModel'
 
 interface PinNode {
   id: string
@@ -16,12 +21,12 @@ interface PinNode {
 }
 
 const PIN_NODES: PinNode[] = [
-  { id: 'center', x: 0.0, y: 0.04, color: '#fde68a' },
+  { id: 'center', x: 0.0, y: 0.04, color: '#f59e0b' },
   { id: 'photo', x: -0.28, y: 0.24, color: '#e04f33' },
-  { id: 'skills', x: 0.14, y: 0.25, color: '#f59e0b' },
-  { id: 'links', x: 0.28, y: -0.07, color: '#38bdf8' },
+  { id: 'skills', x: 0.14, y: 0.25, color: '#d97706' },
+  { id: 'links', x: 0.28, y: -0.07, color: '#2563eb' },
   { id: 'bio', x: -0.1, y: -0.1, color: '#e04f33' },
-  { id: 'resume', x: -0.34, y: -0.18, color: '#f59e0b' },
+  { id: 'resume', x: -0.34, y: -0.18, color: '#16a34a' },
 ]
 
 const PIN_EDGES: Array<[number, number, string]> = [
@@ -35,17 +40,22 @@ const PIN_EDGES: Array<[number, number, string]> = [
   [1, 5, '#d97757'],
 ]
 
-const STICKY_NOTES = [
-  { pos: [-0.28, 0.12, 0.03] as [number, number, number], size: [0.24, 0.28, 0.008] as [number, number, number], rotZ: 0, color: '#f6ecd9' },
-  { pos: [0.14, 0.18, 0.03] as [number, number, number], size: [0.22, 0.18, 0.006] as [number, number, number], rotZ: -0.06, color: '#f5c969' },
-  { pos: [0.28, -0.14, 0.03] as [number, number, number], size: [0.22, 0.18, 0.006] as [number, number, number], rotZ: 0.08, color: '#f2995c' },
-  { pos: [-0.1, -0.16, 0.03] as [number, number, number], size: [0.24, 0.16, 0.006] as [number, number, number], rotZ: -0.04, color: '#f7ebd9' },
-  { pos: [-0.36, -0.22, 0.03] as [number, number, number], size: [0.18, 0.14, 0.006] as [number, number, number], rotZ: 0.05, color: '#fde68a' },
+const STICKY_SPECS = [
+  { key: 'skills', pos: [0.14, 0.18, 0.03] as [number, number, number], size: [0.23, 0.18, 0.006] as [number, number, number], rotZ: -0.06, color: '#f5c969', title: 'FRONTEND & 3D', l1: 'React · Three.js', l2: 'GLSL · GSAP · TS' },
+  { key: 'links', pos: [0.28, -0.14, 0.03] as [number, number, number], size: [0.22, 0.18, 0.006] as [number, number, number], rotZ: 0.08, color: '#f2995c', title: 'LINKS', l1: 'GitHub · LinkedIn', l2: 'Click to inspect' },
+  { key: 'bio', pos: [-0.1, -0.16, 0.03] as [number, number, number], size: [0.24, 0.16, 0.006] as [number, number, number], rotZ: -0.04, color: '#f7ebd9', title: 'FIELD NOTES', l1: '60 FPS Budgets', l2: 'Clean Systems' },
+  { key: 'resume', pos: [-0.36, -0.22, 0.03] as [number, number, number], size: [0.19, 0.15, 0.006] as [number, number, number], rotZ: 0.05, color: '#fde68a', title: 'RESUME', l1: 'Field Dossier', l2: 'Open PDF / CV' },
 ]
 
-/** Left-wall corkboard with Obsidian-style pushpins, connecting strings, and sticky notes. */
+/** Left-wall corkboard with Polaroid photo, printed sticky notes, yarn strings, and CC0 3D pushpins. */
 export function Pinboard() {
   const corkTex = useMemo(() => getCorkTexture(), [])
+  const photoTex = useMemo(() => getPinboardPhotoTexture(), [])
+  const noteTextures = useMemo(
+    () => STICKY_SPECS.map((n) => getStickyNoteTexture(n.key, n.color, n.title, n.l1, n.l2)),
+    [],
+  )
+
   const pinStrings = useMemo(
     () =>
       PIN_EDGES.map(([i, j, color]) => {
@@ -73,13 +83,21 @@ export function Pinboard() {
           <meshStandardMaterial map={corkTex} roughness={0.94} />
         </mesh>
 
-        {STICKY_NOTES.map((note, idx) => (
-          <mesh key={idx} position={note.pos} rotation={[0, 0, note.rotZ]}>
+        {/* Polaroid profile card */}
+        <mesh position={[-0.28, 0.12, 0.03]}>
+          <boxGeometry args={[0.24, 0.28, 0.008]} />
+          <meshStandardMaterial map={photoTex} roughness={0.82} />
+        </mesh>
+
+        {/* Printed sticky notes */}
+        {STICKY_SPECS.map((note, idx) => (
+          <mesh key={note.key} position={note.pos} rotation={[0, 0, note.rotZ]}>
             <boxGeometry args={note.size} />
-            <meshStandardMaterial color={note.color} roughness={0.84} />
+            <meshStandardMaterial map={noteTextures[idx]} roughness={0.84} />
           </mesh>
         ))}
 
+        {/* Yarn strings */}
         {pinStrings.map((seg, idx) => (
           <mesh
             key={`pin-str-${idx}`}
@@ -91,11 +109,17 @@ export function Pinboard() {
           </mesh>
         ))}
 
+        {/* Sculpted 3D CC0 Pushpins */}
         {PIN_NODES.map((pin) => (
-          <mesh key={pin.id} position={[pin.x, pin.y, 0.044]}>
-            <sphereGeometry args={[0.018, 12, 12]} />
-            <meshStandardMaterial color={pin.color} roughness={0.4} />
-          </mesh>
+          <RecoloredModel
+            key={pin.id}
+            url="/models/furniture/pushpin.glb"
+            position={[pin.x, pin.y, 0.04]}
+            scale={0.14}
+            materialColors={{ mat14: pin.color, mat16: '#b0bcc4' }}
+            roughness={0.42}
+            metalness={0.2}
+          />
         ))}
       </InteractiveWrapper>
     </group>

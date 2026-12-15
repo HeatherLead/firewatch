@@ -5,40 +5,67 @@ import {
   getDeskWoodTexture,
   getFloorPlankTexture,
   getWallWoodTexture,
-  getWovenRugTexture,
 } from '@/scene/materials/cabinTextures'
 import { ContactShadowDecal } from '@/scene/objects/ContactShadowDecal'
+import { RecoloredModel } from '@/scene/objects/RecoloredModel'
 import { CabinDoor } from '@/scene/room/CabinDoor'
 import { ExteriorBalcony } from '@/scene/room/ExteriorBalcony'
 import { WindowOpening, WoodLegs } from '@/scene/room/primitives'
 
+const RUG_COLORS = {
+  DarkRed: '#7d3b27',
+  LightOrange: '#d48d46',
+}
+
 /**
  * Lookout cabin architectural shell:
- * - Timber floor, woven center rug, ceiling & exposed rafters
- * - 4 walls with 2-pane windows and front-right doorway
- * - Wrap-around exterior catwalk
- * - Corner desk & seated chair base
+ * - Poly Haven 1K CC0 PBR timber plank floor + cedar baseboards + Quaternius CC0 cabin rug
+ * - Two-tone Firewatch slate-blue & cedar wood walls, ceiling & exposed rafters
+ * - Multi-pane framed windows and exact-fit solid wood doorway
+ * - Wrap-around exterior catwalk, corner desk & seated chair base
  */
 export function CabinShell() {
   const floorTex = useMemo(() => getFloorPlankTexture(), [])
   const wallTex = useMemo(() => getWallWoodTexture(), [])
   const blueWallTex = useMemo(() => getBlueWallWoodTexture(), [])
   const deskTex = useMemo(() => getDeskWoodTexture(), [])
-  const rugTex = useMemo(() => getWovenRugTexture(), [])
 
   return (
     <group name="cabin-shell">
-      {/* Timber Plank Floor */}
+      {/* Soft Stylized Firewatch Honey-Pine Plank Floor */}
       <mesh position={[0, -0.04, 0]} receiveShadow>
         <boxGeometry args={[5.6, 0.08, 4.7]} />
-        <meshStandardMaterial map={floorTex} roughness={0.86} />
+        <meshStandardMaterial map={floorTex} roughness={0.88} />
       </mesh>
 
-      {/* Woven Firewatch Cabin Rug centered beneath the center table */}
-      <mesh position={[0, 0.006, 0.05]} receiveShadow>
-        <boxGeometry args={[2.0, 0.012, 1.45]} />
-        <meshStandardMaterial map={rugTex} roughness={0.94} />
+      {/* Solid Cedar Floor Baseboards */}
+      <mesh position={[0, 0.045, -2.24]}>
+        <boxGeometry args={[5.48, 0.09, 0.03]} />
+        <meshStandardMaterial color={CABIN_PALETTE.trimWood} roughness={0.85} />
       </mesh>
+      <mesh position={[0, 0.045, 2.24]}>
+        <boxGeometry args={[5.48, 0.09, 0.03]} />
+        <meshStandardMaterial color={CABIN_PALETTE.trimWood} roughness={0.85} />
+      </mesh>
+      <mesh position={[-2.69, 0.045, 0]}>
+        <boxGeometry args={[0.03, 0.09, 4.5]} />
+        <meshStandardMaterial color={CABIN_PALETTE.trimWood} roughness={0.85} />
+      </mesh>
+      <mesh position={[2.69, 0.045, 0.59]}>
+        <boxGeometry args={[0.03, 0.09, 3.36]} />
+        <meshStandardMaterial color={CABIN_PALETTE.trimWood} roughness={0.85} />
+      </mesh>
+
+      {/* Sculpted CC0 Cabin Rug centered beneath the coffee table */}
+      <RecoloredModel
+        url="/models/furniture/rug_cabin.glb"
+        position={[0, 0.002, 0.05]}
+        rotation={[0, Math.PI / 2, 0]}
+        scale={[0.56, 0.72, 0.7]}
+        materialColors={RUG_COLORS}
+        roughness={0.94}
+        receiveShadow
+      />
 
       {/* Ceiling & exposed timber rafters */}
       <mesh position={[0, 2.79, 0]}>

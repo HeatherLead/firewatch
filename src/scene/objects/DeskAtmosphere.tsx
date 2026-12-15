@@ -1,4 +1,6 @@
+import { useMemo } from 'react'
 import { CABIN_DIMS, CABIN_PALETTE } from '@/scene/cabinConfig'
+import { getPinboardPhotoTexture } from '@/scene/materials/cabinTextures'
 import { ContactShadowDecal } from '@/scene/objects/ContactShadowDecal'
 import { RecoloredModel } from '@/scene/objects/RecoloredModel'
 
@@ -8,14 +10,21 @@ const RADIO_COLORS = {
   metal: CABIN_PALETTE.brass,
 }
 
+const FRAME_COLORS = {
+  mat21: '#6e3c24',
+  mat22: '#f4e5c8',
+  mat24: '#522c1b',
+}
+
 /**
  * Cozy Firewatch atmospheric props grounding the cabin:
- * - Enamel coffee mug with handle & coffee surface
- * - Two Forks ranger field radio with dial, grille, knobs & indicator LED
+ * - Enamel coffee mug, Two Forks field radio, brass pocket compass
+ * - Photo frame with Firewatch lookout portrait, pencil/pen holder cup & desk alarm clock
  * - Brass lookout binoculars resting on the front windowsill
- * - Brass pocket compass on the desk
  */
 export function DeskAtmosphere() {
+  const framePhotoTex = useMemo(() => getPinboardPhotoTexture(), [])
+
   return (
     <group name="desk-atmosphere">
       {/* Enamel Firewatch Coffee Mug */}
@@ -25,7 +34,6 @@ export function DeskAtmosphere() {
           <cylinderGeometry args={[0.044, 0.042, 0.1, 18]} />
           <meshStandardMaterial color="#d96b38" roughness={0.42} metalness={0.12} />
         </mesh>
-        {/* Cream enamel rim & coffee surface */}
         <mesh position={[0, 0.1, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.042, 0.004, 8, 18]} />
           <meshStandardMaterial color={CABIN_PALETTE.creamEnamel} roughness={0.35} />
@@ -34,11 +42,48 @@ export function DeskAtmosphere() {
           <circleGeometry args={[0.038, 16]} />
           <meshStandardMaterial color="#2a160d" roughness={0.25} />
         </mesh>
-        {/* Handle */}
         <mesh position={[0.046, 0.052, 0]} rotation={[0, 0, -Math.PI / 2]}>
           <torusGeometry args={[0.025, 0.0055, 8, 14, Math.PI]} />
           <meshStandardMaterial color="#d96b38" roughness={0.45} />
         </mesh>
+      </group>
+
+      {/* Standing Wooden Photo Frame with Firewatch Sunset Photo */}
+      <group position={[-1.58, 0.729, -2.14]} rotation={[0, Math.PI - 0.28, 0]} scale={0.78}>
+        <ContactShadowDecal position={[0, 0.001, 0]} scale={[0.18, 0.14]} opacity={0.5} />
+        <RecoloredModel
+          url="/models/furniture/photo_frame.glb"
+          scale={1}
+          materialColors={FRAME_COLORS}
+          roughness={0.76}
+          castShadow
+        />
+        <mesh position={[0, 0.095, -0.029]} rotation={[0.16, Math.PI, 0]}>
+          <planeGeometry args={[0.072, 0.1]} />
+          <meshStandardMaterial map={framePhotoTex} roughness={0.7} />
+        </mesh>
+      </group>
+
+      {/* Pencil & Office Tool Holder Cup */}
+      <group position={[-2.5, 0.729, -1.78]} rotation={[0, 0.4, 0]}>
+        <ContactShadowDecal position={[0, 0.001, 0]} scale={[0.14, 0.14]} opacity={0.5} />
+        <RecoloredModel
+          url="/models/furniture/pencil_cup.glb"
+          scale={0.76}
+          castShadow
+          receiveShadow
+        />
+      </group>
+
+      {/* Retro Desk Alarm Clock beside Lamp */}
+      <group position={[-1.08, 0.729, -1.78]} rotation={[0, -0.45, 0]}>
+        <ContactShadowDecal position={[0, 0.001, 0]} scale={[0.13, 0.1]} opacity={0.48} />
+        <RecoloredModel
+          url="/models/furniture/desk_clock.glb"
+          scale={0.58}
+          castShadow
+          receiveShadow
+        />
       </group>
 
       {/* Two Forks Field Radio (Kenney Furniture Kit) */}
@@ -57,7 +102,6 @@ export function DeskAtmosphere() {
           castShadow
           receiveShadow
         />
-        {/* Glowing power indicator LED */}
         <mesh position={[0.078, 0.125, 0.042]}>
           <sphereGeometry args={[0.0045, 8, 8]} />
           <meshStandardMaterial color="#34d399" emissive="#10b981" emissiveIntensity={1.25} />

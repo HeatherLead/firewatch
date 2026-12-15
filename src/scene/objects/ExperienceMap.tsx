@@ -7,6 +7,7 @@ import {
 } from '@/scene/cabinConfig'
 import { getTopoMapTexture } from '@/scene/materials/cabinTextures'
 import { InteractiveWrapper } from '@/scene/objects/InteractiveWrapper'
+import { RecoloredModel } from '@/scene/objects/RecoloredModel'
 
 const MAP_PINS: Array<[number, number]> = [
   [-0.32, -0.18],
@@ -15,7 +16,12 @@ const MAP_PINS: Array<[number, number]> = [
   [0.3, 0.2],
 ]
 
-/** Front-wall topographic career trail map placed between the two front windows. */
+const MAP_PIN_COLORS = {
+  mat14: '#d9482b',
+  mat16: '#b0bcc4',
+}
+
+/** Front-wall topographic career trail map with 3D pushpin waypoints. */
 export function ExperienceMap() {
   const mapTex = useMemo(() => getTopoMapTexture(), [])
   const mapSegments = useMemo(
@@ -52,10 +58,15 @@ export function ExperienceMap() {
         ))}
 
         {MAP_PINS.map(([x, y], idx) => (
-          <mesh key={idx} position={[x, y, 0.038]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.018, 0.018, 0.016, 12]} />
-            <meshStandardMaterial color="#d9482b" roughness={0.5} />
-          </mesh>
+          <RecoloredModel
+            key={idx}
+            url="/models/furniture/pushpin.glb"
+            position={[x, y, 0.036]}
+            scale={0.14}
+            materialColors={MAP_PIN_COLORS}
+            roughness={0.42}
+            metalness={0.2}
+          />
         ))}
       </InteractiveWrapper>
     </group>

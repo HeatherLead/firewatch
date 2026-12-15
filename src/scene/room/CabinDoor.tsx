@@ -7,21 +7,21 @@ interface CabinDoorProps {
 }
 
 const DOOR_COLORS = {
-  Wood: '#784329',
-  Metal: CABIN_PALETTE.brass,
+  wood: '#733f26',
+  metal: CABIN_PALETTE.brass,
 }
 
 /**
- * Paneled solid-wood lookout cabin door (Quaternius CC0 Door) with brass hardware.
+ * Exact-fit solid wood lookout cabin door (Kenney Furniture Kit) with brass handle.
  */
 export function CabinDoor({ position, rotation = [0, 0, 0] }: CabinDoorProps) {
   return (
     <group name="cabin-door" position={position} rotation={rotation}>
       <RecoloredModel
         url="/models/furniture/door_wood.glb"
-        position={[0, -0.01, 0]}
+        position={[0.02, 0, 0]}
         rotation={[0, -Math.PI / 2, 0]}
-        scale={[0.515, 0.665, 0.44]}
+        scale={[0.92 / 4.86, 2.11 / 10.095, 0.13 / 1.134]}
         materialColors={DOOR_COLORS}
         roughness={0.8}
         metalness={0.18}
