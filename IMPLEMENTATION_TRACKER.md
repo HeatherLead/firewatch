@@ -3,15 +3,15 @@
 > **Master Plan:** [docs/implementation-plan.md](./docs/implementation-plan.md)  
 > **Setup Spec:** [docs/project-setup-plan.md](./docs/project-setup-plan.md)  
 > **Tracker Rules:** [docs/tracker-plan.md](./docs/tracker-plan.md)  
-> **Last Updated:** 2026-12-14
+> **Last Updated:** 2026-12-15
 
 ---
 
 ## A. Live Dashboard & Current Focus
 
-- **Current Phase:** Phase 3 (`NEEDS_REVIEW`) — Interaction System & Camera Transitions built
-- **Next Up:** Visual check of hover cues, GSAP focus/return flights, keyboard `1–4` / `Esc`, and Lamp toggle (`L`), then **Phase 4 (Portfolio Content & UI Systems)**
-- **Overall Progress:** `12 / 27` sub-phases done (`4` awaiting visual review) (`44%`)
+- **Current Phase:** Phase 5 (`NEEDS_REVIEW`) — Art Pass & Visual Cohesion built (`Phase 3` & `Phase 4` in `NEEDS_REVIEW`)
+- **Next Up:** Visual inspection of procedural wood/rug/map textures, grounded contact shadows, cozy desk/windowsill props, and sunset/night color grading; then **Phase 6 (Loading Intro, Audio & Launch)**
+- **Overall Progress:** `12 / 27` sub-phases `DONE` · `14` in `NEEDS_REVIEW` (`Phases 3–5`)
 
 | Phase | Progress | Status |
 | --- | --- | --- |
@@ -19,8 +19,8 @@
 | **Phase 1:** Cabin Greybox & Seated Camera | `4 / 4` | `DONE` |
 | **Phase 2:** Outdoors, Sky & Day/Night Cycle | `4 / 4` | `DONE` |
 | **Phase 3:** Interaction & Camera Transitions | `4 / 4` built | `NEEDS_REVIEW` |
-| **Phase 4:** Portfolio Content & UI Systems | `0 / 6` | `TODO` |
-| **Phase 5:** Art Pass & Visual Cohesion | `0 / 4` | `TODO` |
+| **Phase 4:** Portfolio Content & UI Systems | `6 / 6` built | `NEEDS_REVIEW` |
+| **Phase 5:** Art Pass & Visual Cohesion | `4 / 4` built | `NEEDS_REVIEW` |
 | **Phase 6:** Loading Intro, Audio & Launch | `0 / 6` | `TODO` |
 
 ---
@@ -110,20 +110,20 @@
 ### Phase 4: Portfolio Content & UI Systems
 | ID | Sub-Phase | Status | Target Files | Done When |
 | --- | --- | --- | --- | --- |
-| `4.1` | Portfolio Content Data Layer | `TODO` | `src/content/profile.ts`, `experience.ts`, `projects.ts`, `credits.ts` | All text/links decoupled from 3D components |
-| `4.2` | Pinboard (Obsidian Pushpin & Sticky-Note Graph) | `TODO` | `src/scene/objects/Pinboard.tsx`, `src/ui/PinboardOverlay.tsx` | 3D corkboard + interactive `d3-force` pushpin/string/sticky-note view |
-| `4.3` | Experience Map (Career Trail) | `TODO` | `src/scene/objects/ExperienceMap.tsx`, `src/ui/MapOverlay.tsx` | Topographic trail map with clickable career milestones |
-| `4.4` | Project Books (Hinged Open Animation + Reader) | `TODO` | `src/scene/objects/ProjectBooks.tsx`, `src/ui/BookReaderOverlay.tsx` | Slide-out, cover-open animation + two-page project reader |
-| `4.5` | Quill, Contact Paper & Resend Email API | `TODO` | `src/scene/objects/ContactDeskSet.tsx`, `src/ui/ContactPaperOverlay.tsx`, `api/contact.ts` | Paper-integrated form delivers real email via `/api/contact` |
-| `4.6` | Accessible "Quick View" 2D Fallback | `TODO` | `src/ui/QuickViewDrawer.tsx` | Full portfolio readable for recruiters in a hurry / screen readers |
+| `4.1` | Portfolio Content Data Layer | `NEEDS_REVIEW` | `src/content/profile.ts`, `experience.ts`, `projects.ts`, `credits.ts` | All text/links decoupled from 3D components |
+| `4.2` | Pinboard (Obsidian Pushpin & Sticky-Note Graph) | `NEEDS_REVIEW` | `src/scene/objects/Pinboard.tsx`, `src/ui/PinboardOverlay.tsx` | 3D corkboard + interactive `d3-force` pushpin/string/sticky-note view |
+| `4.3` | Experience Map (Career Trail) | `NEEDS_REVIEW` | `src/scene/objects/ExperienceMap.tsx`, `src/ui/MapOverlay.tsx` | Topographic trail map with clickable career milestones |
+| `4.4` | Project Books (Hinged Open Animation + Reader) | `NEEDS_REVIEW` | `src/scene/objects/ProjectBooks.tsx`, `src/ui/BookReaderOverlay.tsx` | Slide-out, cover-open animation + two-page project reader |
+| `4.5` | Quill, Contact Paper & Resend Email API | `NEEDS_REVIEW` | `src/scene/objects/ContactDeskSet.tsx`, `src/ui/ContactPaperOverlay.tsx`, `api/contact.ts` | Paper-integrated form delivers real email via `/api/contact` |
+| `4.6` | Accessible "Quick View" 2D Fallback | `NEEDS_REVIEW` | `src/ui/QuickViewDrawer.tsx` | Full portfolio readable for recruiters in a hurry / screen readers |
 
 ### Phase 5: Art Pass & Visual Cohesion
 | ID | Sub-Phase | Status | Target Files | Done When |
 | --- | --- | --- | --- | --- |
-| `5.1` | Asset Sourcing, Auditing & `gltf-transform` | `TODO` | `public/models/*`, `src/content/credits.ts` | Models compressed (<10 MB total) & logged in Section F |
-| `5.2` | Unified Wood Textures & Palette Recolor | `TODO` | `public/textures/*`, `src/scene/*` | All props share unified Firewatch colors + soft contact shadows |
-| `5.3` | Cozy Atmospheric Cabin Props | `TODO` | `src/scene/objects/*` | Radio, mug, binoculars, etc. enrich room without hurting FPS |
-| `5.4` | Final Lighting & Keyframe Color Grading | `TODO` | `src/content/timeKeyframes.ts` | Sunset & Night look cinematic across final textured materials |
+| `5.1` | Asset Sourcing, Auditing & GLB Optimization | `NEEDS_REVIEW` | `public/models/*`, `src/content/credits.ts` | 22 CC0 GLBs (~409 KB total) audited, normalized & logged in Section F |
+| `5.2` | Unified Wood Textures & Palette Recolor | `NEEDS_REVIEW` | `src/scene/materials/cabinTextures.ts`, `src/scene/objects/RecoloredModel.tsx`, `src/scene/*` | Two-tone blue & cedar walls, framed windows, wood door & GLB props recolored to Firewatch palette + contact shadows |
+| `5.3` | Cozy Atmospheric Cabin Props | `NEEDS_REVIEW` | `src/scene/objects/DeskAtmosphere.tsx`, `src/scene/objects/ContactDeskSet.tsx`, `src/scene/objects/DeskLamp.tsx`, `src/scene/objects/VisitorHand.tsx`, `src/scene/furniture/*`, `src/scene/room/*` | Sofa + pillows, center table + plant, desk lamp, inkwell/quill/paper/envelope, retro radio, mug, binoculars, armchair, cot, visitor hand, wood door, framed windows & pines integrated |
+| `5.4` | Final Lighting & Keyframe Color Grading | `NEEDS_REVIEW` | `src/content/timeKeyframes.ts` | Sunset & Night look cinematic across final textured materials |
 
 ### Phase 6: Watchtower Loading Flight, Audio, Mobile & Launch
 | ID | Sub-Phase | Status | Target Files | Done When |
@@ -143,7 +143,24 @@
 
 | Asset Name | Usage | Source URL | Author | License | Tris / Size | In `credits.ts`? |
 | --- | --- | --- | --- | --- | --- | --- |
-| *(None downloaded yet — Phase 5)* | — | — | — | — | — | — |
+| `chair_cabin.glb` | Door-side reading chair (`ArmChair.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 128 tris / 14.9 KB | Yes |
+| `sofa_cabin.glb` | Cabin 3-cushion couch (`Couch.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 128 tris / 14.9 KB | Yes |
+| `sofa_pillow.glb` | Sofa throw cushions (`Couch.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 112 tris / 6.1 KB | Yes |
+| `center_table.glb` | Center cabin coffee table (`CenterTable.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 124 tris / 13.2 KB | Yes |
+| `lamp_table.glb` | Interactive desk lamp (`DeskLamp.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 76 tris / 9.6 KB | Yes |
+| `plant_table.glb` | Center table potted home plant (`CenterTable.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 158 tris / 18.1 KB | Yes |
+| `bed_cot.glb` | Corner lookout cot (`BedCorner.tsx`) | https://opengameart.org/content/furniture-low-poly | Quaternius | CC0 1.0 | 528 tris / 43.6 KB | Yes |
+| `potted_plant.glb` | Corner potted cabin plant (`CabinFurniture.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 60 tris / 9.0 KB | Yes |
+| `radio_retro.glb` | Desk Two Forks field radio (`DeskAtmosphere.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 432 tris / 46.3 KB | Yes |
+| `visitor_hand.glb` | Camera-space right hand (`VisitorHand.tsx`) | https://poly.pizza/m/l1zv4LaA4I | Quaternius | CC0 1.0 | 456 tris / 40.8 KB | Yes |
+| `inkwell.glb` & `quill_pen.glb` | Contact inkwell & feather quill (`DeskQuill.tsx`) | https://poly.pizza/m/mvIEvKJnmZ | scaranto | CC0 1.0 | 180 tris / 17.9 KB | Yes |
+| `envelope_desk.glb` | Contact sealed envelope (`ContactDeskSet.tsx`) | https://poly.pizza/m/M9mVmRXHif | reyshapes | CC0 1.0 | 86 tris / 7.9 KB | Yes |
+| `paper_sheet.glb` | Contact parchment sheet (`ContactDeskSet.tsx`) | https://poly.pizza/m/4qDtAbPYnT | Quaternius | CC0 1.0 | 304 tris / 22.9 KB | Yes |
+| `window_large.glb` | Multi-pane framed cabin windows (`primitives.tsx`) | https://poly.pizza/m/EipzkrS9nG | Quaternius | CC0 1.0 | 372 tris / 20.2 KB | Yes |
+| `door_wood.glb` | Paneled solid wood cabin door (`CabinDoor.tsx`) | https://poly.pizza/m/a948jjnuaL | Quaternius | CC0 1.0 | 848 tris / 46.1 KB | Yes |
+| `tree_pineTallA_detailed.glb`, `tree_pineTallB_detailed.glb`, `tree_pineDefaultA.glb` | Close window hero pines (`BigTrees.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 530 tris / 40.6 KB | Yes |
+| `rock_largeA.glb`, `rock_tallA.glb`, `log_stackLarge.glb` | Valley cliff boulders & balcony firewood (`OutdoorsObjects.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 526 tris / 37.2 KB | Yes |
+| Procedural Cabin & Prop Textures | Floor planks, wall paneling, desk oak, woven rug, cork, topo map, contact shadows | `src/scene/materials/cabinTextures.ts` | Ayush Bangar | Original Procedural Canvas | 0 MB external | Yes |
 
 ---
 
@@ -170,3 +187,15 @@
   - Modularized data-driven individually clickable `ProjectBooks` (`src/content/projects.ts` + `src/scene/objects/books/*`) with printed spine titles, right-hand reach (`VisitorHand.tsx` running zero-re-render transient `useFrame` updates), hinged GSAP open animation, and `BookReaderOverlay.tsx`.
   - Modularized Contact station (`src/scene/objects/contact/*` + `ContactDeskSet.tsx` + `ContactPaperOverlay.tsx`): seamless flat letter paper, open envelope, rubber stamp + ink pad, live typing quill (`DeskQuill.tsx`), and Enter-triggered fold → insert into envelope → close → stamp choreography.
   - **Your Action / Next Step:** Review changes tomorrow and share the next set of Phase 3 Part 2 adjustments before we polish Phase 4 (Portfolio Content & UI Systems).
+- **2026-12-15 (Session 5 — Phase 4 Portfolio Content & UI Systems):**
+  - Held remaining Phase 3 micro-interaction tweaks per user request and completed Phase 4 (`4.1–4.6`).
+  - Created decoupled portfolio content files: `src/content/profile.ts`, `src/content/experience.ts`, and `src/content/credits.ts` alongside `src/content/projects.ts`.
+  - Built `PinboardOverlay.tsx` with an interactive `d3-force` Obsidian-style pushpin, yarn-string, and sticky-note corkboard graph (drag nodes, hover neighbor/string highlights, click to inspect/open links).
+  - Built `MapOverlay.tsx` with a Firewatch-styled topographic career trail SVG map, clickable sector waypoints, highlighted trail progress, and Prev/Next field journal details.
+  - Hardened `api/contact.ts` & `ContactPaperOverlay.tsx` with email/length validation and in-memory IP rate limiting, and built `QuickViewDrawer.tsx` (`Q` shortcut + HUD button + WebGL fallback) rendering Profile, Experience, Projects, Contact, and Credits.
+  - **Next Up:** Customize personal details in `src/content/profile.ts`, `experience.ts`, and `projects.ts`, visually test stations `1–4` + `Q`, and proceed to **Phase 5 (Art Pass & Visual Cohesion)** whenever ready.
+- **2026-12-15 (Session 6 — Phase 5 Art Pass & Visual Cohesion):**
+  - Marked Phase 4 `NEEDS_REVIEW` and completed Phase 5 (`5.1–5.4`) using a zero-external-payload procedural art pass.
+  - Built cached `CanvasTexture` material suite (`src/scene/materials/cabinTextures.ts`) for cedar floor planks (eliminating 11 seam meshes), wall paneling, desk wood, woven Firewatch center rug, speckled corkboard, topographic map, and radial contact-shadow decals (`ContactShadowDecal.tsx`).
+  - Downloaded & integrated 22 CC0 GLTF/GLB assets (~409 KB total) across furniture, nature, framed windows, wood door, sofa cushions, visitor hand, and contact stationery (`inkwell.glb`, `quill_pen.glb`, `paper_sheet.glb`, `envelope_desk.glb`) plus two-tone Firewatch slate-blue & cedar wood walls (`getBlueWallWoodTexture()` + `getDispatchPaperTexture()` + `getEnvelopeTexture()`).
+  - Tuned Morning/Afternoon/Evening/Night keyframes in `src/content/timeKeyframes.ts` to complement textured wood grain and warm Desk Lamp pools.

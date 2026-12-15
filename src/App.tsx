@@ -8,6 +8,9 @@ import { usePortfolioStore } from '@/stores/usePortfolioStore'
 import { BookReaderOverlay } from '@/ui/BookReaderOverlay'
 import { ContactPaperOverlay } from '@/ui/ContactPaperOverlay'
 import { FocusHud } from '@/ui/FocusHud'
+import { MapOverlay } from '@/ui/MapOverlay'
+import { PinboardOverlay } from '@/ui/PinboardOverlay'
+import { QuickViewDrawer } from '@/ui/QuickViewDrawer'
 
 const TrackerDashboard = lazy(() =>
   import('@/ui/TrackerDashboard').then((m) => ({ default: m.TrackerDashboard })),
@@ -22,9 +25,21 @@ function isTrackerRoute(): boolean {
   return window.location.pathname.replace(/\/+$/, '') === '/tracker'
 }
 
+function isWebGLAvailable(): boolean {
+  if (typeof document === 'undefined') return true
+  try {
+    const testCanvas = document.createElement('canvas')
+    return Boolean(testCanvas.getContext('webgl2') ?? testCanvas.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
 export function App() {
   const quality = usePortfolioStore((s) => s.quality)
+  const setQuickViewOpen = usePortfolioStore((s) => s.setQuickViewOpen)
   const [onTracker, setOnTracker] = useState<boolean>(isTrackerRoute)
+  const [webglFailed] = useState<boolean>(() => !isWebGLAvailable())
 
   useEffect(() => {
     const handlePopState = () => setOnTracker(isTrackerRoute())
@@ -56,25 +71,43 @@ export function App() {
     <div className="relative h-screen w-screen overflow-hidden bg-[#120d1d] text-[#f7ebd9]">
       <Leva collapsed hidden={!showDebug} />
 
-      <Canvas
-        shadows={quality === 'high'}
-        dpr={quality === 'high' ? [1, 1.5] : [1, 1]}
-        camera={{ position: SEATED_CAMERA_POSITION, fov: 56, near: 0.08, far: 400 }}
-        gl={{ antialias: quality === 'high', powerPreference: 'high-performance' }}
-      >
-        <Suspense fallback={null}>
-          <LookoutScene />
-        </Suspense>
-        {showDebug && <Perf position="top-left" />}
-      </Canvas>
+      {webglFailed ? (
+        <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">
+          <p className="text-sm text-amber-100/85">
+            WebGL is unavailable in this browser. Open Quick View to read the full portfolio.
+          </p>
+          <button
+            type="button"
+            onClick={() => setQuickViewOpen(true)}
+            className="cursor-pointer rounded-lg bg-[#d9532f] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#be4423]"
+          >
+            Open Quick View
+          </button>
+        </div>
+      ) : (
+        <Canvas
+          shadows={quality === 'high'}
+          dpr={quality === 'high' ? [1, 1.5] : [1, 1]}
+          camera={{ position: SEATED_CAMERA_POSITION, fov: 56, near: 0.08, far: 400 }}
+          gl={{ antialias: quality === 'high', powerPreference: 'high-performance' }}
+        >
+          <Suspense fallback={null}>
+            <LookoutScene />
+          </Suspense>
+          {showDebug && <Perf position="top-left" />}
+        </Canvas>
+      )}
 
       <FocusHud />
+      <PinboardOverlay />
+      <MapOverlay />
       <BookReaderOverlay />
       <ContactPaperOverlay />
+      <QuickViewDrawer />
 
       <div className="absolute bottom-4 left-4 flex items-center gap-3 rounded-lg border border-amber-300/20 bg-[#1b1218]/80 px-3 py-2 text-xs text-amber-100/85 backdrop-blur-sm">
         <span className="pointer-events-none">
-          Phase 3 Interactions — Click objects or press 1–4 · L for Lamp · Esc to return
+          Phase 4 Content — 1–4 stations · Q Quick View · L Lamp · Esc back
         </span>
         {showDebug && (
           <button

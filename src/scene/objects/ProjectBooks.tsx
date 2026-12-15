@@ -1,5 +1,6 @@
 import { PROJECTS } from '@/content/projects'
 import { CABIN_DIMS, STATION_POSITIONS } from '@/scene/cabinConfig'
+import { ContactShadowDecal } from '@/scene/objects/ContactShadowDecal'
 import { BookVolume } from '@/scene/objects/books/BookVolume'
 
 /**
@@ -13,6 +14,7 @@ export function ProjectBooks() {
       position={STATION_POSITIONS.projectBooks}
       scale={CABIN_DIMS.propScale}
     >
+      <ContactShadowDecal position={[0.02, 0.001, 0]} scale={[0.42, 0.5]} opacity={0.52} />
       {PROJECTS.map((project, index) => (
         <BookVolume key={project.id} project={project} index={index} />
       ))}

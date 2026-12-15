@@ -1,4 +1,5 @@
 import { CABIN_DIMS, CABIN_PALETTE } from '@/scene/cabinConfig'
+import { RecoloredModel } from '@/scene/objects/RecoloredModel'
 
 interface WoodLegsProps {
   spanX: number
@@ -45,8 +46,17 @@ interface WindowOpeningProps {
   castShadow?: boolean
 }
 
+const WINDOW_COLORS = {
+  White: '#54301e',
+  Glass: CABIN_PALETTE.glassTint,
+}
+
+const WINDOW_OPACITY = {
+  Glass: 0.08,
+}
+
 /**
- * Reusable 2-pane lookout window assembly (sill, lintel, center mullion, and glass tint)
+ * Framed multi-pane lookout window assembly (Quaternius CC0 Window Large + cedar sill)
  * centered horizontally at `position` and spanning Y: [1.01, 2.16].
  */
 export function WindowOpening({
@@ -55,31 +65,24 @@ export function WindowOpening({
   rotation = [0, 0, 0],
   castShadow = false,
 }: WindowOpeningProps) {
-  const midY = (CABIN_DIMS.windowBottomY + CABIN_DIMS.windowTopY) / 2
   const h = CABIN_DIMS.windowHeight
 
   return (
     <group position={position} rotation={rotation}>
-      {/* Sill */}
-      <mesh position={[0, CABIN_DIMS.windowBottomY, 0.03]} receiveShadow castShadow={castShadow}>
-        <boxGeometry args={[width + 0.08, 0.05, 0.15]} />
+      {/* Interior cedar windowsill (supports binoculars) */}
+      <mesh position={[0, CABIN_DIMS.windowBottomY, 0.035]} receiveShadow castShadow={castShadow}>
+        <boxGeometry args={[width + 0.1, 0.055, 0.16]} />
         <meshStandardMaterial color={CABIN_PALETTE.trimWood} roughness={0.8} />
       </mesh>
-      {/* Lintel */}
-      <mesh position={[0, CABIN_DIMS.windowTopY, 0.02]}>
-        <boxGeometry args={[width + 0.08, 0.05, 0.14]} />
-        <meshStandardMaterial color={CABIN_PALETTE.trimWood} roughness={0.8} />
-      </mesh>
-      {/* Center vertical mullion */}
-      <mesh position={[0, midY, 0.01]} castShadow={castShadow}>
-        <boxGeometry args={[0.048, h - 0.01, 0.055]} />
-        <meshStandardMaterial color={CABIN_PALETTE.mullionWood} roughness={0.82} />
-      </mesh>
-      {/* Lightweight glass tint */}
-      <mesh position={[0, midY, 0]}>
-        <planeGeometry args={[width, h]} />
-        <meshBasicMaterial color={CABIN_PALETTE.glassTint} transparent opacity={0.04} depthWrite={false} />
-      </mesh>
+      <RecoloredModel
+        url="/models/furniture/window_large.glb"
+        position={[0, CABIN_DIMS.windowBottomY, 0.01]}
+        scale={[width / 1.832, h / 1.698, 1]}
+        materialColors={WINDOW_COLORS}
+        materialOpacity={WINDOW_OPACITY}
+        roughness={0.82}
+        castShadow={castShadow}
+      />
     </group>
   )
 }

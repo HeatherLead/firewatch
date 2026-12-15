@@ -1,8 +1,14 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import gsap from 'gsap'
 import * as THREE from 'three'
-import { CABIN_DIMS, CABIN_PALETTE, STATION_POSITIONS } from '@/scene/cabinConfig'
+import { CABIN_DIMS, STATION_POSITIONS } from '@/scene/cabinConfig'
+import {
+  getDispatchPaperTexture,
+  getEnvelopeTexture,
+} from '@/scene/materials/cabinTextures'
+import { ContactShadowDecal } from '@/scene/objects/ContactShadowDecal'
 import { InteractiveWrapper } from '@/scene/objects/InteractiveWrapper'
+import { RecoloredModel } from '@/scene/objects/RecoloredModel'
 import {
   ENVELOPE_REST_POS,
   STAMP_REST_POS,
@@ -10,6 +16,14 @@ import {
 import { DeskQuill } from '@/scene/objects/contact/DeskQuill'
 import { RubberStamp } from '@/scene/objects/contact/RubberStamp'
 import { usePortfolioStore } from '@/stores/usePortfolioStore'
+
+const ENVELOPE_COLORS = {
+  envelope: '#e6d2b0',
+}
+
+const PAPER_STACK_COLORS = {
+  Atlas: '#f4e6cc',
+}
 
 /**
  * Contact desk station orchestrating:
@@ -19,6 +33,8 @@ import { usePortfolioStore } from '@/stores/usePortfolioStore'
  */
 export function ContactDeskSet() {
   const contactStage = usePortfolioStore((s) => s.contactStage)
+  const paperTex = useMemo(() => getDispatchPaperTexture(), [])
+  const envTex = useMemo(() => getEnvelopeTexture(), [])
 
   const letterGroupRef = useRef<THREE.Group>(null)
   const letterBottomFlapRef = useRef<THREE.Group>(null)
@@ -122,49 +138,74 @@ export function ContactDeskSet() {
       scale={CABIN_DIMS.propScale}
     >
       <InteractiveWrapper target="contact" label="Quill & Paper · Contact">
-        {/* Normal Seamless Sheet of Paper */}
+        <ContactShadowDecal position={[0, 0.001, 0]} scale={[0.42, 0.46]} opacity={0.42} />
+
+        {/* Spare CC0 parchment sheet tucked beside main dispatch */}
+        <RecoloredModel
+          url="/models/furniture/paper_sheet.glb"
+          position={[-0.08, 0.007, -0.17]}
+          rotation={[-Math.PI / 2, 0, 0.22]}
+          scale={[0.26, 0.24, 0.04]}
+          materialColors={PAPER_STACK_COLORS}
+          roughness={0.9}
+        />
+
+        {/* Ruled Shoshone Lookout Dispatch Sheet */}
         <mesh position={[0, 0.004, 0]} visible={!showFoldSequence} receiveShadow>
           <boxGeometry args={[0.26, 0.003, 0.33]} />
-          <meshStandardMaterial color={CABIN_PALETTE.parchment} roughness={0.9} />
+          <meshStandardMaterial map={paperTex} roughness={0.88} />
         </mesh>
 
         {/* 3-Panel Hinged Letter Assembly used during fold-into-envelope */}
         <group ref={letterGroupRef} position={[0, 0.004, 0]} visible={false}>
           <mesh receiveShadow>
             <boxGeometry args={[0.258, 0.0028, 0.11]} />
-            <meshStandardMaterial color={CABIN_PALETTE.parchment} roughness={0.9} />
+            <meshStandardMaterial map={paperTex} roughness={0.88} />
           </mesh>
           <group ref={letterBottomFlapRef} position={[0, 0.001, 0.055]}>
             <mesh position={[0, 0, 0.055]} receiveShadow>
               <boxGeometry args={[0.256, 0.0026, 0.11]} />
-              <meshStandardMaterial color={CABIN_PALETTE.parchment} roughness={0.9} />
+              <meshStandardMaterial map={paperTex} roughness={0.88} />
             </mesh>
           </group>
           <group ref={letterTopFlapRef} position={[0, 0.0012, -0.055]}>
             <mesh position={[0, 0, -0.055]} receiveShadow>
               <boxGeometry args={[0.256, 0.0026, 0.11]} />
-              <meshStandardMaterial color={CABIN_PALETTE.parchment} roughness={0.9} />
+              <meshStandardMaterial map={paperTex} roughness={0.88} />
             </mesh>
           </group>
         </group>
 
-        {/* Separate Graybox Envelope + Hinged Flap + Stamp Mark */}
+        {/* CC0 Sculpted Envelope resting when idle/sent + Animated Folding Envelope */}
         <group ref={envelopeGroupRef} position={ENVELOPE_REST_POS} rotation={[0, 0.14, 0]}>
-          <mesh receiveShadow>
-            <boxGeometry args={[0.24, 0.003, 0.13]} />
-            <meshStandardMaterial color="#e0caa6" roughness={0.88} />
-          </mesh>
-          <mesh position={[0, 0.006, 0.004]} receiveShadow castShadow>
-            <boxGeometry args={[0.24, 0.003, 0.122]} />
-            <meshStandardMaterial color="#ead7b7" roughness={0.88} />
-          </mesh>
-          <group ref={envelopeFlapRef} position={[0, 0.008, -0.058]} rotation={[-Math.PI * 0.72, 0, 0]}>
-            <mesh position={[0, 0, 0.036]} receiveShadow castShadow>
-              <boxGeometry args={[0.236, 0.0028, 0.072]} />
-              <meshStandardMaterial color="#f0dfc1" roughness={0.86} />
-            </mesh>
-          </group>
-          <mesh ref={stampMarkRef} position={[0.04, 0.011, 0.01]} scale={[0.001, 0.001, 0.001]}>
+          {contactStage === 'sent' ? (
+            <RecoloredModel
+              url="/models/furniture/envelope_desk.glb"
+              scale={[0.031, 0.03, 0.022]}
+              materialColors={ENVELOPE_COLORS}
+              roughness={0.86}
+              castShadow
+              receiveShadow
+            />
+          ) : (
+            <>
+              <mesh receiveShadow>
+                <boxGeometry args={[0.24, 0.003, 0.13]} />
+                <meshStandardMaterial map={envTex} roughness={0.88} />
+              </mesh>
+              <mesh position={[0, 0.006, 0.004]} receiveShadow castShadow>
+                <boxGeometry args={[0.24, 0.003, 0.122]} />
+                <meshStandardMaterial map={envTex} roughness={0.88} />
+              </mesh>
+              <group ref={envelopeFlapRef} position={[0, 0.008, -0.058]} rotation={[-Math.PI * 0.72, 0, 0]}>
+                <mesh position={[0, 0, 0.036]} receiveShadow castShadow>
+                  <boxGeometry args={[0.236, 0.0028, 0.072]} />
+                  <meshStandardMaterial map={envTex} roughness={0.86} />
+                </mesh>
+              </group>
+            </>
+          )}
+          <mesh ref={stampMarkRef} position={[0.04, 0.016, 0.01]} scale={[0.001, 0.001, 0.001]}>
             <cylinderGeometry args={[0.024, 0.024, 0.003, 18]} />
             <meshStandardMaterial color="#b93326" roughness={0.45} />
           </mesh>

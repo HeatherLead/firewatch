@@ -5,6 +5,7 @@ import {
   STATION_POSITIONS,
   computeSegment2D,
 } from '@/scene/cabinConfig'
+import { getCorkTexture } from '@/scene/materials/cabinTextures'
 import { InteractiveWrapper } from '@/scene/objects/InteractiveWrapper'
 
 interface PinNode {
@@ -44,6 +45,7 @@ const STICKY_NOTES = [
 
 /** Left-wall corkboard with Obsidian-style pushpins, connecting strings, and sticky notes. */
 export function Pinboard() {
+  const corkTex = useMemo(() => getCorkTexture(), [])
   const pinStrings = useMemo(
     () =>
       PIN_EDGES.map(([i, j, color]) => {
@@ -68,7 +70,7 @@ export function Pinboard() {
         </mesh>
         <mesh position={[0, 0, 0.015]} receiveShadow>
           <boxGeometry args={[1.12, 0.74, 0.02]} />
-          <meshStandardMaterial color={CABIN_PALETTE.cork} roughness={0.95} />
+          <meshStandardMaterial map={corkTex} roughness={0.94} />
         </mesh>
 
         {STICKY_NOTES.map((note, idx) => (

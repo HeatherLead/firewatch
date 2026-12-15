@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState, type FormEvent, type KeyboardEvent } 
 import { CONTACT_FOLD_DURATION_MS } from '@/scene/objects/contact/contactConstants'
 import { usePortfolioStore, type ContactField } from '@/stores/usePortfolioStore'
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 function wait(ms: number) {
   return new Promise<void>((resolve) => {
     window.setTimeout(resolve, ms)
@@ -43,12 +45,23 @@ export function ContactPaperOverlay() {
     const trimmedName = name.trim()
     const trimmedEmail = email.trim()
     const trimmedMessage = message.trim()
-    const hasContent = Boolean(trimmedName && trimmedEmail && trimmedMessage)
+    const allEmpty = !trimmedName && !trimmedEmail && !trimmedMessage
+
+    if (!allEmpty) {
+      if (!trimmedName || !trimmedEmail || !trimmedMessage) {
+        setError('Please fill in your name, email, and message.')
+        return
+      }
+      if (!EMAIL_RE.test(trimmedEmail)) {
+        setError('Please enter a valid email address.')
+        return
+      }
+    }
 
     setError(null)
     setContactStage('folding')
 
-    if (!hasContent) {
+    if (allEmpty) {
       await wait(CONTACT_FOLD_DURATION_MS)
       setStatusNote('Paper folded, placed in envelope & stamped (preview mode).')
       setContactStage('sent')

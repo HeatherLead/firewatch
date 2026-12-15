@@ -30,6 +30,7 @@ interface PortfolioState {
   lampOn: boolean
   quality: QualityMode
   muted: boolean
+  quickViewOpen: boolean
 
   setHoveredTarget: (target: InteractiveTarget | null, label?: string | null) => void
   setHoveredBookId: (id: string | null, label?: string | null) => void
@@ -44,6 +45,7 @@ interface PortfolioState {
   toggleLamp: () => void
   setQuality: (quality: QualityMode) => void
   toggleMuted: () => void
+  setQuickViewOpen: (open: boolean) => void
 }
 
 export const usePortfolioStore = create<PortfolioState>((set, get) => ({
@@ -60,6 +62,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   lampOn: false,
   quality: 'high',
   muted: true,
+  quickViewOpen: false,
 
   setHoveredTarget: (hoveredTarget, hoveredLabel = null) =>
     set({ hoveredTarget, hoveredLabel: hoveredTarget ? hoveredLabel : null }),
@@ -146,4 +149,6 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   setQuality: (quality) => set({ quality }),
 
   toggleMuted: () => set((state) => ({ muted: !state.muted })),
+
+  setQuickViewOpen: (quickViewOpen) => set({ quickViewOpen }),
 }))

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { ArrowLeft, LampDesk } from 'lucide-react'
+import { ArrowLeft, FileText, LampDesk } from 'lucide-react'
 import { CAMERA_FOCUS_PRESETS } from '@/content/cameraPresets'
 import {
   FOCUSABLE_ORDER,
@@ -26,9 +26,11 @@ export function FocusHud() {
   const hoveredTarget = usePortfolioStore((s) => s.hoveredTarget)
   const hoveredLabel = usePortfolioStore((s) => s.hoveredLabel)
   const lampOn = usePortfolioStore((s) => s.lampOn)
+  const quickViewOpen = usePortfolioStore((s) => s.quickViewOpen)
   const focusTarget = usePortfolioStore((s) => s.focusTarget)
   const requestReturn = usePortfolioStore((s) => s.requestReturn)
   const toggleLamp = usePortfolioStore((s) => s.toggleLamp)
+  const setQuickViewOpen = usePortfolioStore((s) => s.setQuickViewOpen)
 
   // Single centralized pointer cursor manager for all interactive 3D objects
   useEffect(() => {
@@ -41,6 +43,10 @@ export function FocusHud() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (quickViewOpen) {
+          setQuickViewOpen(false)
+          return
+        }
         requestReturn()
         return
       }
@@ -55,6 +61,13 @@ export function FocusHud() {
         return
       }
 
+      if (e.key === 'q' || e.key === 'Q') {
+        setQuickViewOpen(!quickViewOpen)
+        return
+      }
+
+      if (quickViewOpen) return
+
       if (e.key === 'l' || e.key === 'L') {
         toggleLamp()
         return
@@ -68,7 +81,7 @@ export function FocusHud() {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [status, focusTarget, requestReturn, toggleLamp])
+  }, [status, quickViewOpen, focusTarget, requestReturn, toggleLamp, setQuickViewOpen])
 
   const preset = activeTarget ? CAMERA_FOCUS_PRESETS[activeTarget] : null
 
@@ -127,6 +140,16 @@ export function FocusHud() {
         >
           <LampDesk className="h-3.5 w-3.5" />
           Lamp {lampOn ? 'On' : 'Off'} (L)
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setQuickViewOpen(true)}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-300/25 bg-[#1b1218]/80 px-2.5 py-1.5 text-[11px] font-medium text-amber-100 backdrop-blur-sm transition hover:border-amber-300/55 hover:bg-[#2a1b22]"
+          title="Accessible 2D Quick View (Q)"
+        >
+          <FileText className="h-3.5 w-3.5 text-amber-300" />
+          Quick View (Q)
         </button>
       </div>
     </>

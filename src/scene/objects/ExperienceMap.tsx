@@ -5,6 +5,7 @@ import {
   STATION_POSITIONS,
   computeSegment2D,
 } from '@/scene/cabinConfig'
+import { getTopoMapTexture } from '@/scene/materials/cabinTextures'
 import { InteractiveWrapper } from '@/scene/objects/InteractiveWrapper'
 
 const MAP_PINS: Array<[number, number]> = [
@@ -16,6 +17,7 @@ const MAP_PINS: Array<[number, number]> = [
 
 /** Front-wall topographic career trail map placed between the two front windows. */
 export function ExperienceMap() {
+  const mapTex = useMemo(() => getTopoMapTexture(), [])
   const mapSegments = useMemo(
     () =>
       MAP_PINS.slice(0, -1).map((pin, idx) => computeSegment2D(pin, MAP_PINS[idx + 1])),
@@ -35,11 +37,7 @@ export function ExperienceMap() {
         </mesh>
         <mesh position={[0, 0, 0.015]} receiveShadow>
           <boxGeometry args={[1.08, 0.74, 0.02]} />
-          <meshStandardMaterial color={CABIN_PALETTE.mapPaper} roughness={0.92} />
-        </mesh>
-        <mesh position={[-0.14, 0.04, 0.028]}>
-          <boxGeometry args={[0.5, 0.36, 0.004]} />
-          <meshStandardMaterial color={CABIN_PALETTE.mapContour} roughness={0.9} />
+          <meshStandardMaterial map={mapTex} roughness={0.9} />
         </mesh>
 
         {mapSegments.map((seg, idx) => (

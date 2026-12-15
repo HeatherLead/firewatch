@@ -1,21 +1,43 @@
-import { useRef } from 'react'
+import { useCallback, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { CABIN_DIMS, STATION_POSITIONS } from '@/scene/cabinConfig'
+import { CABIN_DIMS, CABIN_PALETTE, STATION_POSITIONS } from '@/scene/cabinConfig'
+import { ContactShadowDecal } from '@/scene/objects/ContactShadowDecal'
 import { InteractiveWrapper } from '@/scene/objects/InteractiveWrapper'
+import { RecoloredModel } from '@/scene/objects/RecoloredModel'
 import { usePortfolioStore } from '@/stores/usePortfolioStore'
 
+const LAMP_COLORS = {
+  metal: CABIN_PALETTE.brass,
+  lamp: '#f4d9a6',
+}
+
 /**
- * Interactive desk lamp with always-mounted PointLight (intensity damped smoothly
- * between 0 and warm pool illumination so shaders never recompile on click).
+ * Interactive desk lamp (Kenney Furniture Kit) with always-mounted PointLight
+ * and damped warm shade glow so shaders never recompile mid-session.
  */
 export function DeskLamp() {
   const lampOn = usePortfolioStore((s) => s.lampOn)
   const toggleLamp = usePortfolioStore((s) => s.toggleLamp)
 
   const pointLightRef = useRef<THREE.PointLight>(null)
-  const bulbMatRef = useRef<THREE.MeshStandardMaterial>(null)
+  const shadeMatRef = useRef<THREE.MeshStandardMaterial | null>(null)
   const glowRef = useRef(0)
+
+  const handleModelReady = useCallback((root: THREE.Group) => {
+    shadeMatRef.current = null
+    root.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material]
+      for (const m of mats) {
+        if (m instanceof THREE.MeshStandardMaterial && m.name === 'lamp') {
+          m.emissive.set('#ff9f43')
+          m.emissiveIntensity = 0.08
+          shadeMatRef.current = m
+        }
+      }
+    })
+  }, [])
 
   useFrame((_, delta) => {
     const targetGlow = lampOn ? 1 : 0
@@ -24,8 +46,8 @@ export function DeskLamp() {
     if (pointLightRef.current) {
       pointLightRef.current.intensity = glowRef.current * 2.85
     }
-    if (bulbMatRef.current) {
-      bulbMatRef.current.emissiveIntensity = 0.12 + glowRef.current * 2.4
+    if (shadeMatRef.current) {
+      shadeMatRef.current.emissiveIntensity = 0.08 + glowRef.current * 1.45
     }
   })
 
@@ -39,7 +61,7 @@ export function DeskLamp() {
       {/* Always-mounted PointLight beneath shade */}
       <pointLight
         ref={pointLightRef}
-        position={[-0.14, 0.29, 0.14]}
+        position={[-0.08, 0.28, 0.1]}
         color="#ffaa4c"
         intensity={0}
         distance={5.4}
@@ -52,31 +74,17 @@ export function DeskLamp() {
         alwaysInteractive
         onActivate={toggleLamp}
       >
-        <mesh position={[0, 0.02, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[0.1, 0.12, 0.04, 20]} />
-          <meshStandardMaterial color="#3c3a37" roughness={0.55} metalness={0.35} />
-        </mesh>
-        <mesh position={[0, 0.18, -0.02]} rotation={[0.18, 0, 0]} castShadow>
-          <cylinderGeometry args={[0.015, 0.018, 0.32, 12]} />
-          <meshStandardMaterial color="#b4853c" roughness={0.4} metalness={0.55} />
-        </mesh>
-        <mesh position={[-0.06, 0.34, 0.04]} rotation={[0.5, 0, 0.35]} castShadow>
-          <cylinderGeometry args={[0.012, 0.014, 0.2, 12]} />
-          <meshStandardMaterial color="#b4853c" roughness={0.4} metalness={0.55} />
-        </mesh>
-        <mesh position={[-0.12, 0.37, 0.1]} rotation={[0.45, 0, 0.3]} castShadow>
-          <coneGeometry args={[0.11, 0.14, 20, 1, true]} />
-          <meshStandardMaterial color="#c95b2b" roughness={0.6} side={2} />
-        </mesh>
-        <mesh position={[-0.11, 0.34, 0.09]}>
-          <sphereGeometry args={[0.032, 12, 12]} />
-          <meshStandardMaterial
-            ref={bulbMatRef}
-            color="#ffe4a3"
-            emissive="#ff9f43"
-            emissiveIntensity={0.12}
-          />
-        </mesh>
+        <ContactShadowDecal position={[0, 0.001, 0]} scale={[0.34, 0.34]} opacity={0.55} />
+        <RecoloredModel
+          url="/models/furniture/lamp_table.glb"
+          scale={0.135}
+          materialColors={LAMP_COLORS}
+          roughness={0.52}
+          metalness={0.32}
+          castShadow
+          receiveShadow
+          onReady={handleModelReady}
+        />
       </InteractiveWrapper>
     </group>
   )
