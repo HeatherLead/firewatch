@@ -10,8 +10,8 @@ import {
   getPinboardPhotoTexture,
   getStickyNoteTexture,
 } from '@/scene/materials/cabinTextures'
+import { InstancedPushpins } from '@/scene/objects/InstancedPushpins'
 import { InteractiveWrapper } from '@/scene/objects/InteractiveWrapper'
-import { RecoloredModel } from '@/scene/objects/RecoloredModel'
 
 interface PinNode {
   id: string
@@ -66,6 +66,15 @@ export function Pinboard() {
     [],
   )
 
+  const pushpinInstances = useMemo(
+    () =>
+      PIN_NODES.map((pin) => ({
+        position: [pin.x, pin.y, 0.04] as [number, number, number],
+        color: pin.color,
+      })),
+    [],
+  )
+
   return (
     <group
       name="station-pinboard"
@@ -102,25 +111,15 @@ export function Pinboard() {
           <mesh
             key={`pin-str-${idx}`}
             position={[seg.mx, seg.my, 0.038]}
-            rotation={[0, 0, seg.angle + Math.PI / 2]}
+            rotation={[0, 0, seg.angle]}
           >
-            <cylinderGeometry args={[0.0028, 0.0028, seg.length, 6]} />
+            <boxGeometry args={[seg.length, 0.005, 0.004]} />
             <meshStandardMaterial color={seg.color} roughness={0.7} />
           </mesh>
         ))}
 
-        {/* Sculpted 3D CC0 Pushpins */}
-        {PIN_NODES.map((pin) => (
-          <RecoloredModel
-            key={pin.id}
-            url="/models/furniture/pushpin.glb"
-            position={[pin.x, pin.y, 0.04]}
-            scale={0.14}
-            materialColors={{ mat14: pin.color, mat16: '#b0bcc4' }}
-            roughness={0.42}
-            metalness={0.2}
-          />
-        ))}
+        {/* Instanced 3D CC0/CC-BY Pushpins */}
+        <InstancedPushpins pins={pushpinInstances} scale={0.14} />
       </InteractiveWrapper>
     </group>
   )

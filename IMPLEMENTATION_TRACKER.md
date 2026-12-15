@@ -120,7 +120,7 @@
 ### Phase 5: Art Pass & Visual Cohesion
 | ID | Sub-Phase | Status | Target Files | Done When |
 | --- | --- | --- | --- | --- |
-| `5.1` | Asset Sourcing, Auditing & GLB Optimization | `NEEDS_REVIEW` | `public/models/*`, `src/content/credits.ts` | 29 CC0/CC-BY GLBs (~540 KB total) audited & logged in Section F |
+| `5.1` | Asset Sourcing, Auditing & GLB Optimization | `NEEDS_REVIEW` | `public/models/*`, `src/content/credits.ts` | 29 CC0/CC-BY GLBs welded & simplified (`537.5 KB → 346.3 KB`, `7,241 → 5,181` 1x tris) |
 | `5.2` | Unified Wood Textures & Palette Recolor | `NEEDS_REVIEW` | `src/scene/materials/cabinTextures.ts`, `src/scene/objects/RecoloredModel.tsx`, `src/scene/*` | Two-tone blue & cedar walls, framed windows, wood door & GLB props recolored to Firewatch palette + contact shadows |
 | `5.3` | Cozy Atmospheric Cabin Props | `NEEDS_REVIEW` | `src/scene/objects/DeskAtmosphere.tsx`, `src/scene/objects/ContactDeskSet.tsx`, `src/scene/objects/DeskLamp.tsx`, `src/scene/objects/VisitorHand.tsx`, `src/scene/furniture/*`, `src/scene/room/*` | Sofa + pillows, center table + plant, desk lamp, inkwell/quill/paper/envelope, retro radio, mug, binoculars, armchair, cot, visitor hand, wood door, framed windows & pines integrated |
 | `5.4` | Final Lighting & Keyframe Color Grading | `NEEDS_REVIEW` | `src/content/timeKeyframes.ts` | Sunset & Night look cinematic across final textured materials |
@@ -178,7 +178,7 @@
 | Phase 0 Starter | 2026-12-14 | *Run `npm run dev` to check* | — | — | — | Production JS gzip ~454 kB |
 | Phase 1 Greybox | — | — | — | — | — | Target: 60 FPS |
 | Phase 2 Outdoors + Cycle | — | — | — | — | — | Target: 60 FPS |
-| Phase 5 Art Pass | — | — | — | — | — | Target: <10 MB total |
+| Phase 5 Art Pass | 2026-12-15 | *Check `r3f-perf` in dev* | ~215 (-39 instanced) | ~9,000 (-5.7k opt) | 0.35 MB GLBs | `InstancedPushpins`, `ExteriorBalcony` instancing & `@gltf-transform` weld/simplify |
 
 ---
 
@@ -209,4 +209,5 @@
   - Added `table_books.glb`, `lantern_table.glb`, and `coffee_cup.glb` to `CenterTable.tsx`; raised `BedCorner.tsx` onto 0.25m cedar `WoodLegs`; replaced sofa cushions with baked `Poly by Google` plump cushions (`sofa_cushion.glb`) seated cleanly on `Y = 0.378`; upgraded `Pinboard.tsx` & `ExperienceMap.tsx` with 3D `pushpin.glb` pins plus Polaroid & sticky-note `CanvasTexture` prints.
   - Added study desk props (`photo_frame.glb` with Firewatch photo, `pencil_cup.glb`, `desk_clock.glb`), replaced the center table lantern with a bright open-cage glowing brass lantern & separated tabletop props so none overlap from the chair, and upgraded `CabinShell.tsx` with Poly Haven 1K CC0 PBR wood floor maps (`plank_flooring`), cedar baseboards, and Quaternius `rug_cabin.glb`.
   - Replaced the floor with a soft light honey-pine stylized Firewatch plank texture (`getFloorPlankTexture()` in `cabinTextures.ts`), kept all lookout windows closed & framed cleanly, baked a palm-down mirrored right hand (`visitor_hand_v3.glb`) fixing the 180° twist, and replaced the crumpled envelope with `envelope_v2.glb` (Jarlan Perez Posted Letter).
+  - Optimized Phase 5 assets & code: ran `@gltf-transform` `weld`, `simplify`, `dedup`, `prune` across all 29 GLBs (`537.5 KB → 346.3 KB`, cutting ~5,300 in-scene triangles across `pushpin`, `window_large`, `visitor_hand_v3`, `bed_cot`, `envelope_v2`, `radio_retro`, `sofa_cushion`, `paper_sheet`), instanced pushpins (`InstancedPushpins.tsx`) and 24 balcony balusters (`ExteriorBalcony.tsx`), and lowered distant segment counts in `Kitchenette.tsx` & `CenterTable.tsx` (~5,750 tris & ~39 draw calls saved).
   - Tuned Morning/Afternoon/Evening/Night keyframes in `src/content/timeKeyframes.ts` to complement textured wood grain and warm Desk Lamp pools.

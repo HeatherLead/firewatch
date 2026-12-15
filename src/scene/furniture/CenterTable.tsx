@@ -73,12 +73,12 @@ export function CenterTable() {
         <ContactShadowDecal position={[0, 0.002, 0]} scale={[0.2, 0.2]} opacity={0.46} />
         {/* Brass base */}
         <mesh position={[0, 0.012, 0]} castShadow>
-          <cylinderGeometry args={[0.056, 0.064, 0.024, 16]} />
+          <cylinderGeometry args={[0.056, 0.064, 0.024, 10]} />
           <meshStandardMaterial color={CABIN_PALETTE.brass} roughness={0.35} metalness={0.65} />
         </mesh>
         {/* Warm glowing amber glass globe */}
         <mesh position={[0, 0.075, 0]}>
-          <cylinderGeometry args={[0.04, 0.044, 0.1, 14]} />
+          <cylinderGeometry args={[0.04, 0.044, 0.1, 10]} />
           <meshStandardMaterial
             color="#ffd480"
             emissive="#ff9838"
@@ -92,17 +92,17 @@ export function CenterTable() {
             key={ang}
             position={[Math.cos(ang) * 0.05, 0.076, Math.sin(ang) * 0.05]}
           >
-            <cylinderGeometry args={[0.004, 0.004, 0.115, 6]} />
+            <boxGeometry args={[0.007, 0.115, 0.007]} />
             <meshStandardMaterial color={CABIN_PALETTE.brass} roughness={0.35} metalness={0.65} />
           </mesh>
         ))}
         {/* Peaked brass cap & carry ring */}
         <mesh position={[0, 0.145, 0]} castShadow>
-          <coneGeometry args={[0.062, 0.042, 16]} />
+          <coneGeometry args={[0.062, 0.042, 10]} />
           <meshStandardMaterial color={CABIN_PALETTE.brass} roughness={0.35} metalness={0.65} />
         </mesh>
         <mesh position={[0, 0.175, 0]}>
-          <torusGeometry args={[0.022, 0.004, 8, 16]} />
+          <torusGeometry args={[0.022, 0.004, 6, 10]} />
           <meshStandardMaterial color={CABIN_PALETTE.brass} roughness={0.35} metalness={0.65} />
         </mesh>
       </group>

@@ -45,6 +45,8 @@ export function RecoloredModel({
 
   const cloned = useMemo(() => {
     const root = scene.clone(true)
+    const needsMatRemap = Boolean(materialColors || materialOpacity || flatShading)
+
     root.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return
       obj.castShadow = castShadow
@@ -52,6 +54,7 @@ export function RecoloredModel({
       if (noRaycast) {
         obj.raycast = NO_RAYCAST
       }
+      if (!needsMatRemap) return
 
       const remap = (mat: THREE.Material) => {
         const next = mat.clone()

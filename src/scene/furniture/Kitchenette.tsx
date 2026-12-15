@@ -11,15 +11,15 @@ export function Kitchenette() {
           <meshStandardMaterial color="#252729" roughness={0.85} />
         </mesh>
         <mesh position={[0, 0.34, 0]} castShadow>
-          <cylinderGeometry args={[0.19, 0.21, 0.52, 16]} />
+          <cylinderGeometry args={[0.19, 0.21, 0.52, 10]} />
           <meshStandardMaterial color={CABIN_PALETTE.ironDark} roughness={0.65} metalness={0.3} />
         </mesh>
         <mesh position={[0, 0.62, 0]}>
-          <cylinderGeometry args={[0.21, 0.21, 0.04, 16]} />
+          <cylinderGeometry args={[0.21, 0.21, 0.04, 10]} />
           <meshStandardMaterial color="#202325" roughness={0.55} />
         </mesh>
         <mesh position={[0, 1.68, 0.04]}>
-          <cylinderGeometry args={[0.065, 0.065, 2.1, 12]} />
+          <cylinderGeometry args={[0.065, 0.065, 2.1, 8]} />
           <meshStandardMaterial color="#2a2d2f" roughness={0.6} metalness={0.35} />
         </mesh>
       </group>
@@ -48,12 +48,12 @@ export function Kitchenette() {
         </mesh>
         {[-0.16, 0.16].map((x, idx) => (
           <mesh key={idx} position={[x, 0.895, -0.04]}>
-            <cylinderGeometry args={[0.095, 0.095, 0.015, 16]} />
+            <cylinderGeometry args={[0.095, 0.095, 0.015, 10]} />
             <meshStandardMaterial color="#18191a" roughness={0.7} />
           </mesh>
         ))}
         <mesh position={[-0.16, 0.96, -0.04]} castShadow>
-          <cylinderGeometry args={[0.065, 0.085, 0.12, 14]} />
+          <cylinderGeometry args={[0.065, 0.085, 0.12, 10]} />
           <meshStandardMaterial color="#c66939" roughness={0.35} metalness={0.55} />
         </mesh>
       </group>
@@ -96,11 +96,11 @@ export function Kitchenette() {
         {/* Green & White Water Cooler Jug */}
         <group position={[0.42, 0.98, 0.02]}>
           <mesh castShadow>
-            <cylinderGeometry args={[0.12, 0.12, 0.2, 16]} />
+            <cylinderGeometry args={[0.12, 0.12, 0.2, 10]} />
             <meshStandardMaterial color="#2f6647" roughness={0.55} />
           </mesh>
           <mesh position={[0, 0.12, 0]}>
-            <cylinderGeometry args={[0.115, 0.125, 0.06, 16]} />
+            <cylinderGeometry args={[0.115, 0.125, 0.06, 10]} />
             <meshStandardMaterial color="#efe8d8" roughness={0.5} />
           </mesh>
         </group>
@@ -121,11 +121,11 @@ export function Kitchenette() {
           <meshStandardMaterial color="#96623d" roughness={0.9} />
         </mesh>
         <mesh position={[0.45, 0.09, 0]}>
-          <cylinderGeometry args={[0.11, 0.11, 0.14, 14]} />
+          <cylinderGeometry args={[0.11, 0.11, 0.14, 10]} />
           <meshStandardMaterial color="#2e3133" roughness={0.6} />
         </mesh>
         <mesh position={[0.92, 0.12, 0]}>
-          <cylinderGeometry args={[0.11, 0.09, 0.2, 14]} />
+          <cylinderGeometry args={[0.11, 0.09, 0.2, 10]} />
           <meshStandardMaterial color="#a93329" roughness={0.6} />
         </mesh>
       </group>

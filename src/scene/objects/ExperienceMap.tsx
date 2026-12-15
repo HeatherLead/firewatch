@@ -6,8 +6,8 @@ import {
   computeSegment2D,
 } from '@/scene/cabinConfig'
 import { getTopoMapTexture } from '@/scene/materials/cabinTextures'
+import { InstancedPushpins } from '@/scene/objects/InstancedPushpins'
 import { InteractiveWrapper } from '@/scene/objects/InteractiveWrapper'
-import { RecoloredModel } from '@/scene/objects/RecoloredModel'
 
 const MAP_PINS: Array<[number, number]> = [
   [-0.32, -0.18],
@@ -16,10 +16,10 @@ const MAP_PINS: Array<[number, number]> = [
   [0.3, 0.2],
 ]
 
-const MAP_PIN_COLORS = {
-  mat14: '#d9482b',
-  mat16: '#b0bcc4',
-}
+const MAP_PIN_INSTANCES = MAP_PINS.map(([x, y]) => ({
+  position: [x, y, 0.036] as [number, number, number],
+  color: '#d9482b',
+}))
 
 /** Front-wall topographic career trail map with 3D pushpin waypoints. */
 export function ExperienceMap() {
@@ -50,24 +50,14 @@ export function ExperienceMap() {
           <mesh
             key={`map-seg-${idx}`}
             position={[seg.mx, seg.my, 0.034]}
-            rotation={[0, 0, seg.angle + Math.PI / 2]}
+            rotation={[0, 0, seg.angle]}
           >
-            <cylinderGeometry args={[0.004, 0.004, seg.length, 6]} />
+            <boxGeometry args={[seg.length, 0.007, 0.005]} />
             <meshStandardMaterial color="#b93822" roughness={0.7} />
           </mesh>
         ))}
 
-        {MAP_PINS.map(([x, y], idx) => (
-          <RecoloredModel
-            key={idx}
-            url="/models/furniture/pushpin.glb"
-            position={[x, y, 0.036]}
-            scale={0.14}
-            materialColors={MAP_PIN_COLORS}
-            roughness={0.42}
-            metalness={0.2}
-          />
-        ))}
+        <InstancedPushpins pins={MAP_PIN_INSTANCES} scale={0.14} />
       </InteractiveWrapper>
     </group>
   )
