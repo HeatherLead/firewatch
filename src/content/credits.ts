@@ -86,6 +86,6 @@ export const CREDITS: CreditEntry[] = [
     author: 'Ayush Bangar',
     license: 'Original Code & Procedural Canvas Textures',
     url: 'https://github.com',
-    notes: 'Zero-fetch procedural cedar planks, woven rug, cork, topo map, book spines, mountain ranges, pines, and waterfall.',
+    notes: 'Zero-fetch procedural boards, couch, armchair, lamp, fire finder, kitchen, stationery, visitor hand, fabrics, cork, topo map, book spines, mountain ranges, pines, and waterfall.',
   },
 ]

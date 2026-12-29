@@ -39,58 +39,6 @@ function hash(n: number): number {
   return x - Math.floor(x)
 }
 
-export function getDispatchPaperTexture(): THREE.CanvasTexture {
-  return makeTexture('dispatch-paper', 256, 320, (ctx, w, h) => {
-    ctx.fillStyle = '#f5e7cc'
-    ctx.fillRect(0, 0, w, h)
-
-    // Subtle paper grain border
-    ctx.strokeStyle = 'rgba(130, 90, 52, 0.25)'
-    ctx.lineWidth = 3
-    ctx.strokeRect(10, 10, w - 20, h - 20)
-
-    // Header bar
-    ctx.fillStyle = '#8b3724'
-    ctx.font = 'bold 13px Georgia, serif'
-    ctx.fillText('SHOSHONE LOOKOUT', 22, 34)
-    ctx.fillStyle = '#6f482b'
-    ctx.font = '10px Georgia, serif'
-    ctx.fillText('SECTOR 4 · FIELD DISPATCH', 22, 49)
-
-    ctx.strokeStyle = 'rgba(145, 70, 42, 0.45)'
-    ctx.lineWidth = 1.5
-    ctx.beginPath()
-    ctx.moveTo(20, 58)
-    ctx.lineTo(w - 20, 58)
-    ctx.stroke()
-
-    // Ruled writing lines
-    ctx.strokeStyle = 'rgba(125, 102, 74, 0.3)'
-    ctx.lineWidth = 1
-    for (let y = 84; y <= h - 34; y += 22) {
-      ctx.beginPath()
-      ctx.moveTo(22, y)
-      ctx.lineTo(w - 22, y)
-      ctx.stroke()
-    }
-  })
-}
-
-export function getEnvelopeTexture(): THREE.CanvasTexture {
-  return makeTexture('envelope-paper', 256, 160, (ctx, w, h) => {
-    ctx.fillStyle = '#ebd9b9'
-    ctx.fillRect(0, 0, w, h)
-    ctx.strokeStyle = 'rgba(120, 86, 52, 0.35)'
-    ctx.lineWidth = 2
-    ctx.strokeRect(4, 4, w - 8, h - 8)
-    ctx.beginPath()
-    ctx.moveTo(4, 4)
-    ctx.lineTo(w / 2, h * 0.56)
-    ctx.lineTo(w - 4, 4)
-    ctx.stroke()
-  })
-}
-
 export function getCorkTexture(): THREE.CanvasTexture {
   return makeTexture('cork-surface', 256, 256, (ctx, w, h) => {
     ctx.fillStyle = '#b98350'

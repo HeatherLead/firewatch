@@ -15,7 +15,7 @@ interface SceneLightingProps {
 
 /**
  * Advances the centralized 240s day/night clock once per frame and syncs
- * background, fog, daylight at the windows (cabinLighting.ts), sun & its beams, and the lantern
+ * background, fog, daylight at the windows (cabinLighting.ts), and the sun & its beams
  * directly through refs (zero React re-renders per frame).
  */
 export function SceneLighting({ snapshotRef }: SceneLightingProps) {
@@ -23,7 +23,6 @@ export function SceneLighting({ snapshotRef }: SceneLightingProps) {
   const fogRef = useRef<THREE.Fog>(null)
   const hemiRef = useRef<THREE.HemisphereLight>(null)
   const sunRef = useRef<THREE.DirectionalLight>(null)
-  const interiorRef = useRef<THREE.PointLight>(null)
   const frameRef = useRef(0)
   const setLevaRef = useRef<((values: { timeOfDay: number }) => void) | null>(null)
 
@@ -119,13 +118,6 @@ export function SceneLighting({ snapshotRef }: SceneLightingProps) {
       sunRef.current.intensity = snap.activeLightIntensity
     }
 
-    if (interiorRef.current) {
-      // The table lantern carries the room once daylight fades
-      const dusk = 1 - THREE.MathUtils.smoothstep(snap.sunIntensity, 0.2, 1.8)
-      const flicker = 1 + Math.sin(clock.elapsedTime * 7.3) * 0.02 + Math.sin(clock.elapsedTime * 11.9) * 0.015
-      interiorRef.current.intensity = THREE.MathUtils.lerp(0.3, 3.4, dusk) * flicker
-    }
-
     BEAM_UNIFORMS.uBeamTime.value = clock.elapsedTime
     BEAM_UNIFORMS.uBeamDir.value.copy(snap.activeLightDir)
     BEAM_UNIFORMS.uBeamColor.value.copy(snap.activeLightColor).multiplyScalar(snap.activeLightIntensity)
@@ -154,15 +146,6 @@ export function SceneLighting({ snapshotRef }: SceneLightingProps) {
         shadow-camera-bottom={-3.8}
         shadow-bias={-0.0003}
         shadow-normalBias={0.02}
-      />
-
-      <pointLight
-        ref={interiorRef}
-        position={[0.24, 0.72, 0.17]}
-        intensity={0.35}
-        distance={7}
-        decay={1.6}
-        color="#ffba7c"
       />
     </>
   )

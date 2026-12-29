@@ -106,8 +106,8 @@ export const TIME_KEYFRAMES: TimeKeyframe[] = [
     moonColor: '#b5c2f2',
     moonIntensity: 0.06,
     hemiSky: '#ffd2a6',
-    hemiGround: '#54384a',
-    hemiIntensity: 1.06,
+    hemiGround: '#6b4a52',
+    hemiIntensity: 1.5,
     starsOpacity: 0.0,
   },
   {
@@ -131,8 +131,8 @@ export const TIME_KEYFRAMES: TimeKeyframe[] = [
     moonColor: '#9eb2ff',
     moonIntensity: 0.42,
     hemiSky: '#5d69a8',
-    hemiGround: '#2f2848',
-    hemiIntensity: 0.8,
+    hemiGround: '#3f3a5c',
+    hemiIntensity: 1.3,
     starsOpacity: 0.98,
   },
 ]

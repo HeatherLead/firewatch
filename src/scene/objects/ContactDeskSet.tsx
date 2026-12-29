@@ -1,32 +1,17 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import * as THREE from 'three'
 import { CABIN_DIMS, STATION_POSITIONS } from '@/scene/cabinConfig'
-import {
-  getDispatchPaperTexture,
-  getEnvelopeTexture,
-} from '@/scene/materials/cabinTextures'
 import { ContactShadowDecal } from '@/scene/objects/ContactShadowDecal'
 import { InteractiveWrapper } from '@/scene/objects/InteractiveWrapper'
-import { RecoloredModel } from '@/scene/objects/RecoloredModel'
 import {
   ENVELOPE_REST_POS,
   STAMP_REST_POS,
 } from '@/scene/objects/contact/contactConstants'
 import { DeskQuill } from '@/scene/objects/contact/DeskQuill'
 import { RubberStamp } from '@/scene/objects/contact/RubberStamp'
+import { Envelope, FoldingLetter, LetterSheet, ReceivedMail } from '@/scene/objects/contact/Stationery'
 import { usePortfolioStore } from '@/stores/usePortfolioStore'
-
-const ENVELOPE_COLORS = {
-  mat18: '#ebd9b9',
-  mat8: '#c94a29',
-  mat3: '#e8b954',
-  mat17: '#4a3222',
-}
-
-const PAPER_STACK_COLORS = {
-  Atlas: '#f4e6cc',
-}
 
 /**
  * Contact desk station orchestrating:
@@ -36,8 +21,6 @@ const PAPER_STACK_COLORS = {
  */
 export function ContactDeskSet() {
   const contactStage = usePortfolioStore((s) => s.contactStage)
-  const paperTex = useMemo(() => getDispatchPaperTexture(), [])
-  const envTex = useMemo(() => getEnvelopeTexture(), [])
 
   const letterGroupRef = useRef<THREE.Group>(null)
   const letterBottomFlapRef = useRef<THREE.Group>(null)
@@ -81,7 +64,7 @@ export function ContactDeskSet() {
 
       env.position.set(...ENVELOPE_REST_POS)
       env.rotation.set(0, 0.14, 0)
-      envFlap.rotation.set(-Math.PI * 0.72, 0, 0)
+      envFlap.rotation.set(-Math.PI * 0.93, 0, 0)
       stampMark.scale.set(0.001, 0.001, 0.001)
       stamp.position.set(...STAMP_REST_POS)
       stamp.rotation.set(0, 0, 0)
@@ -143,71 +126,12 @@ export function ContactDeskSet() {
       <InteractiveWrapper target="contact" label="Quill & Paper · Contact">
         <ContactShadowDecal position={[0, 0.001, 0]} scale={[0.42, 0.46]} opacity={0.42} />
 
-        {/* Spare CC0 parchment sheet tucked beside main dispatch */}
-        <RecoloredModel
-          url="/models/furniture/paper_sheet.glb"
-          position={[-0.08, 0.007, -0.17]}
-          rotation={[-Math.PI / 2, 0, 0.22]}
-          scale={[0.26, 0.24, 0.04]}
-          materialColors={PAPER_STACK_COLORS}
-          roughness={0.9}
-        />
+        <ReceivedMail position={[-0.24, 0.003, -0.17]} rotation={[0, 0.34, 0]} />
+        <LetterSheet visible={!showFoldSequence} />
+        <FoldingLetter letterRef={letterGroupRef} bottomRef={letterBottomFlapRef} topRef={letterTopFlapRef} />
 
-        {/* Ruled Shoshone Lookout Dispatch Sheet */}
-        <mesh position={[0, 0.004, 0]} visible={!showFoldSequence} receiveShadow>
-          <boxGeometry args={[0.26, 0.003, 0.33]} />
-          <meshStandardMaterial map={paperTex} roughness={0.88} />
-        </mesh>
-
-        {/* 3-Panel Hinged Letter Assembly used during fold-into-envelope */}
-        <group ref={letterGroupRef} position={[0, 0.004, 0]} visible={false}>
-          <mesh receiveShadow>
-            <boxGeometry args={[0.258, 0.0028, 0.11]} />
-            <meshStandardMaterial map={paperTex} roughness={0.88} />
-          </mesh>
-          <group ref={letterBottomFlapRef} position={[0, 0.001, 0.055]}>
-            <mesh position={[0, 0, 0.055]} receiveShadow>
-              <boxGeometry args={[0.256, 0.0026, 0.11]} />
-              <meshStandardMaterial map={paperTex} roughness={0.88} />
-            </mesh>
-          </group>
-          <group ref={letterTopFlapRef} position={[0, 0.0012, -0.055]}>
-            <mesh position={[0, 0, -0.055]} receiveShadow>
-              <boxGeometry args={[0.256, 0.0026, 0.11]} />
-              <meshStandardMaterial map={paperTex} roughness={0.88} />
-            </mesh>
-          </group>
-        </group>
-
-        {/* CC0/CC-BY Sculpted Envelope when sent + Animated Hinged Envelope */}
         <group ref={envelopeGroupRef} position={ENVELOPE_REST_POS} rotation={[0, 0.14, 0]}>
-          {contactStage === 'sent' ? (
-            <RecoloredModel
-              url="/models/furniture/envelope_v2.glb"
-              scale={1}
-              materialColors={ENVELOPE_COLORS}
-              roughness={0.86}
-              castShadow
-              receiveShadow
-            />
-          ) : (
-            <>
-              <mesh receiveShadow>
-                <boxGeometry args={[0.24, 0.003, 0.13]} />
-                <meshStandardMaterial map={envTex} roughness={0.88} />
-              </mesh>
-              <mesh position={[0, 0.006, 0.004]} receiveShadow castShadow>
-                <boxGeometry args={[0.24, 0.003, 0.122]} />
-                <meshStandardMaterial map={envTex} roughness={0.88} />
-              </mesh>
-              <group ref={envelopeFlapRef} position={[0, 0.008, -0.058]} rotation={[-Math.PI * 0.72, 0, 0]}>
-                <mesh position={[0, 0, 0.036]} receiveShadow castShadow>
-                  <boxGeometry args={[0.236, 0.0028, 0.072]} />
-                  <meshStandardMaterial map={envTex} roughness={0.86} />
-                </mesh>
-              </group>
-            </>
-          )}
+          <Envelope flapRef={envelopeFlapRef} />
           <mesh ref={stampMarkRef} position={[0.04, 0.016, 0.01]} scale={[0.001, 0.001, 0.001]}>
             <cylinderGeometry args={[0.024, 0.024, 0.003, 18]} />
             <meshStandardMaterial color="#b93326" roughness={0.45} />

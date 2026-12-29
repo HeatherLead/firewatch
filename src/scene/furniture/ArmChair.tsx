@@ -1,29 +1,28 @@
+import { seatFrame, seatUpholstery } from '@/scene/furniture/seating'
 import { ContactShadowDecal } from '@/scene/objects/ContactShadowDecal'
-import { RecoloredModel } from '@/scene/objects/RecoloredModel'
+import { cushion } from '@/scene/room/kit'
+import { KitMesh } from '@/scene/room/KitMesh'
 
 interface ArmChairProps {
   position: [number, number, number]
   rotation?: [number, number, number]
 }
 
-const CHAIR_COLORS = {
-  wood: '#5d3522',
-  carpet: '#8f4a31',
-}
+const CHAIR = { width: 0.84, seats: 1, fabric: '#b8613f', shade: '#994c33' }
 
-/** Cushioned Firewatch reading chair (Kenney Furniture Kit) recolored to cabin palette. */
+const buildFrame = () => seatFrame(CHAIR)
+const buildUpholstery = () => [
+  ...seatUpholstery(CHAIR),
+  cushion('#e6d3ae', [0.32, 0.3, 0.13], [0.03, 0.6, 0.05], [-0.32, 0.12, 0.1], 2.8),
+]
+
+/** Rust reading chair matching the couch. Faces +Z. */
 export function ArmChair({ position, rotation = [0, 0, 0] }: ArmChairProps) {
   return (
     <group name="door-side-chair" position={position} rotation={rotation}>
-      <ContactShadowDecal position={[0, 0.003, 0]} scale={[0.85, 0.78]} opacity={0.48} />
-      <RecoloredModel
-        url="/models/furniture/chair_cabin.glb"
-        scale={[0.155, 0.165, 0.155]}
-        materialColors={CHAIR_COLORS}
-        roughness={0.86}
-        castShadow
-        receiveShadow
-      />
+      <ContactShadowDecal position={[0, 0.003, 0]} scale={[0.95, 0.85]} opacity={0.48} />
+      <KitMesh build={buildFrame} surface="wood" />
+      <KitMesh build={buildUpholstery} surface="cloth" />
     </group>
   )
 }

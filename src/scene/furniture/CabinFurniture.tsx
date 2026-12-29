@@ -1,8 +1,8 @@
 import { STATION_POSITIONS } from '@/scene/cabinConfig'
 import { ArmChair } from '@/scene/furniture/ArmChair'
 import { BedCorner } from '@/scene/furniture/BedCorner'
-import { CenterTable } from '@/scene/furniture/CenterTable'
 import { Couch } from '@/scene/furniture/Couch'
+import { FireFinder } from '@/scene/furniture/FireFinder'
 import { Kitchenette } from '@/scene/furniture/Kitchenette'
 import { ContactShadowDecal } from '@/scene/objects/ContactShadowDecal'
 import { RecoloredModel } from '@/scene/objects/RecoloredModel'
@@ -19,9 +19,9 @@ export function CabinFurniture() {
     <group name="cabin-furniture">
       <Couch />
       <BedCorner />
-      <ArmChair position={STATION_POSITIONS.doorSideChair} rotation={[0, Math.PI / 2 + 0.28, 0]} />
+      <ArmChair position={STATION_POSITIONS.doorSideChair} rotation={[0, -Math.PI / 2 + 0.28, 0]} />
       <Kitchenette />
-      <CenterTable />
+      <FireFinder />
       <group position={[1.18, 0, -2.0]}>
         <ContactShadowDecal position={[0, 0.003, 0]} scale={[0.26, 0.26]} opacity={0.45} />
         <RecoloredModel

@@ -1,18 +1,12 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { RecoloredModel } from '@/scene/objects/RecoloredModel'
+import { VisitorArm } from '@/scene/objects/VisitorArm'
 import { usePortfolioStore } from '@/stores/usePortfolioStore'
 
-const NO_RAYCAST = () => null
-
-const HAND_COLORS = {
-  skin: '#e2ad87',
-}
-
 /**
- * Smooth sculpted low-poly right hand (Nouri Mohamed CC-BY via Poly Pizza)
- * attached in camera space with a Firewatch flannel sleeve cuff and transient `useFrame` tracking.
+ * The visitor's right arm, held in camera space. It follows the pointer and reaches for books
+ * through transient `useFrame` reads, without React renders.
  */
 export function VisitorHand() {
   const anchorRef = useRef<THREE.Group>(null)
@@ -79,22 +73,8 @@ export function VisitorHand() {
   return (
     <group ref={anchorRef} name="visitor-hand-anchor">
       <group ref={handRef} name="visitor-right-hand">
-        <group rotation={[0.06, 0.04, -0.14]} scale={0.76}>
-          {/* Firewatch flannel sleeve cuff around forearm */}
-          <mesh position={[0.002, -0.006, 0.165]} rotation={[Math.PI / 2, 0, 0]} raycast={NO_RAYCAST}>
-            <cylinderGeometry args={[0.032, 0.042, 0.17, 12]} />
-            <meshStandardMaterial color="#8d3625" roughness={0.85} />
-          </mesh>
-
-          {/* Palm-down sculpted low-poly right hand & forearm */}
-          <RecoloredModel
-            url="/models/furniture/visitor_hand_v3.glb"
-            position={[0, 0, 0.04]}
-            scale={1.45}
-            materialColors={HAND_COLORS}
-            roughness={0.7}
-            noRaycast
-          />
+        <group rotation={[0.06, 0.04, -0.14]} position={[0, 0, 0.045]} scale={0.72}>
+          <VisitorArm />
         </group>
       </group>
     </group>

@@ -1,12 +1,14 @@
 import { useEffect, useMemo } from 'react'
 import { CABIN_DIMS, CABIN_PALETTE, STATION_POSITIONS } from '@/scene/cabinConfig'
+import { getStripedRugTexture } from '@/scene/materials/fabricTextures'
 import { ContactShadowDecal } from '@/scene/objects/ContactShadowDecal'
-import { RecoloredModel } from '@/scene/objects/RecoloredModel'
 import { BoardPanel } from '@/scene/room/BoardPanel'
 import { CasementWindow } from '@/scene/room/CasementWindow'
 import { CabinDoor } from '@/scene/room/CabinDoor'
+import { CeilingBulb } from '@/scene/room/CeilingBulb'
 import { ExteriorBalcony } from '@/scene/room/ExteriorBalcony'
 import { mergeBoxes } from '@/scene/room/mergeBoxes'
+import { WallDecor } from '@/scene/room/WallDecor'
 import { WindowOpening, WoodLegs } from '@/scene/room/primitives'
 
 /** Wall bands beside and above the window openings follow the window height. */
@@ -24,8 +26,8 @@ interface Panel {
   size: Vec3
 }
 
-/** Cedar wainscot below the windows */
-const CEDAR_PANELS: Panel[] = [
+/** Pale painted wainscot below the windows; it carries most of the light in the room */
+const LOWER_PANELS: Panel[] = [
   { position: [-2.74, LOWER_Y, 0], size: [T, LOWER_H, 4.58] },
   { position: [0, LOWER_Y, -2.29], size: [5.56, LOWER_H, T] },
   { position: [2.74, LOWER_Y, -2.13], size: [T, LOWER_H, 0.32] },
@@ -73,13 +75,8 @@ const TRIM: Array<[number, number, number, number, number, number]> = [
   [2.67, 1.375, 2.22, 0.07, 2.75, 0.07],
 ]
 
-const RUG_COLORS = {
-  DarkRed: '#7d3b27',
-  LightOrange: '#d48d46',
-}
-
 /**
- * Lookout cabin architectural shell: board floor, two-tone slate-blue & cedar walls, trim,
+ * Lookout cabin architectural shell: board floor, slate-blue walls over pale wainscot, trim,
  * ceiling & exposed rafters, windows and door, exterior catwalk, corner desk & chair base.
  * Walls and ceiling cast shadows, so the sun only enters through the window openings.
  */
@@ -91,8 +88,8 @@ export function CabinShell() {
     <group name="cabin-shell">
       <BoardPanel kind="floor" position={[0, -0.04, 0]} size={[5.6, 0.08, 4.7]} roughness={0.82} />
       <BoardPanel kind="cedar" position={[0, 2.79, 0]} size={[5.6, 0.08, 4.7]} color="#b08a74" run="z" />
-      {CEDAR_PANELS.map((panel, i) => (
-        <BoardPanel key={i} kind="cedar" {...panel} />
+      {LOWER_PANELS.map((panel, i) => (
+        <BoardPanel key={i} kind="cream" {...panel} />
       ))}
       {BLUE_PANELS.map((panel, i) => (
         <BoardPanel key={i} kind="blue" {...panel} />
@@ -101,16 +98,12 @@ export function CabinShell() {
         <meshStandardMaterial color="#6b3f28" roughness={0.72} />
       </mesh>
 
-      {/* Sculpted CC0 Cabin Rug centered beneath the coffee table */}
-      <RecoloredModel
-        url="/models/furniture/rug_cabin.glb"
-        position={[0, 0.002, 0.05]}
-        rotation={[0, Math.PI / 2, 0]}
-        scale={[0.56, 0.72, 0.7]}
-        materialColors={RUG_COLORS}
-        roughness={0.94}
-        receiveShadow
-      />
+      <mesh position={[0, 0.006, 0.05]} receiveShadow>
+        <boxGeometry args={[2.2, 0.012, 1.36]} />
+        <meshStandardMaterial map={getStripedRugTexture()} roughness={0.96} />
+      </mesh>
+      <WallDecor />
+      <CeilingBulb />
 
       {[-1.5, 0, 1.5].map((z) => (
         <BoardPanel key={z} kind="desk" position={[0, 2.68, z]} size={[5.38, 0.14, 0.12]} color="#a98672" />

@@ -158,11 +158,12 @@ function cached(key: string, build: () => THREE.DataTexture): THREE.DataTexture 
   return tex
 }
 
-export type BoardKind = 'cedar' | 'blue' | 'floor' | 'desk'
+export type BoardKind = 'cedar' | 'blue' | 'cream' | 'floor' | 'desk'
 
 const FINISHES: Record<BoardKind, BoardFinish> = {
   cedar: { light: '#b9794c', dark: '#814b2c', variation: 0.22 },
   blue: { light: '#a8764f', dark: '#6d4429', variation: 0.12, paint: '#7ba3aa' },
+  cream: { light: '#b98a5c', dark: '#80563a', variation: 0.1, paint: '#cdc7a8' },
   floor: { light: '#cda272', dark: '#94663f', variation: 0.24 },
   desk: { light: '#a4683f', dark: '#64371f', variation: 0.16 },
 }
