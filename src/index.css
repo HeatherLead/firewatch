@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  --font-poppins: "Poppins", ui-sans-serif, system-ui, sans-serif;
   --color-firewatch-cream: #f7ebd9;
   --color-firewatch-amber: #f59e0b;
   --color-firewatch-sunset: #e85d2a;
@@ -18,4 +19,99 @@ body,
   margin: 0;
   padding: 0;
   overflow: hidden;
+}
+
+@layer components {
+  .hud-button {
+    @apply inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-amber-300/20 bg-[#1b1218]/75 px-2.5 text-xs font-medium text-amber-100/90 backdrop-blur-sm transition hover:border-amber-300/50 hover:bg-[#2a1b22];
+  }
+
+  .hud-button-on {
+    @apply border-amber-400/70 bg-[#573611]/90 text-amber-200 hover:bg-[#6b4416];
+  }
+}
+
+/* Loading artwork (LoadingOverlay). Transforms only, so it keeps moving while the 3D code starts. */
+.intro {
+  --px: 0;
+  --py: 0;
+  transition-property: opacity;
+  transition-timing-function: ease-in;
+}
+
+.intro[data-stage='arriving'] {
+  opacity: 0;
+}
+
+/* The picture covers the screen at its own 16:9 shape, so the window it zooms at (32.6%, 46.4%) can be
+   found on any screen. Narrow screens crop to the tower. */
+.intro-picture {
+  --w: max(100vw, 177.78dvh);
+  --h: max(100dvh, 56.25vw);
+  --left: clamp(100vw - var(--w), 50vw - var(--w) * 0.31, 0px);
+  position: absolute;
+  top: calc((100dvh - var(--h)) / 2);
+  left: var(--left);
+  width: var(--w);
+  max-width: none;
+  height: var(--h);
+  transform-origin: 32.6% 46.4%;
+  will-change: transform;
+  /* Slightly enlarged, to hide the edges while it follows the pointer */
+  transform: translate(calc(var(--px) * 10px), calc(var(--py) * 6px)) scale(1.05);
+  transition: transform 0.6s ease-out;
+}
+
+.intro[data-flown='true'] .intro-picture {
+  /* The window drifts to the middle of the screen as it grows */
+  transform: translate(calc(50vw - var(--left) - var(--w) * 0.326), calc(50dvh - (100dvh - var(--h)) / 2 - var(--h) * 0.464)) scale(16);
+  transition: transform 1.8s cubic-bezier(0.7, 0, 0.75, 0.35);
+}
+
+/* Keeps the progress text readable over the rocks */
+.intro-shade {
+  background: linear-gradient(to top, rgb(8 20 38 / 0.75), transparent 38%);
+}
+
+.intro-light {
+  opacity: 0;
+  background: radial-gradient(circle, #fff4d8, #ffdf9f 60%, #f9bd72);
+}
+
+.intro[data-flown='true'] .intro-light {
+  opacity: 1;
+  transition: opacity 0.6s ease-in 1.1s;
+}
+
+.intro-ui {
+  transition: opacity 0.4s ease-out;
+}
+
+.intro:not([data-stage='loading']) .intro-ui {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hint {
+  animation: hint 9s ease-in-out forwards;
+}
+
+@keyframes hint {
+  0%,
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+  12%,
+  85% {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-picture {
+    transform: none;
+    transition: none;
+  }
 }

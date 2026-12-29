@@ -1,0 +1,99 @@
+import { useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import * as THREE from 'three'
+import type { DayNightSnapshot } from '@/content/timeKeyframes'
+import { BEAM_UNIFORMS } from '@/shaders/cabinLighting'
+import { updateAtmosphere } from '@/shaders/atmosphere'
+import { usePortfolioStore } from '@/stores/usePortfolioStore'
+import { dayClockState, tickDayClock } from '@/systems/dayClock'
+import { sampleDayNightState } from '@/systems/dayNightClock'
+
+const SHADOW_INTERVAL = 3
+
+interface SceneLightingProps {
+  snapshotRef: React.MutableRefObject<DayNightSnapshot>
+}
+
+/**
+ * Advances the centralized 240s day/night clock once per frame and syncs
+ * background, fog, daylight at the windows (cabinLighting.ts), and the sun & its beams
+ * directly through refs (zero React re-renders per frame).
+ */
+export function SceneLighting({ snapshotRef }: SceneLightingProps) {
+  const bgRef = useRef<THREE.Color>(null)
+  const fogRef = useRef<THREE.Fog>(null)
+  const hemiRef = useRef<THREE.HemisphereLight>(null)
+  const sunRef = useRef<THREE.DirectionalLight>(null)
+  const frameRef = useRef(0)
+  const quality = usePortfolioStore((s) => s.quality)
+
+  useFrame(({ clock, gl }, delta) => {
+    // The sun crosses the sky in minutes, so redrawing its shadows every third frame is invisible
+    gl.shadowMap.autoUpdate = false
+    if (frameRef.current++ % SHADOW_INTERVAL === 0) gl.shadowMap.needsUpdate = true
+
+    tickDayClock(Math.min(delta, 0.1))
+
+    const snap = sampleDayNightState(dayClockState.progress, snapshotRef.current)
+    updateAtmosphere(snap, clock.elapsedTime)
+
+    if (bgRef.current) {
+      bgRef.current.copy(snap.fogColor)
+    }
+
+    if (fogRef.current) {
+      fogRef.current.color.copy(snap.fogColor)
+      fogRef.current.near = snap.fogNear
+      fogRef.current.far = snap.fogFar
+    }
+
+    if (hemiRef.current) {
+      hemiRef.current.color.copy(snap.hemiSky)
+      hemiRef.current.groundColor.copy(snap.hemiGround)
+      hemiRef.current.intensity = snap.hemiIntensity
+    }
+
+    if (sunRef.current) {
+      // Keep directional shadow source above horizon so shadows never invert upward
+      const posY = Math.max(snap.activeLightDir.y, 0.14) * 18
+      sunRef.current.position.set(
+        snap.activeLightDir.x * 18,
+        posY,
+        snap.activeLightDir.z * 18,
+      )
+      sunRef.current.color.copy(snap.activeLightColor)
+      sunRef.current.intensity = snap.activeLightIntensity
+    }
+
+    BEAM_UNIFORMS.uBeamTime.value = clock.elapsedTime
+    BEAM_UNIFORMS.uBeamDir.value.copy(snap.activeLightDir)
+    BEAM_UNIFORMS.uBeamColor.value.copy(snap.activeLightColor).multiplyScalar(snap.activeLightIntensity)
+  })
+
+  return (
+    <>
+      <color ref={bgRef} attach="background" args={['#df7d49']} />
+      <fog ref={fogRef} attach="fog" args={['#df7d49', 15, 95]} />
+
+      <hemisphereLight ref={hemiRef} args={['#ffc88c', '#4a263a', 1.05]} />
+
+      <directionalLight
+        ref={sunRef}
+        position={[8, 6, -12]}
+        intensity={2.0}
+        color="#ff9d52"
+        castShadow={quality === 'high'}
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-camera-near={1}
+        shadow-camera-far={34}
+        shadow-camera-left={-4.5}
+        shadow-camera-right={4.5}
+        shadow-camera-top={3.8}
+        shadow-camera-bottom={-3.8}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.02}
+      />
+    </>
+  )
+}

@@ -1,0 +1,146 @@
+export interface CreditEntry {
+  name: string
+  category: 'Inspiration' | '3D & Rendering' | 'UI & Motion' | 'Backend' | '3D Assets'
+  author: string
+  license: string
+  url?: string
+  notes: string
+}
+
+export const CREDITS: CreditEntry[] = [
+  {
+    name: 'Firewatch (Art Direction Inspiration)',
+    category: 'Inspiration',
+    author: 'Campo Santo',
+    license: 'Inspiration',
+    url: 'https://www.firewatchgame.com',
+    notes: 'The cabin and landscape are made from scratch.',
+  },
+  {
+    name: 'Loading screen picture',
+    category: 'Inspiration',
+    author: 'Campo Santo',
+    license: 'All rights reserved by its owner',
+    url: 'https://www.firewatchgame.com',
+    notes: 'Firewatch artwork.',
+  },
+  {
+    name: 'Three.js & React Three Fiber',
+    category: '3D & Rendering',
+    author: 'Mr.doob & Poimandres',
+    license: 'MIT',
+    url: 'https://r3f.docs.pmnd.rs',
+    notes: 'WebGL rendering, Drei helpers, and instanced/shader pipelines.',
+  },
+  {
+    name: 'GSAP & d3-force',
+    category: 'UI & Motion',
+    author: 'GreenSock & Mike Bostock',
+    license: 'Standard GSAP / ISC',
+    url: 'https://d3js.org/d3-force',
+    notes: 'Smooth camera flights, book animations, and force-directed pinboard graph.',
+  },
+  {
+    name: 'Lucide Icons & Tailwind CSS',
+    category: 'UI & Motion',
+    author: 'Lucide Contributors & Tailwind Labs',
+    license: 'ISC / MIT',
+    url: 'https://lucide.dev',
+    notes: 'Crisp field-journal iconography and responsive overlay styling.',
+  },
+  {
+    name: 'Resend Serverless Email',
+    category: 'Backend',
+    author: 'Resend',
+    license: 'Commercial API / MIT SDK',
+    url: 'https://resend.com',
+    notes: 'Powers the lookout dispatch contact form via /api/contact.',
+  },
+  {
+    name: 'Kenney Furniture Kit',
+    category: '3D Assets',
+    author: 'Kenney',
+    license: 'CC0 1.0',
+    url: 'https://opengameart.org/content/furniture-kit',
+    notes: 'Door, radio and potted plant, recolored.',
+  },
+  {
+    name: 'Kenney Nature Kit',
+    category: '3D Assets',
+    author: 'Kenney',
+    license: 'CC0 1.0',
+    url: 'https://opengameart.org/content/nature-kit',
+    notes: 'Valley boulders and firewood stack, recolored.',
+  },
+  {
+    name: 'Framed window',
+    category: '3D Assets',
+    author: 'Quaternius',
+    license: 'CC0 1.0',
+    url: 'https://poly.pizza/m/EipzkrS9nG',
+    notes: 'Simplified and recolored.',
+  },
+  {
+    name: 'Lookout cot',
+    category: '3D Assets',
+    author: 'Quaternius',
+    license: 'CC0 1.0',
+    url: 'https://opengameart.org/content/furniture-low-poly',
+    notes: 'Simplified and recolored.',
+  },
+  {
+    name: 'Pencil cup',
+    category: '3D Assets',
+    author: 'CreativeTrio',
+    license: 'CC0 1.0',
+    url: 'https://poly.pizza/m/4jSgnM5WWk',
+    notes: 'Recolored.',
+  },
+  {
+    name: 'Alarm clock',
+    category: '3D Assets',
+    author: 'CreativeTrio',
+    license: 'CC0 1.0',
+    url: 'https://poly.pizza/m/y5f363OS9C',
+    notes: 'Recolored.',
+  },
+  {
+    name: 'Inkwell and quill',
+    category: '3D Assets',
+    author: 'scaranto',
+    license: 'CC0 1.0',
+    url: 'https://poly.pizza/m/mvIEvKJnmZ',
+    notes: 'Split into two models and recolored.',
+  },
+  {
+    name: 'Blank Picture Frame',
+    category: '3D Assets',
+    author: 'Jarlan Perez',
+    license: 'CC-BY 3.0',
+    url: 'https://poly.pizza/m/89xZIizrRZ0',
+    notes: 'Recolored, with an original picture.',
+  },
+  {
+    name: 'Cup of Coffee',
+    category: '3D Assets',
+    author: 'Aaron Clifford',
+    license: 'CC-BY 3.0',
+    url: 'https://poly.pizza/m/fXHSaZrKxiI',
+    notes: 'Simplified and recolored.',
+  },
+  {
+    name: 'Thumbtack',
+    category: '3D Assets',
+    author: 'Kevin Lim',
+    license: 'CC-BY 3.0',
+    url: 'https://poly.pizza/m/dZpKQs9NgKE',
+    notes: 'Simplified and recolored.',
+  },
+  {
+    name: 'Cabin, furniture, landscape and sound',
+    category: '3D Assets',
+    author: 'Ayush Bangar',
+    license: 'Original',
+    notes: 'Made in code: geometry, shaders, painted textures and synthesized sound.',
+  },
+]

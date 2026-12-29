@@ -1,35 +1,56 @@
-import { useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
-import type { Mesh } from 'three'
+import '@/shaders/cabinLighting'
+import { useEffect, useRef } from 'react'
+import { createDayNightSnapshot, type DayNightSnapshot } from '@/content/timeKeyframes'
+import { usePortfolioStore } from '@/stores/usePortfolioStore'
+import { CabinFurniture } from '@/scene/furniture/CabinFurniture'
+import { ContactDeskSet } from '@/scene/objects/ContactDeskSet'
+import { DeskAtmosphere } from '@/scene/objects/DeskAtmosphere'
+import { DeskLamp } from '@/scene/objects/DeskLamp'
+import { ExperienceMap } from '@/scene/objects/ExperienceMap'
+import { Pinboard } from '@/scene/objects/Pinboard'
+import { ProjectBooks } from '@/scene/objects/ProjectBooks'
+import { VisitorHand } from '@/scene/objects/VisitorHand'
+import { Landscape } from '@/scene/outdoors/Landscape'
+import { SkySystem } from '@/scene/outdoors/SkySystem'
+import { CabinShell } from '@/scene/room/CabinShell'
+import { SunShafts } from '@/scene/room/SunShafts'
+import { CameraRig } from '@/systems/CameraRig'
+import { Effects } from '@/systems/Effects'
+import { SceneLighting } from '@/systems/SceneLighting'
 
 /**
- * Phase 0 verification scene — confirms R3F rendering, lighting, and 60 FPS loop
- * before Phase 1 builds the cabin shell and seated camera rig.
+ * Lookout Cabin 3D Scene Root.
+ * Combines the centralized 240s day/night lighting & sky system, 360° Firewatch landscape,
+ * cabin architecture, furniture, and portfolio stations.
  */
 export function LookoutScene() {
-  const cubeRef = useRef<Mesh>(null)
-
-  useFrame((_, delta) => {
-    if (cubeRef.current) {
-      cubeRef.current.rotation.y += delta * 0.45
-    }
-  })
+  const snapshotRef = useRef<DayNightSnapshot>(createDayNightSnapshot())
+  const reportProgress = usePortfolioStore((s) => s.reportProgress)
+  // Mounts once every model has arrived
+  useEffect(() => reportProgress(0.75), [reportProgress])
 
   return (
     <>
-      <color attach="background" args={['#2b1e3d']} />
-      <ambientLight intensity={0.6} color="#ffd59e" />
-      <directionalLight position={[4, 6, 4]} intensity={1.4} color="#ff9e5e" castShadow />
+      <CameraRig />
+      <VisitorHand />
 
-      <mesh ref={cubeRef} position={[0, 0.75, 0]} castShadow>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color="#e85d2a" roughness={0.7} />
-      </mesh>
+      <SceneLighting snapshotRef={snapshotRef} />
+      <SkySystem snapshotRef={snapshotRef} />
+      <Landscape snapshotRef={snapshotRef} />
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[12, 12]} />
-        <meshStandardMaterial color="#3c261d" roughness={0.9} />
-      </mesh>
+      <CabinShell />
+      <SunShafts />
+      <CabinFurniture />
+
+      {/* Portfolio interactive stations */}
+      <Pinboard />
+      <ExperienceMap />
+      <ProjectBooks />
+      <DeskLamp />
+      <ContactDeskSet />
+      <DeskAtmosphere />
+
+      <Effects />
     </>
   )
 }
