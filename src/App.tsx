@@ -105,10 +105,7 @@ export function App() {
       <ContactPaperOverlay />
       <QuickViewDrawer />
 
-      <div className="absolute bottom-4 left-4 flex items-center gap-3 rounded-lg border border-amber-300/20 bg-[#1b1218]/80 px-3 py-2 text-xs text-amber-100/85 backdrop-blur-sm">
-        <span className="pointer-events-none">
-          Phase 4 Content — 1–4 stations · Q Quick View · L Lamp · Esc back
-        </span>
+      <div className="absolute bottom-4 left-4 flex items-center rounded border border-amber-300/20 bg-[#1b1218]/80 text-xs text-amber-100/85 backdrop-blur-sm">
         {showDebug && (
           <button
             type="button"

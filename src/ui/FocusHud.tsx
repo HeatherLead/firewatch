@@ -4,15 +4,7 @@ import { CAMERA_FOCUS_PRESETS } from '@/content/cameraPresets'
 import {
   FOCUSABLE_ORDER,
   usePortfolioStore,
-  type FocusableTarget,
 } from '@/stores/usePortfolioStore'
-
-const SHORT_LABELS: Record<FocusableTarget, string> = {
-  pinboard: '1 · Pinboard',
-  map: '2 · Map',
-  books: '3 · Books',
-  contact: '4 · Contact',
-}
 
 /**
  * Minimal Phase 3 interaction HUD & global keyboard navigation:
@@ -114,20 +106,8 @@ export function FocusHud() {
         )
       )}
 
-      {/* Bottom-Right Quick Controls (Lamp + Station Shortcuts) */}
+      {/* Bottom-Right Quick Controls (Lamp + Quick View) */}
       <div className="absolute bottom-4 right-4 z-20 flex flex-wrap items-center justify-end gap-1.5">
-        {status === 'idle' &&
-          FOCUSABLE_ORDER.map((id) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => focusTarget(id)}
-              className="cursor-pointer rounded-lg border border-amber-300/20 bg-[#1b1218]/75 px-2.5 py-1.5 text-[11px] font-medium text-amber-100/85 backdrop-blur-sm transition hover:border-amber-300/45 hover:bg-[#2a1b22]"
-            >
-              {SHORT_LABELS[id]}
-            </button>
-          ))}
-
         <button
           type="button"
           onClick={toggleLamp}

@@ -66,6 +66,7 @@
 | `CR-27` | 2026-12-29 | Clouds still too realistic: soft, light and completely thin, as in the sunset reference image | Phase 5 | `NEEDS_REVIEW` | Puffy clouds and the horizon cloud bank replaced by thin, see-through streaks in flat sky colors (`cloudShader.ts`, `Clouds.tsx`, `skyShader.ts`); the CPU-built cloud atlas is gone |
 | `CR-28` | 2026-12-29 | Cabin interior closer to the Firewatch reference images: better letter, lamp, couch and props; the hand looks thin and bad; evening and night too dark inside | Phase 5 | `NEEDS_REVIEW` | Modelling kit (`room/kit.ts`, `KitMesh.tsx`) for a cushioned couch and armchair (`seating.ts`), red task lamp (`DeskLamp.tsx`), fire finder stand replacing the coffee table (`FireFinder.tsx`, `CenterTable.tsx` removed), green kitchen with a full shelf (`Kitchenette.tsx`), wall decor (`WallDecor.tsx`), curled letter and airmail envelopes (`contact/Stationery.tsx`), checked quilt and throw, striped rug. New sculpted hand with watch and flannel sleeve (`scripts/build-visitor-hand.mjs`, `VisitorArm.tsx`). Pale wainscot, more window light and a ceiling bulb from dusk to dawn (`CeilingBulb.tsx`) |
 | `CR-29` | 2026-12-29 | Remove the yellow shield-and-tree logo everywhere; fewer triangles inside and outside without losing quality | Phase 5 | `NEEDS_REVIEW` | Logo removed from the fire finder, letterhead and pennant (`FireFinder.tsx`, `paperTextures.ts`). Outdoor geometry that no cabin window can see, or that a nearer hill hides, is dropped at build time (`visibility.ts`, `ridges.ts`, `MountainLayers.tsx`, `treelines.ts`, `SmallTrees.tsx`, `BigTrees.tsx`, `meadowField.ts`). Fewer segments on cabin props with exact cushion normals (`room/kit.ts`), lighter hand model, board walls merged per finish (`BoardPanels.tsx` replaces `BoardPanel.tsx`) |
+| `CR-30` | 2026-12-29 | Delete the 25 unused models; lamp faces the visitor; smaller deer and rabbits; remove the station shortcut buttons | Phase 5 | `NEEDS_REVIEW` | 25 `.glb` files removed from `public/models`; `DeskLamp.tsx` turned toward the seated camera; `Riverbank.tsx` deer 36% and rabbits 48% smaller; numbered buttons removed from `FocusHud.tsx` (keys 1–4 and clicking the objects still work) |
 
 ---
 
@@ -151,35 +152,19 @@
 
 | Asset Name | Usage | Source URL | Author | License | Tris / Size | In `credits.ts`? |
 | --- | --- | --- | --- | --- | --- | --- |
-| `chair_cabin.glb` | Door-side reading chair (`ArmChair.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 128 tris / 14.9 KB | Yes |
-| `sofa_cabin.glb` | Cabin 3-cushion couch (`Couch.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 128 tris / 14.9 KB | Yes |
-| `sofa_cushion.glb` | Sofa throw cushions (`Couch.tsx`) | https://poly.pizza/m/5HGIMbKF6-0 | Poly by Google | CC-BY 3.0 | 224 tris / 5.6 KB | Yes |
-| `table_books.glb` | Center table stacked books (`CenterTable.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 120 tris / 8.7 KB | Yes |
-| `rug_cabin.glb` | Cabin woven floor rug (`CabinShell.tsx`) | https://poly.pizza/m/7H5qKjuxVY | Quaternius | CC0 1.0 | 108 tris / 6.0 KB | Yes |
 | `photo_frame.glb` | Study desk photo frame (`DeskAtmosphere.tsx`) | https://poly.pizza/m/89xZIizrRZ0 | Jarlan Perez | CC-BY 3.0 | 102 tris / 9.3 KB | Yes |
 | `pencil_cup.glb` | Study desk pen/tool holder (`DeskAtmosphere.tsx`) | https://poly.pizza/m/4jSgnM5WWk | CreativeTrio | CC0 1.0 | 610 tris / 55.0 KB | Yes |
 | `desk_clock.glb` | Study desk alarm clock (`DeskAtmosphere.tsx`) | https://poly.pizza/m/y5f363OS9C | CreativeTrio | CC0 1.0 | 458 tris / 43.1 KB | Yes |
 | `coffee_cup.glb` | Center table coffee cup (`CenterTable.tsx`) | https://poly.pizza/m/fXHSaZrKxiI | Aaron Clifford | CC-BY 3.0 | 128 tris / 11.3 KB | Yes |
 | `pushpin.glb` | 3D pushpins on Pinboard & Map (`Pinboard.tsx`, `ExperienceMap.tsx`) | https://poly.pizza/m/dZpKQs9NgKE | Kevin Lim | CC-BY 3.0 | 326 tris / 24.8 KB | Yes |
-| `center_table.glb` | Center cabin coffee table (`CenterTable.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 124 tris / 13.2 KB | Yes |
-| `lamp_table.glb` | Interactive desk lamp (`DeskLamp.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 76 tris / 9.6 KB | Yes |
-| `plant_table.glb` | Center table potted home plant (`CenterTable.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 158 tris / 18.1 KB | Yes |
 | `bed_cot.glb` | Corner lookout cot (`BedCorner.tsx`) | https://opengameart.org/content/furniture-low-poly | Quaternius | CC0 1.0 | 528 tris / 43.6 KB | Yes |
 | `potted_plant.glb` | Corner potted cabin plant (`CabinFurniture.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 60 tris / 9.0 KB | Yes |
 | `radio_retro.glb` | Desk Two Forks field radio (`DeskAtmosphere.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 432 tris / 46.3 KB | Yes |
-| `visitor_hand_v3.glb` | Camera-space palm-down right hand (`VisitorHand.tsx`) | https://poly.pizza/m/eMSuJKMz6vx | Nouri Mohamed | CC-BY 3.0 | 1,045 tris / 28.8 KB | Yes |
 | `visitor_hand_v4.glb` | Right hand (`VisitorArm.tsx`), built by `scripts/build-visitor-hand.mjs`; replaces `visitor_hand_v3.glb` | — | Ayush Bangar | Original | 2,559 tris / 47.8 KB | Yes (procedural geometry) |
 | `inkwell.glb` & `quill_pen.glb` | Contact inkwell & feather quill (`DeskQuill.tsx`) | https://poly.pizza/m/mvIEvKJnmZ | scaranto | CC0 1.0 | 180 tris / 17.9 KB | Yes |
-| `envelope_v2.glb` | Contact sealed envelope (`ContactDeskSet.tsx`) | https://poly.pizza/m/4RKKC0BC4gb | Jarlan Perez | CC-BY 3.0 | 444 tris / 24.0 KB | Yes |
-| Unused since `CR-28`: `chair_cabin`, `sofa_cabin`, `sofa_cushion`, `table_books`, `rug_cabin`, `center_table`, `lamp_table`, `plant_table`, `visitor_hand_v3`, `envelope_v2`, `paper_sheet` | Files still in `public/models/furniture` | see rows above | see rows above | see rows above | — | Yes |
-| `paper_sheet.glb` | Contact parchment sheet (`ContactDeskSet.tsx`) | https://poly.pizza/m/4qDtAbPYnT | Quaternius | CC0 1.0 | 304 tris / 22.9 KB | Yes |
 | `window_large.glb` | Multi-pane framed cabin windows (`primitives.tsx`) | https://poly.pizza/m/EipzkrS9nG | Quaternius | CC0 1.0 | 372 tris / 20.2 KB | Yes |
 | `door_wood.glb` | Solid wood cabin door (`CabinDoor.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 184 tris / 21.3 KB | Yes |
 | `rock_largeA.glb`, `rock_tallA.glb`, `log_stackLarge.glb` | Valley cliff boulders & balcony firewood (`OutdoorsObjects.tsx`, `Waterfall.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 526 tris / 37.2 KB | Yes |
-| `cliff_waterfallTop_rock.glb` | Unused since `CR-22` | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 41 tris / 5.5 KB | Yes |
-| `stump_oldTall.glb`, `campfire_logs.glb` | Wildfire charred stump & glowing log pile (`Wildfire.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 196 tris / 16.0 KB | Yes |
-| `q_rock_cluster.glb` | Unused since `CR-22` | https://quaternius.com/packs/stylizednaturemegakit.html | Quaternius (Poly Pizza) | CC0 1.0 | 84 tris / 7.0 KB | Yes |
-| `q_dead_tree.glb` | Charred skeletal dead trees flanking wildfire (`Wildfire.tsx`) | https://quaternius.com/packs/stylizednaturemegakit.html | Quaternius (Poly Pizza) | CC0 1.0 | 227 tris base (x2) / 11.1 KB | Yes |
 | Painterly Landscape Shaders & Feathered Pine Cards | Rolling valley heightfield, atmospheric mountain haze, backlit pines, waterfall (`src/shaders/*`, `src/scene/outdoors/*`) | — | Ayush Bangar | Original GLSL / Canvas | 0 MB external | Yes |
 | Procedural Cabin & Prop Textures | Floor planks, wall paneling, desk oak, woven rug, cork, topo map, contact shadows | `src/scene/materials/cabinTextures.ts` | Ayush Bangar | Original Procedural Canvas | 0 MB external | Yes |
 

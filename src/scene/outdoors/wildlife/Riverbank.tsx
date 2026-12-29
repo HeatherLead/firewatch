@@ -22,10 +22,10 @@ const PATH_POINTS = 48
 const TURN_SECONDS = 1.1
 
 /** Sprite cell size in meters, enlarged to match the vista's forced perspective */
-const DEER_SIZE = 3.9
-const RABBIT_SIZE = 3.1
-const HOP_LENGTH = 1.7
-const HOP_HEIGHT = 0.7
+const DEER_SIZE = 2.5
+const RABBIT_SIZE = 1.6
+const HOP_LENGTH = 0.9
+const HOP_HEIGHT = 0.36
 
 const between = (min: number, max: number) => min + Math.random() * (max - min)
 
