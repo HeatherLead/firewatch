@@ -3,6 +3,7 @@ import { DRAW_ORDER } from '@/scene/outdoors/outdoorConfig'
 import { PineBatch, type PinePlacement } from '@/scene/outdoors/PineBatch'
 import { sampleValleyHeight, seededRandom } from '@/scene/outdoors/outdoorUtils'
 import { TreeCards } from '@/scene/outdoors/TreeCards'
+import { uprightVisible } from '@/scene/outdoors/visibility'
 import type { PineShape } from '@/shaders/foliageShader'
 import { SEATED_CAMERA_POSITION } from '@/content/cameraPresets'
 
@@ -80,7 +81,8 @@ function scatterForeground(
       rotY: Math.atan2(-x, -z),
     })
   }
-  return result
+  // Filtered last, so the trees that remain stand exactly where they always did
+  return result.filter((tree) => uprightVisible(tree.x, tree.y, tree.z, tree.height, tree.height * 0.25))
 }
 
 const FULL_PLACEMENTS = scatterForeground(18, 500, 0.2, 13, 24)

@@ -61,7 +61,8 @@ export function SkySystem({ snapshotRef }: SkySystemProps) {
   return (
     <group name="sky-system">
       <mesh material={skyMaterial} renderOrder={DRAW_ORDER.sky}>
-        <sphereGeometry args={[190, 32, 20]} />
+        {/* Shaded per pixel by direction, so a coarse shell looks identical */}
+        <icosahedronGeometry args={[205, 1]} />
       </mesh>
 
       <Clouds />

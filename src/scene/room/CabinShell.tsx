@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { CABIN_DIMS, CABIN_PALETTE, STATION_POSITIONS } from '@/scene/cabinConfig'
 import { getStripedRugTexture } from '@/scene/materials/fabricTextures'
 import { ContactShadowDecal } from '@/scene/objects/ContactShadowDecal'
-import { BoardPanel } from '@/scene/room/BoardPanel'
+import { BoardPanels, type Panel } from '@/scene/room/BoardPanels'
 import { CasementWindow } from '@/scene/room/CasementWindow'
 import { CabinDoor } from '@/scene/room/CabinDoor'
 import { CeilingBulb } from '@/scene/room/CeilingBulb'
@@ -20,11 +20,10 @@ const LOWER_H = CABIN_DIMS.windowBottomY
 const LOWER_Y = LOWER_H / 2
 const T = CABIN_DIMS.wallT
 
-type Vec3 = [number, number, number]
-interface Panel {
-  position: Vec3
-  size: Vec3
-}
+const FLOOR: Panel[] = [{ position: [0, -0.04, 0], size: [5.6, 0.08, 4.7] }]
+const CEILING: Panel[] = [{ position: [0, 2.79, 0], size: [5.6, 0.08, 4.7] }]
+const RAFTERS: Panel[] = [-1.5, 0, 1.5].map((z) => ({ position: [0, 2.68, z], size: [5.38, 0.14, 0.12] }))
+const DESK_TOP: Panel[] = [{ position: [0, 0.71, 0], size: [1.68, 0.036, 0.62] }]
 
 /** Pale painted wainscot below the windows; it carries most of the light in the room */
 const LOWER_PANELS: Panel[] = [
@@ -86,14 +85,10 @@ export function CabinShell() {
 
   return (
     <group name="cabin-shell">
-      <BoardPanel kind="floor" position={[0, -0.04, 0]} size={[5.6, 0.08, 4.7]} roughness={0.82} />
-      <BoardPanel kind="cedar" position={[0, 2.79, 0]} size={[5.6, 0.08, 4.7]} color="#b08a74" run="z" />
-      {LOWER_PANELS.map((panel, i) => (
-        <BoardPanel key={i} kind="cream" {...panel} />
-      ))}
-      {BLUE_PANELS.map((panel, i) => (
-        <BoardPanel key={i} kind="blue" {...panel} />
-      ))}
+      <BoardPanels kind="floor" panels={FLOOR} roughness={0.82} />
+      <BoardPanels kind="cedar" panels={CEILING} color="#b08a74" run="z" />
+      <BoardPanels kind="cream" panels={LOWER_PANELS} />
+      <BoardPanels kind="blue" panels={BLUE_PANELS} />
       <mesh geometry={trim} castShadow receiveShadow>
         <meshStandardMaterial color="#6b3f28" roughness={0.72} />
       </mesh>
@@ -105,9 +100,7 @@ export function CabinShell() {
       <WallDecor />
       <CeilingBulb />
 
-      {[-1.5, 0, 1.5].map((z) => (
-        <BoardPanel key={z} kind="desk" position={[0, 2.68, z]} size={[5.38, 0.14, 0.12]} color="#a98672" />
-      ))}
+      <BoardPanels kind="desk" panels={RAFTERS} color="#a98672" />
 
       <WindowOpening width={1.6} position={[-2.74, 0, 0.35]} rotation={[0, Math.PI / 2, 0]} castShadow />
       <CasementWindow width={1.6} position={[-1.72, 0, -2.29]} openAngles={[74, 98]} />
@@ -120,7 +113,7 @@ export function CabinShell() {
 
       {/* Lookout Desk — anchored flush in Left-Front corner */}
       <group name="cabin-desk" position={STATION_POSITIONS.desk}>
-        <BoardPanel kind="desk" position={[0, 0.71, 0]} size={[1.68, 0.036, 0.62]} roughness={0.7} />
+        <BoardPanels kind="desk" panels={DESK_TOP} roughness={0.7} />
         <mesh position={[0, 0.66, 0]}>
           <boxGeometry args={[1.54, 0.065, 0.5]} />
           <meshStandardMaterial color={CABIN_PALETTE.deskApron} roughness={0.85} />

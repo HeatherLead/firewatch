@@ -51,15 +51,6 @@ function pine(ctx: CanvasRenderingContext2D, x: number, base: number, height: nu
   }
 }
 
-function shield(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
-  ctx.beginPath()
-  ctx.moveTo(x - size * 0.42, y - size * 0.42)
-  ctx.quadraticCurveTo(x, y - size * 0.58, x + size * 0.42, y - size * 0.42)
-  ctx.quadraticCurveTo(x + size * 0.5, y + size * 0.2, x, y + size * 0.55)
-  ctx.quadraticCurveTo(x - size * 0.5, y + size * 0.2, x - size * 0.42, y - size * 0.42)
-  ctx.closePath()
-}
-
 /** Loose handwriting: word-length runs of small loops along a baseline */
 function handwriting(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, seed: number) {
   ctx.beginPath()
@@ -84,17 +75,12 @@ function handwriting(ctx: CanvasRenderingContext2D, x: number, y: number, width:
 export const getLetterTexture = () =>
   paper('letter', 512, 640, (ctx, w, h) => {
     stock(ctx, w, h, '#f7ebd2')
-    ctx.fillStyle = '#2f5a4a'
-    shield(ctx, 66, 66, 62)
-    ctx.fill()
-    ctx.fillStyle = '#f7ebd2'
-    pine(ctx, 66, 86, 44)
     ctx.fillStyle = '#a8371f'
     ctx.font = 'bold 30px Georgia, serif'
-    ctx.fillText('SHOSHONE LOOKOUT', 116, 62)
+    ctx.fillText('SHOSHONE LOOKOUT', 36, 62)
     ctx.fillStyle = '#6f482b'
     ctx.font = '17px Georgia, serif'
-    ctx.fillText('Sector 4  ·  Field Dispatch', 117, 88)
+    ctx.fillText('Sector 4  ·  Field Dispatch', 37, 88)
     ctx.fillStyle = '#a8371f'
     ctx.fillRect(34, 116, w - 68, 3)
     ctx.fillRect(34, 122, w - 68, 1)
@@ -231,20 +217,6 @@ export const getFireFinderMapTexture = () =>
     ctx.fill()
   })
 
-/** Yellow board with a pine badge on the fire finder stand. */
-export const getPineBadgeTexture = () =>
-  paper('pine-badge', 256, 320, (ctx, w, h) => {
-    stock(ctx, w, h, '#eeb23f')
-    ctx.fillStyle = '#33271f'
-    shield(ctx, w / 2, h / 2 - 6, 200)
-    ctx.fill()
-    ctx.fillStyle = '#eeb23f'
-    shield(ctx, w / 2, h / 2 - 6, 176)
-    ctx.fill()
-    ctx.fillStyle = '#33271f'
-    pine(ctx, w / 2, h / 2 + 62, 138)
-  })
-
 /** Sunset ridge poster. */
 export const getPosterTexture = () =>
   paper('poster', 384, 512, (ctx, w, h) => {
@@ -286,14 +258,9 @@ export const getPennantTexture = () =>
     ctx.fillRect(0, 0, w, h)
     ctx.fillStyle = '#f3d79a'
     ctx.fillRect(0, 0, 26, h)
-    shield(ctx, 82, h / 2, 84)
-    ctx.fill()
-    ctx.fillStyle = '#c8492b'
-    pine(ctx, 82, h / 2 + 28, 60)
-    ctx.fillStyle = '#f3d79a'
-    let x = 134
+    let x = 48
     for (const [i, letter] of [...'SHOSHONE'].entries()) {
-      ctx.font = `bold ${72 - i * 5.5}px Georgia, serif`
+      ctx.font = `bold ${84 - i * 6.5}px Georgia, serif`
       ctx.textBaseline = 'middle'
       ctx.fillText(letter, x, h / 2 + 2)
       x += ctx.measureText(letter).width + 1

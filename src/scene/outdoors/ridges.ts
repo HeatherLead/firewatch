@@ -273,6 +273,42 @@ export function sampleRidgeSurface(
   return out.lerpVectors(near, far, v - j)
 }
 
+/** Middle of the camera's small range inside the cabin */
+const EYE = new THREE.Vector3(-1.2, 1.3, -1.4)
+const HORIZON_BINS = 360
+/** Covers how far the horizon shifts between camera positions, as a slope */
+const HORIZON_MARGIN = 0.014
+
+const bearingOf = (p: THREE.Vector3) => Math.atan2(p.x - EYE.x, -(p.z - EYE.z))
+const steepness = (p: THREE.Vector3) => (p.y - EYE.y) / Math.hypot(p.x - EYE.x, p.z - EYE.z)
+
+/**
+ * Test for points hidden behind the crests of nearer ranges, whichever way the camera stands.
+ * Each range must lie wholly beyond the ones in `nearer`.
+ */
+export function hiddenBehind(nearer: RidgeRange[]): (p: THREE.Vector3) => boolean {
+  const horizon = new Float32Array(HORIZON_BINS).fill(-Infinity)
+  const p = new THREE.Vector3()
+  for (const range of nearer) {
+    const lowest = new Float32Array(HORIZON_BINS).fill(Infinity)
+    const samples = HORIZON_BINS * 4
+    for (let i = 0; i < samples; i++) {
+      sampleRidgeSurface(range, (i / samples) * Math.PI * 2 - Math.PI, 1, p)
+      const bin = Math.floor(((bearingOf(p) + Math.PI) / (Math.PI * 2)) * HORIZON_BINS) % HORIZON_BINS
+      // A dip also counts for the bearings beside it
+      for (const d of [-2, -1, 0, 1, 2]) {
+        const k = (bin + d + HORIZON_BINS) % HORIZON_BINS
+        lowest[k] = Math.min(lowest[k], steepness(p))
+      }
+    }
+    for (let k = 0; k < HORIZON_BINS; k++) horizon[k] = Math.max(horizon[k], lowest[k])
+  }
+  return (point) => {
+    const bin = Math.floor(((bearingOf(point) + Math.PI) / (Math.PI * 2)) * HORIZON_BINS) % HORIZON_BINS
+    return steepness(point) < horizon[bin] - HORIZON_MARGIN
+  }
+}
+
 export function buildRidgeGeometry(range: RidgeRange): THREE.BufferGeometry {
   const { segments, rows } = range
   const cols = rows + 1

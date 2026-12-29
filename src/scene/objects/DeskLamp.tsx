@@ -19,7 +19,7 @@ const HEAD: Vec3 = [0.07, 0.305, 0.05]
 const TILT: Vec3 = [0.5, 0, 0.42]
 
 const buildPaint = () => [
-  turned(RED, [[0, 0], [0.078, 0], [0.08, 0.008], [0.072, 0.02], [0.03, 0.028], [0.018, 0.042], [0, 0.042]]),
+  turned(RED, [[0, 0], [0.078, 0], [0.08, 0.008], [0.072, 0.02], [0.03, 0.028], [0.018, 0.042], [0, 0.042]], undefined, undefined, 22),
   box(RED, [0.014, 0.03, 0.03], ELBOW),
 ]
 const buildSteel = () => [
@@ -33,9 +33,9 @@ const buildSteel = () => [
   ball(DARK, 0.012, [0, 0.04, 0]),
 ]
 const buildShade = () => [
-  turned(RED, [[0.066, -0.092], [0.062, -0.07], [0.047, -0.035], [0.028, -0.008], [0.02, 0.012], [0.015, 0.026], [0, 0.028]]),
+  turned(RED, [[0.066, -0.092], [0.062, -0.07], [0.047, -0.035], [0.028, -0.008], [0.02, 0.012], [0.015, 0.026], [0, 0.028]], undefined, undefined, 24),
   // Pale inner lining, wound the other way so it faces the bulb
-  turned('#f3e3c0', [[0, -0.012], [0.026, -0.014], [0.045, -0.038], [0.059, -0.07], [0.0655, -0.0915]]),
+  turned('#f3e3c0', [[0, -0.012], [0.026, -0.014], [0.045, -0.038], [0.059, -0.07], [0.0655, -0.0915]], undefined, undefined, 24),
 ]
 
 /** Red jointed task lamp. Its light stays mounted so shaders never recompile when it is switched. */

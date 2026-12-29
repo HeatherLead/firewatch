@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { CABIN_DIMS, CABIN_PALETTE } from '@/scene/cabinConfig'
 import { RecoloredModel } from '@/scene/objects/RecoloredModel'
-import { mergeBoxes } from '@/scene/room/mergeBoxes'
+import { mergeBoxes, type Box } from '@/scene/room/mergeBoxes'
 
 interface WoodLegsProps {
   spanX: number
@@ -21,23 +21,19 @@ export function WoodLegs({
   color = CABIN_PALETTE.legDarkWood,
   castShadow = false,
 }: WoodLegsProps) {
-  const y = height / 2
-  const corners: Array<[number, number]> = [
-    [-spanX, -spanZ],
-    [spanX, -spanZ],
-    [-spanX, spanZ],
-    [spanX, spanZ],
-  ]
+  const geometry = useMemo(
+    () =>
+      mergeBoxes(
+        [-1, 1].flatMap((x) => [-1, 1].map((z): Box => [x * spanX, height / 2, z * spanZ, thickness, height, thickness])),
+      ),
+    [spanX, spanZ, height, thickness],
+  )
+  useEffect(() => () => geometry.dispose(), [geometry])
 
   return (
-    <>
-      {corners.map(([x, z], idx) => (
-        <mesh key={idx} position={[x, y, z]} castShadow={castShadow} receiveShadow={castShadow}>
-          <boxGeometry args={[thickness, height, thickness]} />
-          <meshStandardMaterial color={color} roughness={0.88} />
-        </mesh>
-      ))}
-    </>
+    <mesh geometry={geometry} castShadow={castShadow} receiveShadow={castShadow}>
+      <meshStandardMaterial color={color} roughness={0.88} />
+    </mesh>
   )
 }
 

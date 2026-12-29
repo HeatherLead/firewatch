@@ -81,12 +81,12 @@ const buildEnamel = () => [
   handle(COUNTER_X + 0.015, 0.6, true),
   handle(COUNTER_X + 0.105, 0.6, true),
   // Water jug
-  cylinder('#3f7a52', 0.125, 0.125, 0.2, [COUNTER_X + 0.45, 0.98, 0.04], undefined, 24),
-  cylinder('#f0e8d2', 0.11, 0.13, 0.06, [COUNTER_X + 0.45, 1.11, 0.04], undefined, 24),
+  cylinder('#3f7a52', 0.125, 0.125, 0.2, [COUNTER_X + 0.45, 0.98, 0.04], undefined, 18),
+  cylinder('#f0e8d2', 0.11, 0.13, 0.06, [COUNTER_X + 0.45, 1.11, 0.04], undefined, 18),
   ring('#e7dcc0', 0.09, 0.007, [COUNTER_X + 0.45, 1.12, 0.04], undefined, Math.PI),
   cylinder('#f0e8d2', 0.012, 0.012, 0.05, [COUNTER_X + 0.45, 0.91, -0.1], [Math.PI / 2, 0, 0], 10),
   // Plates, soap and a paper roll
-  ...[0, 1, 2, 3].map((i) => cylinder('#f3ead6', 0.095, 0.06, 0.012, [COUNTER_X - 0.47, 0.89 + i * 0.012, 0.08], undefined, 24)),
+  ...[0, 1, 2, 3].map((i) => cylinder('#f3ead6', 0.095, 0.06, 0.012, [COUNTER_X - 0.47, 0.89 + i * 0.012, 0.08], undefined, 16)),
   turned('#e0a030', [[0, 0], [0.026, 0], [0.026, 0.09], [0.01, 0.115], [0.01, 0.135], [0, 0.135]], [COUNTER_X + 0.24, 0.88, 0.17]),
   cylinder('#f6f0e0', 0.05, 0.05, 0.22, [COUNTER_X - 0.32, 0.99, 0.17]),
 ]
@@ -107,7 +107,7 @@ const buildShelf = () => [
   box('#e2c791', [0.365, 0.242, 0.04], on(-0.95, 0.243)),
   box('#a8693b', [0.3, 0.17, 0.2], on(-0.58, 0.17), [0, 0.12, 0]),
   box('#d8b277', [0.24, 0.13, 0.18], on(-0.57, 0.13).map((v, i) => (i === 1 ? v + 0.17 : v)) as Vec3, [0, -0.1, 0]),
-  ...[0, 1, 2, 3, 4].map((i) => cylinder('#efe5cd', 0.11, 0.07, 0.014, [-0.23, SHELF_Y + 0.008 + i * 0.014, 0.18], undefined, 24)),
+  ...[0, 1, 2, 3, 4].map((i) => cylinder('#efe5cd', 0.11, 0.07, 0.014, [-0.23, SHELF_Y + 0.008 + i * 0.014, 0.18], undefined, 16)),
   turned('#c2432c', [[0, 0], [0.1, 0], [0.115, 0.02], [0.115, 0.13], [0.12, 0.135], [0.06, 0.16], [0, 0.165]], [0.1, SHELF_Y, 0.18]),
   ball('#2c2825', 0.014, [0.1, SHELF_Y + 0.172, 0.18]),
   ...[[0.32, '#3f7a6a'], [0.42, '#e0a030'], [0.52, '#3f7a6a']].map(([x, color]) => cylinder(color as string, 0.043, 0.043, 0.12, on(x as number, 0.12), undefined, 18)),

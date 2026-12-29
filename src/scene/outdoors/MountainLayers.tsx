@@ -1,26 +1,32 @@
 import { useEffect, useMemo } from 'react'
 import { DRAW_ORDER } from '@/scene/outdoors/outdoorConfig'
-import { buildRidgeGeometry, RIDGE_RANGES } from '@/scene/outdoors/ridges'
+import { buildRidgeGeometry, hiddenBehind, RIDGE_RANGES, WOODED_HILLS } from '@/scene/outdoors/ridges'
+import { underMeadow } from '@/scene/outdoors/meadowField'
 import { buildValleyGeometry } from '@/scene/outdoors/valley'
+import { keepTriangles, keepVisible, splitRing } from '@/scene/outdoors/visibility'
 import { createMountainMaterial } from '@/shaders/mountainShader'
 
-const TOWER_LEGS: Array<[number, number]> = [
-  [-3.0, -2.5],
-  [3.0, -2.5],
-  [-3.0, 2.5],
-  [3.0, 2.5],
-]
+/** A range without the slopes that nearer hills, the meadow or the cabin walls always hide. */
+function buildVisibleRidge(index: number) {
+  const range = RIDGE_RANGES[index]
+  const hidden = hiddenBehind(RIDGE_RANGES.slice(0, index))
+  const geo = keepTriangles(buildRidgeGeometry(range), (a, b, c) => {
+    if (range === WOODED_HILLS && underMeadow(a) && underMeadow(b) && underMeadow(c)) return false
+    return !(hidden(a) && hidden(b) && hidden(c))
+  })
+  return keepVisible(geo)
+}
 
-/** Valley floor under the tower plus the five haze-stepped ranges defined in ridges.ts. */
+/** Valley floor around the tower plus the five haze-stepped ranges defined in ridges.ts. */
 export function MountainLayers() {
   const layers = useMemo(
     () => [
       {
-        geometry: buildValleyGeometry(),
+        sectors: splitRing(keepVisible(buildValleyGeometry())),
         material: createMountainMaterial({ depth: 0.14, treeline: 60, rockiness: 0, mist: [-10, -4] }),
       },
-      ...RIDGE_RANGES.map((range) => ({
-        geometry: buildRidgeGeometry(range),
+      ...RIDGE_RANGES.map((range, i) => ({
+        sectors: splitRing(buildVisibleRidge(i)),
         material: createMountainMaterial(range.material),
       })),
     ],
@@ -29,8 +35,8 @@ export function MountainLayers() {
 
   useEffect(() => {
     return () => {
-      for (const { geometry, material } of layers) {
-        geometry.dispose()
+      for (const { sectors, material } of layers) {
+        for (const sector of sectors) sector.dispose()
         material.dispose()
       }
     }
@@ -38,21 +44,17 @@ export function MountainLayers() {
 
   return (
     <group name="mountain-layers">
-      {TOWER_LEGS.map(([x, z], idx) => (
-        <mesh key={idx} position={[x, -3.8, z]}>
-          <boxGeometry args={[0.24, 7.6, 0.24]} />
-          <meshLambertMaterial color="#361e14" />
-        </mesh>
-      ))}
-      {layers.map(({ geometry, material }, idx) => (
-        <mesh
-          key={idx}
-          geometry={geometry}
-          material={material}
-          renderOrder={DRAW_ORDER.ridges + idx}
-          raycast={() => undefined}
-        />
-      ))}
+      {layers.map(({ sectors, material }, idx) =>
+        sectors.map((sector, i) => (
+          <mesh
+            key={`${idx}-${i}`}
+            geometry={sector}
+            material={material}
+            renderOrder={DRAW_ORDER.ridges + idx}
+            raycast={() => undefined}
+          />
+        )),
+      )}
     </group>
   )
 }

@@ -28,21 +28,21 @@ function finish(geometry: THREE.BufferGeometry, color: string, { at = [0, 0, 0],
 export const box = (color: string, size: Vec3, at?: Vec3, rotate?: Vec3) =>
   finish(new THREE.BoxGeometry(...size), color, { at, rotate })
 
-export const cylinder = (color: string, top: number, bottom: number, height: number, at?: Vec3, rotate?: Vec3, sides = 18) =>
+export const cylinder = (color: string, top: number, bottom: number, height: number, at?: Vec3, rotate?: Vec3, sides = 14) =>
   finish(new THREE.CylinderGeometry(top, bottom, height, sides), color, { at, rotate })
 
 export const ball = (color: string, radius: number, at?: Vec3) =>
-  finish(new THREE.SphereGeometry(radius, 14, 10), color, { at })
+  finish(new THREE.SphereGeometry(radius, 10, 7), color, { at })
 
 export const ring = (color: string, radius: number, tube: number, at?: Vec3, rotate?: Vec3, arc = Math.PI * 2) =>
-  finish(new THREE.TorusGeometry(radius, tube, 8, 28, arc), color, { at, rotate })
+  finish(new THREE.TorusGeometry(radius, tube, 5, Math.ceil((arc / Math.PI) * (radius > 0.15 ? 18 : 9)), arc), color, { at, rotate })
 
 /** Turned shape from [radius, height] pairs, bottom to top. */
-export const turned = (color: string, profile: [number, number][], at?: Vec3, rotate?: Vec3, sides = 24) =>
+export const turned = (color: string, profile: [number, number][], at?: Vec3, rotate?: Vec3, sides = 16) =>
   finish(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), sides), color, { at, rotate })
 
 /** Rod between two points. */
-export function rod(color: string, from: Vec3, to: Vec3, radius: number, sides = 8): THREE.BufferGeometry {
+export function rod(color: string, from: Vec3, to: Vec3, radius: number, sides = 6): THREE.BufferGeometry {
   const a = new THREE.Vector3(...from)
   const dir = new THREE.Vector3(...to).sub(a)
   const geo = new THREE.CylinderGeometry(radius, radius, dir.length(), sides)
@@ -53,7 +53,7 @@ export function rod(color: string, from: Vec3, to: Vec3, radius: number, sides =
 
 export function tube(color: string, points: Vec3[], radius: number): THREE.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)))
-  return finish(new THREE.TubeGeometry(curve, points.length * 5, radius, 6), color, {})
+  return finish(new THREE.TubeGeometry(curve, points.length * 3, radius, 5), color, {})
 }
 
 /**
@@ -61,7 +61,7 @@ export function tube(color: string, points: Vec3[], radius: number): THREE.Buffe
  * plump pillow.
  */
 export function cushion(color: string, size: Vec3, at?: Vec3, rotate?: Vec3, firmness = 6): THREE.BufferGeometry {
-  const cube = new THREE.BoxGeometry(2, 2, 2, 8, 6, 8)
+  const cube = firmness > 6.5 ? new THREE.BoxGeometry(2, 2, 2, 4, 4, 4) : new THREE.BoxGeometry(2, 2, 2, 6, 4, 6)
   cube.deleteAttribute('uv')
   cube.deleteAttribute('normal')
   const geo = mergeVertices(cube, 1e-4)
@@ -74,7 +74,15 @@ export function cushion(color: string, size: Vec3, at?: Vec3, rotate?: Vec3, fir
     const k = p.reduce((sum, v) => sum + Math.abs(v) ** firmness, 0) ** (-1 / firmness)
     pos.setXYZ(i, (p[0] * k * size[0]) / 2, (p[1] * k * size[1]) / 2, (p[2] * k * size[2]) / 2)
   }
-  geo.computeVertexNormals()
+  // Normals from the true surface, so few vertices still shade as a smooth curve
+  const normals = new Float32Array(pos.count * 3)
+  const n = new THREE.Vector3()
+  for (let i = 0; i < pos.count; i++) {
+    const slope = (v: number, s: number) => (Math.sign(v) * Math.abs((v * 2) / s) ** (firmness - 1)) / s
+    n.set(slope(pos.getX(i), size[0]), slope(pos.getY(i), size[1]), slope(pos.getZ(i), size[2])).normalize()
+    n.toArray(normals, i * 3)
+  }
+  geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3))
   geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2))
   return finish(geo, color, { at, rotate })
 }
@@ -82,8 +90,8 @@ export function cushion(color: string, size: Vec3, at?: Vec3, rotate?: Vec3, fir
 /** Cloth hanging along `path` (y, z pairs), `width` wide in X, with folds that grow toward the hem. */
 export function drape(width: number, path: [number, number][], at: Vec3 = [0, 0, 0]): THREE.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3(path.map(([y, z]) => new THREE.Vector3(0, y, z)), false, 'catmullrom', 0.2)
-  const rows = 28
-  const columns = 18
+  const rows = 18
+  const columns = 12
   const length = curve.getLength()
   const geo = new THREE.PlaneGeometry(1, 1, columns, rows)
   const { position, uv } = geo.attributes

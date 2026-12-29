@@ -3,12 +3,13 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { seededRandom, valueNoise1D } from '@/scene/outdoors/outdoorUtils'
 import { sampleRidgeSurface, WOODED_HILLS } from '@/scene/outdoors/ridges'
 import { riverLeftBank } from '@/scene/outdoors/river'
+import { keepVisible, visibleFromCabin } from '@/scene/outdoors/visibility'
 
 /** The open hillside left of the river. Bearings in radians, slope 0 = foot, 1 = crest. */
 const LEFT_EDGE = THREE.MathUtils.degToRad(-60)
 const FOOT_SLOPE = 0.02
-const COLUMNS = 84
-const ROWS = 36
+const COLUMNS = 60
+const ROWS = 26
 
 function noise2(x: number, y: number): number {
   const row = Math.floor(y)
@@ -42,6 +43,16 @@ function meadowNormal(bearing: number, slope: number, out: THREE.Vector3): THREE
   return out.crossVectors(EAST, UPHILL).normalize()
 }
 
+/** Whether a point on the wooded hills lies well inside the ground the meadow covers. */
+export function underMeadow(p: THREE.Vector3): boolean {
+  const bearing = Math.atan2(p.x, -p.z)
+  const { innerRadius, crestRadius } = WOODED_HILLS
+  const slope = (Math.hypot(p.x, p.z) - innerRadius) / (crestRadius - innerRadius)
+  if (slope < 0.1 || slope > 0.97 || bearing < LEFT_EDGE + 0.03) return false
+  // Spurs push vertices in and out, so the slope is only approximate: ask for clearance all around it
+  return [-0.12, 0, 0.12].every((d) => bearing < riverLeftBank(THREE.MathUtils.clamp(slope + d, 0, 1)) - 0.03)
+}
+
 export function buildMeadowGeometry(): THREE.BufferGeometry {
   const positions: number[] = []
   const normals: number[] = []
@@ -72,7 +83,7 @@ export function buildMeadowGeometry(): THREE.BufferGeometry {
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
   geo.setAttribute('aBank', new THREE.Float32BufferAttribute(banks, 1))
   geo.setIndex(indices)
-  return geo
+  return keepVisible(geo)
 }
 
 const GRASS_TUFTS = 1500
@@ -97,6 +108,7 @@ export function buildGrassGeometry(): THREE.InstancedBufferGeometry {
     const drift = noise2(bearing * 26 + 300, slope * 12)
     if (drift < -0.05 && r(2) < 0.9) continue
     sampleMeadow(bearing, slope, p)
+    if (!visibleFromCabin(p.x, p.y + 0.4, p.z)) continue
     roots.push(p.x, p.y - 0.04, p.z, (0.34 + r(3) * 0.4) * (1 + drift * 0.35))
     meadowNormal(bearing, slope, p)
     grounds.push(p.x, p.y, p.z, r(4))
@@ -116,7 +128,7 @@ export function buildStonesGeometry(): THREE.BufferGeometry {
     const away = i < 11 ? 0.004 + r(1) * 0.025 : 0.05 + r(1) * 0.45
     const size = (0.16 + Math.pow(r(2), 2) * 0.36) * (i < 11 ? 1 : 1.3)
     sampleMeadow(riverLeftBank(slope) - away, slope, p)
-    return new THREE.IcosahedronGeometry(size, 1)
+    return new THREE.IcosahedronGeometry(size, size > 0.36 ? 1 : 0)
       .scale(1.3 + r(3) * 0.5, 0.7 + r(4) * 0.25, 1)
       .rotateY(r(5) * 6)
       .translate(p.x, p.y + size * 0.15, p.z)

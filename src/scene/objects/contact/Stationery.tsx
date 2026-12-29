@@ -13,7 +13,7 @@ const SHEET_D = 0.33
 /** Level sheet showing the strip `from`..`to` (0 = near edge) of the letter. */
 function strip(from: number, to: number, curl: boolean): THREE.BufferGeometry {
   const depth = SHEET_D * (to - from)
-  const geo = new THREE.PlaneGeometry(SHEET_W, depth, 16, 20)
+  const geo = curl ? new THREE.PlaneGeometry(SHEET_W, depth, 10, 12) : new THREE.PlaneGeometry(SHEET_W, depth)
   geo.rotateX(-Math.PI / 2)
   const { position, uv } = geo.attributes
   for (let i = 0; i < position.count; i++) {
@@ -84,7 +84,7 @@ export function Envelope({ flapRef }: { flapRef: RefObject<THREE.Group | null> }
     shape.quadraticCurveTo(0.03, -0.07, 0.012, -0.079)
     shape.quadraticCurveTo(0, -0.084, -0.012, -0.079)
     shape.quadraticCurveTo(-0.03, -0.07, -0.118, 0)
-    const geo = new THREE.ShapeGeometry(shape, 8)
+    const geo = new THREE.ShapeGeometry(shape, 4)
     const { position, uv } = geo.attributes
     for (let i = 0; i < position.count; i++) uv.setXY(i, position.getX(i) / 0.24 + 0.5, 1 + position.getY(i) / 0.13)
     return geo.rotateX(-Math.PI / 2)

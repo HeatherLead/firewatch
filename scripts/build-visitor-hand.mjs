@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import { MeshoptSimplifier } from 'meshoptimizer'
 
 const OUT = new URL('../public/models/furniture/visitor_hand_v4.glb', import.meta.url)
-const TARGET_TRIANGLES = 4200
+const TARGET_TRIANGLES = 2400
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
@@ -181,7 +181,7 @@ function nails() {
   const add = (center, dir, up, half, len) => {
     const side = [dir[1] * up[2] - dir[2] * up[1], dir[2] * up[0] - dir[0] * up[2], dir[0] * up[1] - dir[1] * up[0]]
     const base = positions.length / 3
-    const N = 6
+    const N = 4
     for (let j = 0; j <= N; j++)
       for (let i = 0; i <= N; i++) {
         const u = (i / N) * 2 - 1
