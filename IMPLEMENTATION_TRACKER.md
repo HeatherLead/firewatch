@@ -70,6 +70,7 @@
 | `CR-31` | 2026-12-29 | Use `public/loading.jpg` as the loading screen instead of the drawn watchtower | Phase 6 (`6.1`) | `NEEDS_REVIEW` | `LoadingOverlay.tsx` zooms into a window of the picture. It appears to be Firewatch artwork, which conflicts with `DEC-05`: get permission or swap it before launch. The drawn version is kept, unused, in `src/ui/intro` |
 | `CR-32` | 2026-12-29 | Remove the Quick View and quality buttons; `/tracker` in development only | Phase 6 (`6.3`) | `NEEDS_REVIEW` | Both buttons removed from `Hud.tsx` (`Q` and "Read without 3D" still open Quick View; low quality is still picked automatically). `/tracker` and its chunk are left out of production builds |
 | `CR-33` | 2026-12-29 | Remove Quick View completely; loading screen shows only the name, in Poppins; open in the afternoon | Phase 6 | `NEEDS_REVIEW` | `QuickViewDrawer.tsx`, its key and buttons removed, which retires `4.6`. Browsers without WebGL now see the name and an email link. Poppins is self-hosted (`@fontsource/poppins`). The clock starts at 0.27 (`dayClock.ts`) |
+| `CR-34` | 2026-12-29 | Wider field of view on phones | Phase 6 (`6.5`) | `NEEDS_REVIEW` | Upright screens now see about 51° across instead of 38° (`MIN_HORIZONTAL_FOV`, `MAX_FOV` in `CameraRig.tsx`); desktop unchanged |
 
 ---
 
