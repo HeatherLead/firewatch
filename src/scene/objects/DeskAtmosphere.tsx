@@ -126,7 +126,7 @@ export function DeskAtmosphere() {
       </group>
 
       {/* Lookout Brass Binoculars on the Front Windowsill */}
-      <group position={[-1.26, 1.036, -2.25]} rotation={[0, -0.28, 0]} scale={0.74}>
+      <group position={[-1.52, 1.036, -2.25]} rotation={[0, -0.28, 0]} scale={0.74}>
         <ContactShadowDecal position={[0, 0.001, 0]} scale={[0.22, 0.22]} opacity={0.52} />
         {[-0.034, 0.034].map((xOffset) => (
           <mesh

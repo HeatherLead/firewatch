@@ -3,7 +3,7 @@
 > **Master Plan:** [docs/implementation-plan.md](./docs/implementation-plan.md)  
 > **Setup Spec:** [docs/project-setup-plan.md](./docs/project-setup-plan.md)  
 > **Tracker Rules:** [docs/tracker-plan.md](./docs/tracker-plan.md)  
-> **Last Updated:** 2026-12-15
+> **Last Updated:** 2026-12-29
 
 ---
 
@@ -58,6 +58,12 @@
 | `CR-19` | 2026-12-14 | Make `ProjectBooks` dynamic & individually clickable with printed project spines + right-hand grab/lift/open animation + `BookReaderOverlay`; add live 3D quill writing animation + `ContactPaperOverlay` + Enter/Send parchment-to-envelope fold & red wax seal | Phase 3 (`3.4`) | `DONE` | Refined under `CR-20` |
 | `CR-20` | 2026-12-14 | Keep contact paper flat & seamless from start, add graybox open envelope + wooden/brass rubber stamp + Enter-triggered fold -> insert into envelope -> close -> stamp animation; move `projectBooks` toward wall & eliminate forward-slide hover jitter; replace oversized `<Html>` tooltips with compact top-middle HUD pill | Phase 3 (`3.4`) | `DONE` | Updated `ContactDeskSet.tsx`, `ContactPaperOverlay.tsx`, `ProjectBooks.tsx`, `InteractiveWrapper.tsx`, `FocusHud.tsx`, `cabinConfig.ts`, `cameraPresets.ts`, `usePortfolioStore.ts` |
 | `CR-21` | 2026-12-14 | End-of-day Phase 3 Part 1 refactor: centralize cursor management in `FocusHud.tsx`, convert `VisitorHand.tsx` to zero-render transient `useFrame` reads, remove dead `hintPosition` props, modularize `ProjectBooks` (`objects/books/*`) & `ContactDeskSet` (`objects/contact/*`), and share `CONTACT_FOLD_DURATION_MS` | Phase 3 (`3.4`) | `NEEDS_REVIEW` | Modularized `src/scene/objects/books/*` and `src/scene/objects/contact/*`; optimized `VisitorHand.tsx` & `InteractiveWrapper.tsx` |
+| `CR-22` | 2026-12-29 | Exterior does not look like Firewatch; waterfall looks artificial | Phase 5 | `NEEDS_REVIEW` | Rebuilt the vista: five haze-stepped ranges (`ridges.ts`), geometry pines (`PineBatch.tsx`), two-tier shader waterfall on a carved cliff (`fallsCliff.ts`, `waterfallShader.ts`), painted clouds, soft wildfire smoke, and one shared palette ramp (`atmosphere.ts` + `timeKeyframes.ts`). Sunset moved to `t = 0.56` so the sun is visible at Evening |
+| `CR-23` | 2026-12-29 | Match Firewatch reference art: small waterfall at the right window edge, dense 2D far forest with 3D pines only up close, realistic sun and wildfire | Phase 5 | `NEEDS_REVIEW` | Drawn treelines and tree cards (`treeArt.ts`, `treelines.ts`, `TreeCards.tsx`), river (`river.ts`), corner stream on a bluff (`fallsCliff.ts`), sun and moon in `skyShader.ts`, flames and smoke in `fireShader.ts`, green Afternoon palette. Dead tree, stump and campfire GLBs are no longer used |
+| `CR-24` | 2026-12-29 | Windows too tall, open the right half of the front window; empty meadow left of the river with animals visiting to drink; denser forest on the right; clouds in the sky | Phase 5 | `NEEDS_REVIEW` | Window height cut to 80% (`cabinConfig.ts`), hinged front window (`CasementWindow.tsx`), random stag/doe/bear/fox visits (`Riverbank.tsx`, `animalArt.ts`), 680 more tree cards right of the river, painted cumulus (`Clouds.tsx`, `cloudShader.ts`). Binoculars moved left so they do not cover the falls |
+| `CR-25` | 2026-12-29 | Bare terrain left of the river; only deer and rabbits as land animals, moving naturally; right half of the front window opened from its middle; more clouds | Phase 5 | `NEEDS_REVIEW` | Grassy hillside with instanced tufts and stones (`meadowField.ts`, `MeadowSlope.tsx`, `meadowShader.ts`), 24-frame jointed deer walk tied to distance and hopping rabbits (`animalArt.ts`, `Riverbank.tsx`), pair of window leaves (`CasementWindow.tsx`), 57 CPU-baked clouds in three layers lit from the sun side (`cloudShader.ts`, `Clouds.tsx`). `WolfCliff.tsx` and `StagBluff.tsx` removed |
+| `CR-26` | 2026-12-29 | Calmer meadow and animals, wildfire mostly behind a hill, lighter painted clouds; then the interior: more realistic lighting and textures in the Firewatch style | Phase 5 | `NEEDS_REVIEW` | Outdoors: `meadowField.ts`, `treeCardShader.ts`, `ridges.ts`, `cloudShader.ts`; clouds no longer vanish on hot reload (`instancing.ts`). Indoors: daylight from the five windows with bounce and corner shading (`cabinLighting.ts`), sun beams and dust (`SunShafts.tsx`), painted and worn board textures (`woodSurfaces.ts`, `BoardPanel.tsx`), wood grain and cloth on furniture (`surfaceDetail.ts`), lantern light at night, bed with red blanket and pale bedding. Shaders compile in parallel before the first frame (`SceneWarmup.tsx`) |
+| `CR-27` | 2026-12-29 | Clouds still too realistic: soft, light and completely thin, as in the sunset reference image | Phase 5 | `NEEDS_REVIEW` | Puffy clouds and the horizon cloud bank replaced by thin, see-through streaks in flat sky colors (`cloudShader.ts`, `Clouds.tsx`, `skyShader.ts`); the CPU-built cloud atlas is gone |
 
 ---
 
@@ -166,11 +172,11 @@
 | `window_large.glb` | Multi-pane framed cabin windows (`primitives.tsx`) | https://poly.pizza/m/EipzkrS9nG | Quaternius | CC0 1.0 | 372 tris / 20.2 KB | Yes |
 | `door_wood.glb` | Solid wood cabin door (`CabinDoor.tsx`) | https://opengameart.org/content/furniture-kit | Kenney | CC0 1.0 | 184 tris / 21.3 KB | Yes |
 | `rock_largeA.glb`, `rock_tallA.glb`, `log_stackLarge.glb` | Valley cliff boulders & balcony firewood (`OutdoorsObjects.tsx`, `Waterfall.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 526 tris / 37.2 KB | Yes |
-| `cliff_waterfallTop_rock.glb` | Waterfall crest cliff (`Waterfall.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 41 tris / 5.5 KB | Yes |
+| `cliff_waterfallTop_rock.glb` | Unused since `CR-22` | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 41 tris / 5.5 KB | Yes |
 | `stump_oldTall.glb`, `campfire_logs.glb` | Wildfire charred stump & glowing log pile (`Wildfire.tsx`) | https://opengameart.org/content/nature-kit | Kenney | CC0 1.0 | 196 tris / 16.0 KB | Yes |
-| `q_rock_cluster.glb` | Waterfall plunge boulder (`Waterfall.tsx`) | https://quaternius.com/packs/stylizednaturemegakit.html | Quaternius (Poly Pizza) | CC0 1.0 | 84 tris / 7.0 KB | Yes |
+| `q_rock_cluster.glb` | Unused since `CR-22` | https://quaternius.com/packs/stylizednaturemegakit.html | Quaternius (Poly Pizza) | CC0 1.0 | 84 tris / 7.0 KB | Yes |
 | `q_dead_tree.glb` | Charred skeletal dead trees flanking wildfire (`Wildfire.tsx`) | https://quaternius.com/packs/stylizednaturemegakit.html | Quaternius (Poly Pizza) | CC0 1.0 | 227 tris base (x2) / 11.1 KB | Yes |
-| Painterly Landscape Shaders & Feathered Pine Cards | Rolling valley heightfield, atmospheric mountain haze, backlit feathered spruce cards (`mountainShader.ts`, `foliageShader.ts`, `SmallTrees.tsx`) | — | Ayush Bangar | Original GLSL / Canvas | 0 MB external | Yes |
+| Painterly Landscape Shaders & Feathered Pine Cards | Rolling valley heightfield, atmospheric mountain haze, backlit pines, waterfall (`src/shaders/*`, `src/scene/outdoors/*`) | — | Ayush Bangar | Original GLSL / Canvas | 0 MB external | Yes |
 | Procedural Cabin & Prop Textures | Floor planks, wall paneling, desk oak, woven rug, cork, topo map, contact shadows | `src/scene/materials/cabinTextures.ts` | Ayush Bangar | Original Procedural Canvas | 0 MB external | Yes |
 
 ---
@@ -184,6 +190,11 @@
 | Phase 2 Outdoors + Cycle | — | — | — | — | — | Target: 60 FPS |
 | Phase 5 Art Pass | 2026-12-15 | *Check `r3f-perf` in dev* | ~215 (-39 instanced) | ~9,000 (-5.7k opt) | 0.35 MB GLBs | `InstancedPushpins`, `ExteriorBalcony` instancing & `@gltf-transform` weld/simplify |
 | Exterior Nature Pass | 2026-12-15 | *Check `r3f-perf` in dev* | ~218 | ~16,500 | 0.42 MB GLBs | Rolling heightfield terrain, feathered alpha-card pine groves (`foliageShader`), fractured mountain haze (`mountainShader`), HDR `Bloom` + ACES `ToneMapping` |
+| Exterior Rebuild (`CR-22`) | 2026-12-29 | ~89 uncapped vs ~81 before (1920x1050, AMD Radeon iGPU; Iris Xe not measured) | ~280 | ~107,000 | No new assets | Outdoors drawn after the cabin, near to far, sky last (`DRAW_ORDER`) |
+| 2D Forest Pass (`CR-23`) | 2026-12-29 | ~83 uncapped vs ~89 for the pre-`CR-22` build in the same run (1920x1050, AMD Radeon iGPU) | ~285 | ~45,000 | No new assets | Far forest is 10 treeline strips plus tree cards |
+| Windows, Riverbank & Clouds (`CR-24`) | 2026-12-29 | ~88 uncapped vs ~101 for the pre-`CR-22` build in the same run (1920x1050, AMD Radeon iGPU) | ~301 | ~49,000 | No new assets | Cloud atlas is blurred once per layer; blurring every puff froze start-up for ~6 s |
+| Meadow, Animals & Clouds (`CR-25`) | 2026-12-29 | ~74 uncapped vs ~88 for the pre-`CR-22` build in the same run (1920x1050, AMD Radeon iGPU) | ~296 | ~70,500 | No new assets | Ridge vertices are computed once and reused (`ridgeVertices`); re-deriving them per grass tuft blocked start-up for ~8 s in dev |
+| Interior Lighting & Textures (`CR-26`) | 2026-12-29 | ~141 uncapped vs ~168 for the pre-`CR-22` build in the same run (1920x1050, AMD Radeon iGPU) | ~172–335 | ~50,000–60,000 | No new assets | Shadows redraw every third frame; longest start-up freeze ~0.5 s, was ~4.5 s before `SceneWarmup` and ~1.4 s in the pre-`CR-22` build |
 
 ---
 

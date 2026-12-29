@@ -86,7 +86,7 @@ export function App() {
         </div>
       ) : (
         <Canvas
-          shadows={quality === 'high'}
+          shadows={quality === 'high' && 'percentage'}
           dpr={quality === 'high' ? [1, 1.5] : [1, 1]}
           camera={{ position: SEATED_CAMERA_POSITION, fov: 56, near: 0.08, far: 400 }}
           gl={{ antialias: quality === 'high', powerPreference: 'high-performance' }}

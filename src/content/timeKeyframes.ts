@@ -9,6 +9,14 @@ export interface TimeKeyframe {
   skyZenith: string
   skyMid: string
   skyHorizon: string
+  /** Atmospheric depth ramp for the vista: hazy far range -> mid range -> near ridge -> foreground pines */
+  ridgeFar: string
+  ridgeMid: string
+  ridgeNear: string
+  foreground: string
+  /** Key-light tint on sunlit slopes, and bare stone tint on cliffs & peaks */
+  ridgeLight: string
+  rock: string
   fogColor: string
   fogNear: number
   fogFar: number
@@ -19,8 +27,6 @@ export interface TimeKeyframe {
   hemiSky: string
   hemiGround: string
   hemiIntensity: number
-  interiorFillColor: string
-  interiorFillIntensity: number
   starsOpacity: number
 }
 
@@ -33,9 +39,15 @@ export const TIME_KEYFRAMES: TimeKeyframe[] = [
     // 0.00 — Morning (warm golden sunrise, gentle sunlight)
     t: 0.0,
     phase: 'Morning',
-    skyZenith: '#4c6d9e',
-    skyMid: '#cc8975',
-    skyHorizon: '#fabc78',
+    skyZenith: '#6fa3c4',
+    skyMid: '#f3c9a4',
+    skyHorizon: '#ffe3ae',
+    ridgeFar: '#f0c49c',
+    ridgeMid: '#c48a84',
+    ridgeNear: '#6b5468',
+    foreground: '#1d2736',
+    ridgeLight: '#ffd296',
+    rock: '#b98a7c',
     fogColor: '#e5a46e',
     fogNear: 26,
     fogFar: 175,
@@ -46,17 +58,21 @@ export const TIME_KEYFRAMES: TimeKeyframe[] = [
     hemiSky: '#ffd7a3',
     hemiGround: '#4a2c3c',
     hemiIntensity: 0.94,
-    interiorFillColor: '#ffd29e',
-    interiorFillIntensity: 0.96,
-    starsOpacity: 0.08,
+    starsOpacity: 0.0,
   },
   {
     // 0.25 — Afternoon (bright blue sky, strongest daylight, clear mountain visibility)
     t: 0.25,
     phase: 'Afternoon',
-    skyZenith: '#2c68b0',
-    skyMid: '#6faad9',
-    skyHorizon: '#cde4f2',
+    skyZenith: '#9fd08c',
+    skyMid: '#c6e68e',
+    skyHorizon: '#dbe998',
+    ridgeFar: '#8cc793',
+    ridgeMid: '#4c9a7c',
+    ridgeNear: '#15534d',
+    foreground: '#081821',
+    ridgeLight: '#e0ec9c',
+    rock: '#3f7f6c',
     fogColor: '#b9d5e6',
     fogNear: 34,
     fogFar: 210,
@@ -67,17 +83,21 @@ export const TIME_KEYFRAMES: TimeKeyframe[] = [
     hemiSky: '#d4ebff',
     hemiGround: '#5c4234',
     hemiIntensity: 1.28,
-    interiorFillColor: '#fff3df',
-    interiorFillIntensity: 1.18,
     starsOpacity: 0.0,
   },
   {
     // 0.50 — Evening (classic Firewatch orange & red sunset, warm interior)
     t: 0.5,
     phase: 'Evening',
-    skyZenith: '#382552',
-    skyMid: '#b54a42',
-    skyHorizon: '#f28744',
+    skyZenith: '#5d2c5a',
+    skyMid: '#dc573c',
+    skyHorizon: '#ffb84f',
+    ridgeFar: '#f3924b',
+    ridgeMid: '#bd4b40',
+    ridgeNear: '#6b2742',
+    foreground: '#210f25',
+    ridgeLight: '#ffb35c',
+    rock: '#a5503f',
     fogColor: '#ce6844',
     fogNear: 24,
     fogFar: 165,
@@ -85,20 +105,24 @@ export const TIME_KEYFRAMES: TimeKeyframe[] = [
     sunIntensity: 1.95,
     moonColor: '#b5c2f2',
     moonIntensity: 0.06,
-    hemiSky: '#ffb87a',
-    hemiGround: '#3d1e33',
-    hemiIntensity: 0.92,
-    interiorFillColor: '#ffa05a',
-    interiorFillIntensity: 0.92,
-    starsOpacity: 0.16,
+    hemiSky: '#ffd2a6',
+    hemiGround: '#54384a',
+    hemiIntensity: 1.06,
+    starsOpacity: 0.0,
   },
   {
     // 0.75 — Night (deep blue & purple sky, stars + moon, dim room illumination)
     t: 0.75,
     phase: 'Night',
-    skyZenith: '#080717',
-    skyMid: '#181436',
-    skyHorizon: '#312554',
+    skyZenith: '#070b22',
+    skyMid: '#142450',
+    skyHorizon: '#335582',
+    ridgeFar: '#2b4a75',
+    ridgeMid: '#1b325b',
+    ridgeNear: '#101e3e',
+    foreground: '#070c1b',
+    ridgeLight: '#6484bd',
+    rock: '#20345a',
     fogColor: '#231b42',
     fogNear: 22,
     fogFar: 155,
@@ -106,11 +130,9 @@ export const TIME_KEYFRAMES: TimeKeyframe[] = [
     sunIntensity: 0.0,
     moonColor: '#9eb2ff',
     moonIntensity: 0.42,
-    hemiSky: '#474c85',
-    hemiGround: '#130e24',
-    hemiIntensity: 0.38,
-    interiorFillColor: '#484878',
-    interiorFillIntensity: 0.22,
+    hemiSky: '#5d69a8',
+    hemiGround: '#2f2848',
+    hemiIntensity: 0.8,
     starsOpacity: 0.98,
   },
 ]
@@ -123,6 +145,12 @@ export interface DayNightSnapshot {
   skyZenith: THREE.Color
   skyMid: THREE.Color
   skyHorizon: THREE.Color
+  ridgeFar: THREE.Color
+  ridgeMid: THREE.Color
+  ridgeNear: THREE.Color
+  foreground: THREE.Color
+  ridgeLight: THREE.Color
+  rock: THREE.Color
   fogColor: THREE.Color
   fogNear: number
   fogFar: number
@@ -138,8 +166,6 @@ export interface DayNightSnapshot {
   hemiSky: THREE.Color
   hemiGround: THREE.Color
   hemiIntensity: number
-  interiorFillColor: THREE.Color
-  interiorFillIntensity: number
   starsOpacity: number
   moonOpacity: number
 }
@@ -151,6 +177,12 @@ export function createDayNightSnapshot(): DayNightSnapshot {
     skyZenith: new THREE.Color(),
     skyMid: new THREE.Color(),
     skyHorizon: new THREE.Color(),
+    ridgeFar: new THREE.Color(),
+    ridgeMid: new THREE.Color(),
+    ridgeNear: new THREE.Color(),
+    foreground: new THREE.Color(),
+    ridgeLight: new THREE.Color(),
+    rock: new THREE.Color(),
     fogColor: new THREE.Color(),
     fogNear: 24,
     fogFar: 165,
@@ -166,8 +198,6 @@ export function createDayNightSnapshot(): DayNightSnapshot {
     hemiSky: new THREE.Color(),
     hemiGround: new THREE.Color(),
     hemiIntensity: 0.95,
-    interiorFillColor: new THREE.Color(),
-    interiorFillIntensity: 0.95,
     starsOpacity: 0,
     moonOpacity: 0,
   }

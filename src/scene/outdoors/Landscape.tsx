@@ -1,6 +1,7 @@
 import type { DayNightSnapshot } from '@/content/timeKeyframes'
 import { Animals } from '@/scene/outdoors/Animals'
 import { BigTrees } from '@/scene/outdoors/BigTrees'
+import { MeadowSlope } from '@/scene/outdoors/MeadowSlope'
 import { MountainLayers } from '@/scene/outdoors/MountainLayers'
 import { OutdoorsObjects } from '@/scene/outdoors/OutdoorsObjects'
 import { SmallTrees } from '@/scene/outdoors/SmallTrees'
@@ -12,21 +13,23 @@ interface LandscapeProps {
 
 /**
  * Modular 360-degree Firewatch-inspired outdoor world composition:
- * - MountainLayers (sculpted 3D faceted mountain massifs, calm ridge, valley river & clouds)
- * - SmallTrees (varied pine species + far zig-zag treeline silhouettes)
- * - BigTrees (max 3 varied close hero pines framing right & back windows)
- * - Animals (stag bluff, overhanging wolf cliff, daytime gliding bird flock)
- * - OutdoorsObjects (distant watchtower, utility poles & cables, rock outcrops)
+ * - MountainLayers (valley floor + five haze-stepped mountain ranges)
+ * - SmallTrees (instanced forests on the two nearest ranges)
+ * - BigTrees (dark foreground pines framing the windows)
+ * - MeadowSlope (open grassy hillside left of the river)
+ * - Animals (deer and rabbits visiting the river, daytime gliding bird flock)
+ * - OutdoorsObjects (waterfall cliff, utility poles & cables, rock outcrops)
  * - Wildfire (distant left-window forest fire & smoke column)
  */
 export function Landscape({ snapshotRef }: LandscapeProps) {
   return (
     <group name="firewatch-landscape">
-      <MountainLayers snapshotRef={snapshotRef} />
-      <SmallTrees snapshotRef={snapshotRef} />
-      <BigTrees snapshotRef={snapshotRef} />
+      <MountainLayers />
+      <SmallTrees />
+      <MeadowSlope />
+      <BigTrees />
       <Animals snapshotRef={snapshotRef} />
-      <OutdoorsObjects snapshotRef={snapshotRef} />
+      <OutdoorsObjects />
       <Wildfire />
     </group>
   )

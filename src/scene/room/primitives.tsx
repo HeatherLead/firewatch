@@ -1,5 +1,7 @@
+import { useEffect, useMemo } from 'react'
 import { CABIN_DIMS, CABIN_PALETTE } from '@/scene/cabinConfig'
 import { RecoloredModel } from '@/scene/objects/RecoloredModel'
+import { mergeBoxes } from '@/scene/room/mergeBoxes'
 
 interface WoodLegsProps {
   spanX: number
@@ -39,6 +41,28 @@ export function WoodLegs({
   )
 }
 
+const CASING = 0.085
+
+/** Flat boards framing an opening on the room side (+Z), with a slightly longer head board. */
+export function WindowCasing({ width }: { width: number }) {
+  const geometry = useMemo(() => {
+    const { windowBottomY: bottom, windowTopY: top, windowHeight: h } = CABIN_DIMS
+    const side = width / 2 + CASING / 2
+    return mergeBoxes([
+      [-side, bottom + h / 2, 0.05, CASING, h, 0.024],
+      [side, bottom + h / 2, 0.05, CASING, h, 0.024],
+      [0, top + CASING / 2, 0.053, width + CASING * 2 + 0.05, CASING, 0.03],
+      [0, bottom - 0.065, 0.05, width + CASING * 2, 0.075, 0.024],
+    ])
+  }, [width])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  return (
+    <mesh geometry={geometry} receiveShadow>
+      <meshStandardMaterial color="#7a4a2f" roughness={0.7} />
+    </mesh>
+  )
+}
+
 interface WindowOpeningProps {
   width: number
   position: [number, number, number]
@@ -47,7 +71,7 @@ interface WindowOpeningProps {
 }
 
 const WINDOW_COLORS = {
-  White: '#54301e',
+  White: '#7a4a2f',
   Glass: CABIN_PALETTE.glassTint,
 }
 
@@ -57,7 +81,7 @@ const WINDOW_OPACITY = {
 
 /**
  * Framed multi-pane lookout window assembly (Quaternius CC0 Window Large + cedar sill)
- * centered horizontally at `position` and spanning Y: [1.01, 2.16].
+ * centered horizontally at `position` and spanning CABIN_DIMS.windowBottomY..windowTopY.
  */
 export function WindowOpening({
   width,
@@ -74,6 +98,7 @@ export function WindowOpening({
         <boxGeometry args={[width + 0.1, 0.055, 0.16]} />
         <meshStandardMaterial color={CABIN_PALETTE.trimWood} roughness={0.8} />
       </mesh>
+      <WindowCasing width={width} />
       <RecoloredModel
         url="/models/furniture/window_large.glb"
         position={[0, CABIN_DIMS.windowBottomY - 0.015, 0.01]}

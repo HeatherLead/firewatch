@@ -1,12 +1,7 @@
-import type { DayNightSnapshot } from '@/content/timeKeyframes'
 import { RecoloredModel } from '@/scene/objects/RecoloredModel'
 import { UtilityLine } from '@/scene/outdoors/UtilityLine'
 import { Waterfall } from '@/scene/outdoors/Waterfall'
 import { sampleValleyHeight } from '@/scene/outdoors/outdoorUtils'
-
-interface OutdoorsObjectsProps {
-  snapshotRef: React.MutableRefObject<DayNightSnapshot>
-}
 
 const ROCK_COLORS = {
   dirt: '#332b36',
@@ -30,10 +25,10 @@ const VALLEY_ROCKS: Array<{ url: string; x: number; z: number; scale: number; ro
  * Composition root for outdoor landmarks: cascading waterfall, utility line,
  * valley rocks grounded on the continuous valley terrain, and exterior firewood stack.
  */
-export function OutdoorsObjects({ snapshotRef }: OutdoorsObjectsProps) {
+export function OutdoorsObjects() {
   return (
     <group name="outdoors-objects">
-      <Waterfall snapshotRef={snapshotRef} />
+      <Waterfall />
       <UtilityLine />
       {VALLEY_ROCKS.map((rock, idx) => (
         <RecoloredModel

@@ -73,20 +73,12 @@ export const CREDITS: CreditEntry[] = [
     notes: 'Ink pen (CC0), Posted Letter envelope (Jarlan Perez, CC-BY 3.0), Thumbtack (Kevin Lim, CC-BY 3.0), Cushion (Poly by Google, CC-BY 3.0), Blank Picture Frame (Jarlan Perez, CC-BY 3.0), Cup of Coffee (Aaron Clifford, CC-BY 3.0), Human hand (Nouri Mohamed, CC-BY 3.0).',
   },
   {
-    name: 'Kenney Nature Kit (Waterfall Cliff, Boulders, Stumps, Logs & Firewood)',
+    name: 'Kenney Nature Kit (Boulders & Firewood)',
     category: '3D Assets',
     author: 'Kenney',
     license: 'CC0 1.0 Universal',
     url: 'https://opengameart.org/content/nature-kit',
-    notes: 'GLB waterfall crest cliff (cliff_waterfallTop_rock), canyon boulders (rock_largeA, rock_tallA), wildfire stumps & campfire logs, and exterior firewood stack recolored to Firewatch dusk stone tones.',
-  },
-  {
-    name: 'Quaternius Stylized Nature (Rock Cluster & Dead Tree)',
-    category: '3D Assets',
-    author: 'Quaternius',
-    license: 'CC0 1.0 Universal',
-    url: 'https://quaternius.com/packs/stylizednaturemegakit.html',
-    notes: 'Quaternius CC0 stylized nature GLBs via Poly Pizza (q_rock_cluster, q_dead_tree), optimized with gltf-transform and recolored to Firewatch canyon boulders and wildfire snags.',
+    notes: 'GLB valley boulders (rock_largeA, rock_tallA), and exterior firewood stack recolored to Firewatch dusk stone tones.',
   },
   {
     name: 'Procedural Cabin Geometry & Canvas Textures',
@@ -94,6 +86,6 @@ export const CREDITS: CreditEntry[] = [
     author: 'Ayush Bangar',
     license: 'Original Code & Procedural Canvas Textures',
     url: 'https://github.com',
-    notes: 'Zero-fetch procedural cedar planks, woven rug, cork, topo map, book spines, and pine silhouettes.',
+    notes: 'Zero-fetch procedural cedar planks, woven rug, cork, topo map, book spines, mountain ranges, pines, and waterfall.',
   },
 ]
