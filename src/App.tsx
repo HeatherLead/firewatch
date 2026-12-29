@@ -1,45 +1,52 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
-import { Leva } from 'leva'
-import { Perf } from 'r3f-perf'
-import { LookoutScene } from '@/scene/LookoutScene'
-import { SEATED_CAMERA_POSITION } from '@/content/cameraPresets'
+import { PROFILE } from '@/content/profile'
 import { usePortfolioStore } from '@/stores/usePortfolioStore'
+import { AudioDirector } from '@/systems/AudioDirector'
+import { GRAPHICS } from '@/systems/preferences'
 import { BookReaderOverlay } from '@/ui/BookReaderOverlay'
 import { ContactPaperOverlay } from '@/ui/ContactPaperOverlay'
+import { CreditsModal } from '@/ui/CreditsModal'
 import { FocusHud } from '@/ui/FocusHud'
+import { Hud } from '@/ui/Hud'
+import { LoadingOverlay } from '@/ui/LoadingOverlay'
 import { MapOverlay } from '@/ui/MapOverlay'
 import { PinboardOverlay } from '@/ui/PinboardOverlay'
-import { QuickViewDrawer } from '@/ui/QuickViewDrawer'
+import { SceneBoundary } from '@/ui/SceneBoundary'
 
-const TrackerDashboard = lazy(() =>
-  import('@/ui/TrackerDashboard').then((m) => ({ default: m.TrackerDashboard })),
-)
+const CabinCanvas = lazy(() => import('@/scene/CabinCanvas'))
+const DebugPanel = lazy(() => import('@/ui/DebugPanel'))
+// Development only: the build leaves the dashboard and its notes out altogether
+const TrackerDashboard = import.meta.env.DEV
+  ? lazy(() => import('@/ui/TrackerDashboard').then((m) => ({ default: m.TrackerDashboard })))
+  : null
 
-const showDebug =
-  import.meta.env.DEV ||
-  (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('debug'))
+const showDebug = import.meta.env.DEV || new URLSearchParams(window.location.search).has('debug')
 
 function isTrackerRoute(): boolean {
-  if (typeof window === 'undefined') return false
-  return window.location.pathname.replace(/\/+$/, '') === '/tracker'
+  return import.meta.env.DEV && window.location.pathname.replace(/\/+$/, '') === '/tracker'
 }
 
-function isWebGLAvailable(): boolean {
-  if (typeof document === 'undefined') return true
-  try {
-    const testCanvas = document.createElement('canvas')
-    return Boolean(testCanvas.getContext('webgl2') ?? testCanvas.getContext('webgl'))
-  } catch {
-    return false
-  }
+/** Shown when the 3D cabin cannot run at all. */
+function NoScene() {
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">
+      <h1 className="font-poppins text-3xl font-bold">{PROFILE.name}</h1>
+      <p className="max-w-sm text-sm text-amber-100/85">
+        This portfolio is a 3D cabin, which can't run in this browser. Please try another one, or write to me.
+      </p>
+      <a
+        href={`mailto:${PROFILE.email}`}
+        className="rounded-lg bg-[#d9532f] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#be4423]"
+      >
+        {PROFILE.email}
+      </a>
+    </div>
+  )
 }
 
 export function App() {
-  const quality = usePortfolioStore((s) => s.quality)
-  const setQuickViewOpen = usePortfolioStore((s) => s.setQuickViewOpen)
+  const markSceneFailed = usePortfolioStore((s) => s.markSceneFailed)
   const [onTracker, setOnTracker] = useState<boolean>(isTrackerRoute)
-  const [webglFailed] = useState<boolean>(() => !isWebGLAvailable())
 
   useEffect(() => {
     const handlePopState = () => setOnTracker(isTrackerRoute())
@@ -53,11 +60,11 @@ export function App() {
     setOnTracker(isTrackerRoute())
   }
 
-  if (onTracker) {
+  if (TrackerDashboard && onTracker) {
     return (
       <Suspense
         fallback={
-          <div className="flex h-screen w-screen items-center justify-center bg-[#120d18] text-sm text-amber-200">
+          <div className="flex h-dvh w-screen items-center justify-center bg-[#120d18] text-sm text-amber-200">
             Loading implementation tracker...
           </div>
         }
@@ -68,55 +75,38 @@ export function App() {
   }
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#120d1d] text-[#f7ebd9]">
-      <Leva collapsed hidden={!showDebug} />
-
-      {webglFailed ? (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">
-          <p className="text-sm text-amber-100/85">
-            WebGL is unavailable in this browser. Open Quick View to read the full portfolio.
-          </p>
-          <button
-            type="button"
-            onClick={() => setQuickViewOpen(true)}
-            className="cursor-pointer rounded-lg bg-[#d9532f] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#be4423]"
-          >
-            Open Quick View
-          </button>
-        </div>
-      ) : (
-        <Canvas
-          shadows={quality === 'high' && 'percentage'}
-          dpr={quality === 'high' ? [1, 1.5] : [1, 1]}
-          camera={{ position: SEATED_CAMERA_POSITION, fov: 56, near: 0.08, far: 400 }}
-          gl={{ antialias: quality === 'high', powerPreference: 'high-performance' }}
-        >
+    <main className="relative h-dvh w-screen overflow-hidden bg-[#120d1d] text-[#f7ebd9]">
+      {GRAPHICS.webgl ? (
+        <SceneBoundary onError={markSceneFailed} fallback={<NoScene />}>
           <Suspense fallback={null}>
-            <LookoutScene />
+            <CabinCanvas debug={showDebug} />
           </Suspense>
-          {showDebug && <Perf position="top-left" />}
-        </Canvas>
+        </SceneBoundary>
+      ) : (
+        <NoScene />
       )}
 
+      <Hud />
       <FocusHud />
       <PinboardOverlay />
       <MapOverlay />
       <BookReaderOverlay />
       <ContactPaperOverlay />
-      <QuickViewDrawer />
+      <LoadingOverlay />
+      <CreditsModal />
+      <AudioDirector />
 
-      <div className="absolute bottom-4 left-4 flex items-center rounded border border-amber-300/20 bg-[#1b1218]/80 text-xs text-amber-100/85 backdrop-blur-sm">
-        {showDebug && (
-          <button
-            type="button"
-            onClick={() => navigateTo('/tracker')}
-            className="cursor-pointer rounded bg-amber-500/20 px-2 py-0.5 font-medium text-amber-300 transition hover:bg-amber-500/35"
-          >
-            /tracker
-          </button>
-        )}
-      </div>
-    </div>
+      {showDebug && (
+        <Suspense fallback={null}>
+          <DebugPanel />
+        </Suspense>
+      )}
+      {import.meta.env.DEV && (
+        <button type="button" onClick={() => navigateTo('/tracker')} className="hud-button absolute bottom-16 left-4 z-20">
+          /tracker
+        </button>
+      )}
+    </main>
   )
 }
 

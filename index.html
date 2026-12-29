@@ -3,11 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lookout Cabin — Interactive 3D Portfolio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Ayush Bangar </title>
+    <meta
+      name="description"
+      content="The portfolio of Ayush Bangar, set in a fire lookout cabin you can explore in 3D: projects, experience and contact."
+    />
+    <meta name="theme-color" content="#1583cf" />
+    <link rel="preload" as="image" href="/loading.jpg" fetchpriority="high" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Ayush Bangar" />
+    <meta property="og:description" content="A portfolio set in a fire lookout cabin you can explore in 3D." />
+    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A fire lookout tower with lit windows above a pine forest at sunset" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body class="bg-[#1b1218] text-[#f7ebd9] antialiased overflow-hidden">
+  <body class="overflow-hidden text-[#f7ebd9] antialiased" style="background: #1583cf">
     <div id="root"></div>
+    <noscript>
+      <p style="padding: 2rem; font-family: sans-serif; color: #f7ebd9">
+        This portfolio needs JavaScript to run. Please turn it on and reload the page.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

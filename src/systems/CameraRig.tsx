@@ -1,19 +1,33 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import gsap from 'gsap'
-import { useControls } from 'leva'
 import * as THREE from 'three'
 import {
+  ARRIVAL_CAMERA_POSITION,
   CAMERA_FOCUS_PRESETS,
   SEATED_CAMERA_POSITION,
 } from '@/content/cameraPresets'
 import { usePortfolioStore } from '@/stores/usePortfolioStore'
+import { cameraTuning } from '@/systems/cameraTuning'
+import { prefersReducedMotion } from '@/systems/preferences'
 
-const DEFAULT_MAX_YAW = THREE.MathUtils.degToRad(115)
 const DEFAULT_MAX_PITCH = THREE.MathUtils.degToRad(20)
 const DEFAULT_MIN_PITCH = THREE.MathUtils.degToRad(-28)
 const BASE_PITCH_OFFSET = THREE.MathUtils.degToRad(-4)
 const UP_VEC = new THREE.Vector3(0, 1, 0)
+
+const BASE_FOV = 56
+/** Upright phones get a taller view, so the desk and window still fit across it */
+const MIN_HORIZONTAL_FOV = 50
+const MAX_FOV = 74
+
+const ARRIVAL_OFFSET = new THREE.Vector3(...ARRIVAL_CAMERA_POSITION).sub(new THREE.Vector3(...SEATED_CAMERA_POSITION))
+const ARRIVAL_SECONDS = 2.2
+
+function fovForAspect(aspect: number): number {
+  const needed = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(MIN_HORIZONTAL_FOV / 2)) / aspect)
+  return THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(needed), BASE_FOV, MAX_FOV)
+}
 
 /**
  * Seated camera rig combining:
@@ -27,20 +41,13 @@ export function CameraRig() {
   const markFocused = usePortfolioStore((s) => s.markFocused)
   const completeReturn = usePortfolioStore((s) => s.completeReturn)
 
-  const { eyeHeight, damping, maxYawDeg } = useControls(
-    'Seated Camera',
-    {
-      eyeHeight: { value: SEATED_CAMERA_POSITION[1], min: 1.0, max: 1.5, step: 0.01 },
-      damping: { value: 5.5, min: 1.5, max: 14, step: 0.5 },
-      maxYawDeg: { value: 115, min: 45, max: 130, step: 1 },
-    },
-    { collapsed: true },
-  )
-
   const cameraRef = useRef<THREE.Camera | null>(null)
   const initialized = useRef(false)
   const currentYaw = useRef(0)
   const currentPitch = useRef(BASE_PITCH_OFFSET)
+  const aspect = useRef(0)
+  /** 1 = standing where the loading flight ends, 0 = seated */
+  const arrival = useRef(1)
   const isTouchMode = useRef(false)
   const touchDragging = useRef(false)
   const lastTouch = useRef({ x: 0, y: 0 })
@@ -54,8 +61,6 @@ export function CameraRig() {
 
   useEffect(() => {
     const dom = gl.domElement
-    const maxYaw = THREE.MathUtils.degToRad(maxYawDeg)
-
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType !== 'touch') {
         isTouchMode.current = false
@@ -74,6 +79,7 @@ export function CameraRig() {
       lastTouch.current.x = e.clientX
       lastTouch.current.y = e.clientY
 
+      const maxYaw = THREE.MathUtils.degToRad(cameraTuning.maxYawDeg)
       const sensitivity = 0.0045
       touchTargetYaw.current = THREE.MathUtils.clamp(
         touchTargetYaw.current + dx * sensitivity,
@@ -102,7 +108,7 @@ export function CameraRig() {
       window.removeEventListener('pointerup', onPointerUp)
       window.removeEventListener('pointercancel', onPointerUp)
     }
-  }, [gl, maxYawDeg])
+  }, [gl])
 
   // Drive GSAP focus & return transitions cleanly outside React render
   useEffect(() => {
@@ -178,9 +184,22 @@ export function CameraRig() {
       initialized.current = true
     }
 
+    const view = state.size.width / state.size.height
+    if (view !== aspect.current && state.camera instanceof THREE.PerspectiveCamera) {
+      aspect.current = view
+      state.camera.fov = fovForAspect(view)
+      state.camera.updateProjectionMatrix()
+    }
+
     if (status !== 'idle') return
 
-    const maxYaw = THREE.MathUtils.degToRad(maxYawDeg) || DEFAULT_MAX_YAW
+    const { introStage } = usePortfolioStore.getState()
+    if (introStage === 'arriving' || introStage === 'done') {
+      arrival.current = prefersReducedMotion() ? 0 : Math.max(arrival.current - delta / ARRIVAL_SECONDS, 0)
+    }
+
+    const { damping, eyeHeight } = cameraTuning
+    const maxYaw = THREE.MathUtils.degToRad(cameraTuning.maxYawDeg)
     let targetYaw: number
     let targetPitch: number
 
@@ -202,7 +221,9 @@ export function CameraRig() {
     currentYaw.current = THREE.MathUtils.damp(currentYaw.current, targetYaw, damping, delta)
     currentPitch.current = THREE.MathUtils.damp(currentPitch.current, targetPitch, damping, delta)
 
-    state.camera.position.set(SEATED_CAMERA_POSITION[0], eyeHeight, SEATED_CAMERA_POSITION[2])
+    state.camera.position
+      .set(SEATED_CAMERA_POSITION[0], eyeHeight, SEATED_CAMERA_POSITION[2])
+      .addScaledVector(ARRIVAL_OFFSET, THREE.MathUtils.smootherstep(arrival.current, 0, 1))
     state.camera.rotation.set(currentPitch.current, currentYaw.current, 0)
   })
 

@@ -1,11 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { button, useControls } from 'leva'
 import * as THREE from 'three'
 import type { DayNightSnapshot } from '@/content/timeKeyframes'
 import { BEAM_UNIFORMS } from '@/shaders/cabinLighting'
 import { updateAtmosphere } from '@/shaders/atmosphere'
-import { dayClockState, sampleDayNightState, setDayProgress } from '@/systems/dayNightClock'
+import { usePortfolioStore } from '@/stores/usePortfolioStore'
+import { dayClockState, tickDayClock } from '@/systems/dayClock'
+import { sampleDayNightState } from '@/systems/dayNightClock'
 
 const SHADOW_INTERVAL = 3
 
@@ -24,68 +25,14 @@ export function SceneLighting({ snapshotRef }: SceneLightingProps) {
   const hemiRef = useRef<THREE.HemisphereLight>(null)
   const sunRef = useRef<THREE.DirectionalLight>(null)
   const frameRef = useRef(0)
-  const setLevaRef = useRef<((values: { timeOfDay: number }) => void) | null>(null)
-
-  const [, setLeva] = useControls(
-    'Day / Night Cycle',
-    () => ({
-      paused: {
-        value: dayClockState.paused,
-        onChange: (v: boolean) => {
-          dayClockState.paused = v
-        },
-      },
-      timeOfDay: {
-        value: dayClockState.progress,
-        min: 0,
-        max: 0.999,
-        step: 0.005,
-        onChange: (v: number) => {
-          setDayProgress(v)
-        },
-      },
-      cycleSeconds: {
-        value: dayClockState.cycleSeconds,
-        min: 20,
-        max: 480,
-        step: 10,
-        onChange: (v: number) => {
-          dayClockState.cycleSeconds = v
-        },
-      },
-      Morning: button(() => {
-        setDayProgress(0.0)
-        setLevaRef.current?.({ timeOfDay: 0.0 })
-      }),
-      Afternoon: button(() => {
-        setDayProgress(0.25)
-        setLevaRef.current?.({ timeOfDay: 0.25 })
-      }),
-      Evening: button(() => {
-        setDayProgress(0.5)
-        setLevaRef.current?.({ timeOfDay: 0.5 })
-      }),
-      Night: button(() => {
-        setDayProgress(0.75)
-        setLevaRef.current?.({ timeOfDay: 0.75 })
-      }),
-    }),
-    { collapsed: false },
-  )
-
-  useEffect(() => {
-    setLevaRef.current = setLeva
-  }, [setLeva])
+  const quality = usePortfolioStore((s) => s.quality)
 
   useFrame(({ clock, gl }, delta) => {
     // The sun crosses the sky in minutes, so redrawing its shadows every third frame is invisible
     gl.shadowMap.autoUpdate = false
     if (frameRef.current++ % SHADOW_INTERVAL === 0) gl.shadowMap.needsUpdate = true
 
-    if (!dayClockState.paused) {
-      const clampedDelta = Math.min(delta, 0.1)
-      setDayProgress(dayClockState.progress + clampedDelta / dayClockState.cycleSeconds)
-    }
+    tickDayClock(Math.min(delta, 0.1))
 
     const snap = sampleDayNightState(dayClockState.progress, snapshotRef.current)
     updateAtmosphere(snap, clock.elapsedTime)
@@ -135,7 +82,7 @@ export function SceneLighting({ snapshotRef }: SceneLightingProps) {
         position={[8, 6, -12]}
         intensity={2.0}
         color="#ff9d52"
-        castShadow
+        castShadow={quality === 'high'}
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
         shadow-camera-near={1}

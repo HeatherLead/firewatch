@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { cylinder, rod, tube } from '@/scene/room/kit'
 import { KitMesh } from '@/scene/room/KitMesh'
-import { dayClockState } from '@/systems/dayNightClock'
+import { dayClockState } from '@/systems/dayClock'
 
 const { smoothstep } = THREE.MathUtils
 const CORD = '#2b2523'

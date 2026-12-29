@@ -9,9 +9,9 @@
 
 ## A. Live Dashboard & Current Focus
 
-- **Current Phase:** Phase 5 (`NEEDS_REVIEW`) — Art Pass & Visual Cohesion built (`Phase 3` & `Phase 4` in `NEEDS_REVIEW`)
-- **Next Up:** Visual inspection of procedural wood/rug/map textures, grounded contact shadows, cozy desk/windowsill props, and sunset/night color grading; then **Phase 6 (Loading Intro, Audio & Launch)**
-- **Overall Progress:** `12 / 27` sub-phases `DONE` · `14` in `NEEDS_REVIEW` (`Phases 3–5`)
+- **Current Phase:** Phase 6 (`IN_PROGRESS`) — intro, quality settings, HUD and sound built; device testing and the live deploy remain
+- **Next Up:** Replace the placeholder content (email, links, resume, projects, employers), test on a real phone and in Safari and Firefox, then deploy to Vercel (`6.6`)
+- **Overall Progress:** `16 / 32` sub-phases `DONE` · `13` built and in `NEEDS_REVIEW` · `4.6` removed · `6.5` `IN_PROGRESS` · `6.6` `TODO`
 
 | Phase | Progress | Status |
 | --- | --- | --- |
@@ -20,8 +20,8 @@
 | **Phase 2:** Outdoors, Sky & Day/Night Cycle | `4 / 4` | `DONE` |
 | **Phase 3:** Interaction & Camera Transitions | `4 / 4` built | `NEEDS_REVIEW` |
 | **Phase 4:** Portfolio Content & UI Systems | `6 / 6` built | `NEEDS_REVIEW` |
-| **Phase 5:** Art Pass & Visual Cohesion | `4 / 4` built | `NEEDS_REVIEW` |
-| **Phase 6:** Loading Intro, Audio & Launch | `0 / 6` | `TODO` |
+| **Phase 5:** Art Pass & Visual Cohesion | `4 / 4` | `DONE` |
+| **Phase 6:** Loading Intro, Audio & Launch | `4 / 6` built | `IN_PROGRESS` |
 
 ---
 
@@ -67,6 +67,9 @@
 | `CR-28` | 2026-12-29 | Cabin interior closer to the Firewatch reference images: better letter, lamp, couch and props; the hand looks thin and bad; evening and night too dark inside | Phase 5 | `NEEDS_REVIEW` | Modelling kit (`room/kit.ts`, `KitMesh.tsx`) for a cushioned couch and armchair (`seating.ts`), red task lamp (`DeskLamp.tsx`), fire finder stand replacing the coffee table (`FireFinder.tsx`, `CenterTable.tsx` removed), green kitchen with a full shelf (`Kitchenette.tsx`), wall decor (`WallDecor.tsx`), curled letter and airmail envelopes (`contact/Stationery.tsx`), checked quilt and throw, striped rug. New sculpted hand with watch and flannel sleeve (`scripts/build-visitor-hand.mjs`, `VisitorArm.tsx`). Pale wainscot, more window light and a ceiling bulb from dusk to dawn (`CeilingBulb.tsx`) |
 | `CR-29` | 2026-12-29 | Remove the yellow shield-and-tree logo everywhere; fewer triangles inside and outside without losing quality | Phase 5 | `NEEDS_REVIEW` | Logo removed from the fire finder, letterhead and pennant (`FireFinder.tsx`, `paperTextures.ts`). Outdoor geometry that no cabin window can see, or that a nearer hill hides, is dropped at build time (`visibility.ts`, `ridges.ts`, `MountainLayers.tsx`, `treelines.ts`, `SmallTrees.tsx`, `BigTrees.tsx`, `meadowField.ts`). Fewer segments on cabin props with exact cushion normals (`room/kit.ts`), lighter hand model, board walls merged per finish (`BoardPanels.tsx` replaces `BoardPanel.tsx`) |
 | `CR-30` | 2026-12-29 | Delete the 25 unused models; lamp faces the visitor; smaller deer and rabbits; remove the station shortcut buttons | Phase 5 | `NEEDS_REVIEW` | 25 `.glb` files removed from `public/models`; `DeskLamp.tsx` turned toward the seated camera; `Riverbank.tsx` deer 36% and rabbits 48% smaller; numbered buttons removed from `FocusHud.tsx` (keys 1–4 and clicking the objects still work) |
+| `CR-31` | 2026-12-29 | Use `public/loading.jpg` as the loading screen instead of the drawn watchtower | Phase 6 (`6.1`) | `NEEDS_REVIEW` | `LoadingOverlay.tsx` zooms into a window of the picture. It appears to be Firewatch artwork, which conflicts with `DEC-05`: get permission or swap it before launch. The drawn version is kept, unused, in `src/ui/intro` |
+| `CR-32` | 2026-12-29 | Remove the Quick View and quality buttons; `/tracker` in development only | Phase 6 (`6.3`) | `NEEDS_REVIEW` | Both buttons removed from `Hud.tsx` (`Q` and "Read without 3D" still open Quick View; low quality is still picked automatically). `/tracker` and its chunk are left out of production builds |
+| `CR-33` | 2026-12-29 | Remove Quick View completely; loading screen shows only the name, in Poppins; open in the afternoon | Phase 6 | `NEEDS_REVIEW` | `QuickViewDrawer.tsx`, its key and buttons removed, which retires `4.6`. Browsers without WebGL now see the name and an email link. Poppins is self-hosted (`@fontsource/poppins`). The clock starts at 0.27 (`dayClock.ts`) |
 
 ---
 
@@ -124,24 +127,24 @@
 | `4.3` | Experience Map (Career Trail) | `NEEDS_REVIEW` | `src/scene/objects/ExperienceMap.tsx`, `src/ui/MapOverlay.tsx` | Topographic trail map with clickable career milestones |
 | `4.4` | Project Books (Hinged Open Animation + Reader) | `NEEDS_REVIEW` | `src/scene/objects/ProjectBooks.tsx`, `src/ui/BookReaderOverlay.tsx` | Slide-out, cover-open animation + two-page project reader |
 | `4.5` | Quill, Contact Paper & Resend Email API | `NEEDS_REVIEW` | `src/scene/objects/ContactDeskSet.tsx`, `src/ui/ContactPaperOverlay.tsx`, `api/contact.ts` | Paper-integrated form delivers real email via `/api/contact` |
-| `4.6` | Accessible "Quick View" 2D Fallback | `NEEDS_REVIEW` | `src/ui/QuickViewDrawer.tsx` | Full portfolio readable for recruiters in a hurry / screen readers |
+| `4.6` | Accessible "Quick View" 2D Fallback | `CHANGED` | Removed (`CR-33`) | Full portfolio readable for recruiters in a hurry / screen readers |
 
 ### Phase 5: Art Pass & Visual Cohesion
 | ID | Sub-Phase | Status | Target Files | Done When |
 | --- | --- | --- | --- | --- |
-| `5.1` | Asset Sourcing, Auditing & GLB Optimization | `NEEDS_REVIEW` | `public/models/*`, `src/content/credits.ts` | 29 CC0/CC-BY GLBs welded & simplified (`537.5 KB → 346.3 KB`, `7,241 → 5,181` 1x tris) |
-| `5.2` | Unified Wood Textures & Palette Recolor | `NEEDS_REVIEW` | `src/scene/materials/cabinTextures.ts`, `src/scene/objects/RecoloredModel.tsx`, `src/scene/*` | Two-tone blue & cedar walls, framed windows, wood door & GLB props recolored to Firewatch palette + contact shadows |
-| `5.3` | Cozy Atmospheric Cabin Props | `NEEDS_REVIEW` | `src/scene/objects/DeskAtmosphere.tsx`, `src/scene/objects/ContactDeskSet.tsx`, `src/scene/objects/DeskLamp.tsx`, `src/scene/objects/VisitorHand.tsx`, `src/scene/furniture/*`, `src/scene/room/*` | Sofa + pillows, center table + plant, desk lamp, inkwell/quill/paper/envelope, retro radio, mug, binoculars, armchair, cot, visitor hand, wood door, framed windows & pines integrated |
-| `5.4` | Final Lighting & Keyframe Color Grading | `NEEDS_REVIEW` | `src/content/timeKeyframes.ts` | Sunset & Night look cinematic across final textured materials |
+| `5.1` | Asset Sourcing, Auditing & GLB Optimization | `DONE` | `public/models/*`, `src/content/credits.ts` | 29 CC0/CC-BY GLBs welded & simplified (`537.5 KB → 346.3 KB`, `7,241 → 5,181` 1x tris) |
+| `5.2` | Unified Wood Textures & Palette Recolor | `DONE` | `src/scene/materials/cabinTextures.ts`, `src/scene/objects/RecoloredModel.tsx`, `src/scene/*` | Two-tone blue & cedar walls, framed windows, wood door & GLB props recolored to Firewatch palette + contact shadows |
+| `5.3` | Cozy Atmospheric Cabin Props | `DONE` | `src/scene/objects/DeskAtmosphere.tsx`, `src/scene/objects/ContactDeskSet.tsx`, `src/scene/objects/DeskLamp.tsx`, `src/scene/objects/VisitorHand.tsx`, `src/scene/furniture/*`, `src/scene/room/*` | Sofa + pillows, center table + plant, desk lamp, inkwell/quill/paper/envelope, retro radio, mug, binoculars, armchair, cot, visitor hand, wood door, framed windows & pines integrated |
+| `5.4` | Final Lighting & Keyframe Color Grading | `DONE` | `src/content/timeKeyframes.ts` | Sunset & Night look cinematic across final textured materials |
 
 ### Phase 6: Watchtower Loading Flight, Audio, Mobile & Launch
 | ID | Sub-Phase | Status | Target Files | Done When |
 | --- | --- | --- | --- | --- |
-| `6.1` | Watchtower Parallax Loading & Window Zoom | `TODO` | `src/ui/LoadingOverlay.tsx` | Real asset progress + smooth zoom into cabin + Skip button |
-| `6.2` | Subtle Postprocessing & Quality Toggle | `TODO` | `src/systems/Effects.tsx` | Bloom + Vignette in High mode; clean fallback in Low mode |
-| `6.3` | Corner HUD (Time Scrubber, Mute, Credits, Quick View) | `TODO` | `src/ui/Hud.tsx`, `src/ui/CreditsModal.tsx` | Clean unobtrusive HUD working on desktop & mobile |
-| `6.4` | Optional Ambient & Interaction Audio | `TODO` | `src/systems/audioManager.ts`, `public/audio/*` | Day/night crossfade + subtle SFX (muted/opt-in safely) |
-| `6.5` | Mobile Touch, Cross-Browser & Iris Xe QA | `TODO` | All | 60 FPS desktop / 30–60 FPS mobile; responsive overlays |
+| `6.1` | Watchtower Parallax Loading & Window Zoom | `NEEDS_REVIEW` | `src/ui/LoadingOverlay.tsx`, `src/ui/intro/*`, `src/systems/CameraRig.tsx`, `src/scene/CabinCanvas.tsx` | Real asset progress + smooth zoom into cabin + Skip button |
+| `6.2` | Subtle Postprocessing & Quality Toggle | `NEEDS_REVIEW` | `src/systems/Effects.tsx`, `src/systems/preferences.ts` | Bloom + Vignette in High mode; clean fallback in Low mode |
+| `6.3` | Corner HUD (Time Scrubber, Mute, Credits, Quick View) | `NEEDS_REVIEW` | `src/ui/Hud.tsx`, `src/ui/TimeControl.tsx`, `src/ui/CreditsModal.tsx`, `src/systems/dayClock.ts` | Clean unobtrusive HUD working on desktop & mobile |
+| `6.4` | Optional Ambient & Interaction Audio | `NEEDS_REVIEW` | `src/systems/audioManager.ts`, `src/systems/AudioDirector.tsx` (synthesized, no audio files) | Day/night crossfade + subtle SFX (muted/opt-in safely) |
+| `6.5` | Mobile Touch, Cross-Browser & Iris Xe QA | `IN_PROGRESS` | All | 60 FPS desktop / 30–60 FPS mobile; responsive overlays. Checked in emulated phone sizes in Chrome only; real phones, Safari, Firefox and Iris Xe still to do |
 | `6.6` | Vercel Production Deploy & Live Smoke Test | `TODO` | `vercel.json`, `.env` (Vercel) | Live URL + working `/api/contact` verified |
 
 ---
@@ -186,6 +189,7 @@
 | Interior Lighting & Textures (`CR-26`) | 2026-12-29 | ~141 uncapped vs ~168 for the pre-`CR-22` build in the same run (1920x1050, AMD Radeon iGPU) | ~172–335 | ~50,000–60,000 | No new assets | Shadows redraw every third frame; longest start-up freeze ~0.5 s, was ~4.5 s before `SceneWarmup` and ~1.4 s in the pre-`CR-22` build |
 | Cabin Props, Hand & Evening Light (`CR-28`) | 2026-12-29 | ~67 uncapped vs ~59 for the `CR-27` build, alternating runs on a busy machine (1920x1050, AMD Radeon iGPU) | ~150–332 | ~53,000–114,000 | +84 KB (hand) | Props merge into one draw call per surface type |
 | Triangle Reduction (`CR-29`) | 2026-12-29 | ~86 uncapped vs ~84 for the `CR-28` build, within noise; measured before the board walls were merged (1920x1050, AMD Radeon iGPU) | ~94–292 | ~27,500–62,000 | −36 KB (hand) | Whole scene 90,980 → 57,688 triangles, shadow casters 32,337 → 19,293, meshes 305 → 284 |
+| Phase 6 Intro, HUD & Audio | 2026-12-29 | ~57–62 uncapped vs ~53–55 for the build before it, alternating runs on a busy machine (1920x1050, AMD Radeon iGPU) | unchanged | unchanged | First script 623 KB → 103 KB gzip; the 3D code (~460 KB) loads behind the intro | Cabin still takes about as long to appear (~8 s vs ~6.5 s in the same runs), now with the intro on screen in under 1 s |
 
 ---
 
@@ -219,3 +223,9 @@
   - Optimized Phase 5 assets & code: ran `@gltf-transform` `weld`, `simplify`, `dedup`, `prune` across all 29 GLBs (`537.5 KB → 346.3 KB`, cutting ~5,300 in-scene triangles across `pushpin`, `window_large`, `visitor_hand_v3`, `bed_cot`, `envelope_v2`, `radio_retro`, `sofa_cushion`, `paper_sheet`), instanced pushpins (`InstancedPushpins.tsx`) and 24 balcony balusters (`ExteriorBalcony.tsx`), and lowered distant segment counts in `Kitchenette.tsx` & `CenterTable.tsx` (~5,750 tris & ~39 draw calls saved).
   - Tuned Morning/Afternoon/Evening/Night keyframes in `src/content/timeKeyframes.ts` to complement textured wood grain and warm Desk Lamp pools.
   - Upgraded exterior landscape (`Waterfall.tsx`, `Wildfire.tsx`, `SmallTrees.tsx`, `MountainLayers.tsx`, `BigTrees.tsx`, `LookoutScene.tsx`) with painterly Firewatch depth: replaced flat ground disc with a continuous rolling valley heightfield (`sampleValleyHeight`), removed cardboard cutout tree cylinders in favor of `102` instanced + `3` hero feathered alpha-card pines (`foliageShader.ts` with wind sway, backlit needle rim glow, and monotonic depth mist), increased mountain ridgelines (`176–204` segments with backlit ridge rim & height fog in `mountainShader.ts`), grounded waterfall boulders & valley rocks on the heightfield, and added `@react-three/postprocessing` `Bloom` + `Vignette` + ACES Filmic `ToneMapping`.
+- **2026-12-29 (Phase 6 — Intro, HUD, Audio & Launch Preparation):**
+  - Built `6.1`–`6.4`: watchtower intro that flies through the lit window, high/low quality with automatic lowering on slow computers, corner controls for time, lamp, sound, quality and credits, and synthesized day and night sound (off until switched on).
+  - Phone layouts for the pinboard, map and books; taller view on upright screens; keyboard route to every station; fallback page if the 3D scene cannot load.
+  - The contact form no longer reports success when an email was not delivered (`src/utils/sendDispatch.ts`).
+  - Launch files: `vercel.json` headers, share image `public/og.jpg`, new favicon, `README.md`.
+  - **Before launch:** placeholder content in `src/content/*` must be replaced; `/tracker` is reachable on the live site by anyone who knows the address.

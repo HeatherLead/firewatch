@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { ArrowLeft, FileText, LampDesk } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { CAMERA_FOCUS_PRESETS } from '@/content/cameraPresets'
 import {
   FOCUSABLE_ORDER,
@@ -7,9 +7,9 @@ import {
 } from '@/stores/usePortfolioStore'
 
 /**
- * Minimal Phase 3 interaction HUD & global keyboard navigation:
+ * Hover label, back bar and global keyboard navigation:
  * - Esc returns from any focused station back to the seated view
- * - L toggles the desk lamp anytime
+ * - L toggles the desk lamp and M the sound
  * - 1-4 quick-focus stations from idle
  */
 export function FocusHud() {
@@ -17,12 +17,11 @@ export function FocusHud() {
   const activeTarget = usePortfolioStore((s) => s.activeTarget)
   const hoveredTarget = usePortfolioStore((s) => s.hoveredTarget)
   const hoveredLabel = usePortfolioStore((s) => s.hoveredLabel)
-  const lampOn = usePortfolioStore((s) => s.lampOn)
-  const quickViewOpen = usePortfolioStore((s) => s.quickViewOpen)
   const focusTarget = usePortfolioStore((s) => s.focusTarget)
   const requestReturn = usePortfolioStore((s) => s.requestReturn)
   const toggleLamp = usePortfolioStore((s) => s.toggleLamp)
-  const setQuickViewOpen = usePortfolioStore((s) => s.setQuickViewOpen)
+  const toggleMuted = usePortfolioStore((s) => s.toggleMuted)
+  const creditsOpen = usePortfolioStore((s) => s.creditsOpen)
 
   // Single centralized pointer cursor manager for all interactive 3D objects
   useEffect(() => {
@@ -34,11 +33,9 @@ export function FocusHud() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // Leave browser shortcuts alone, and Escape to the open credits dialog
+      if (e.ctrlKey || e.metaKey || e.altKey || creditsOpen) return
       if (e.key === 'Escape') {
-        if (quickViewOpen) {
-          setQuickViewOpen(false)
-          return
-        }
         requestReturn()
         return
       }
@@ -53,15 +50,13 @@ export function FocusHud() {
         return
       }
 
-      if (e.key === 'q' || e.key === 'Q') {
-        setQuickViewOpen(!quickViewOpen)
+      if (e.key === 'l' || e.key === 'L') {
+        toggleLamp()
         return
       }
 
-      if (quickViewOpen) return
-
-      if (e.key === 'l' || e.key === 'L') {
-        toggleLamp()
+      if (e.key === 'm' || e.key === 'M') {
+        toggleMuted()
         return
       }
 
@@ -73,7 +68,7 @@ export function FocusHud() {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [status, quickViewOpen, focusTarget, requestReturn, toggleLamp, setQuickViewOpen])
+  }, [status, creditsOpen, focusTarget, requestReturn, toggleLamp, toggleMuted])
 
   const preset = activeTarget ? CAMERA_FOCUS_PRESETS[activeTarget] : null
 
@@ -105,33 +100,6 @@ export function FocusHud() {
           </div>
         )
       )}
-
-      {/* Bottom-Right Quick Controls (Lamp + Quick View) */}
-      <div className="absolute bottom-4 right-4 z-20 flex flex-wrap items-center justify-end gap-1.5">
-        <button
-          type="button"
-          onClick={toggleLamp}
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium backdrop-blur-sm transition ${
-            lampOn
-              ? 'border-amber-400/60 bg-amber-500/25 text-amber-200'
-              : 'border-amber-300/20 bg-[#1b1218]/75 text-amber-100/80 hover:border-amber-300/45'
-          }`}
-          title="Toggle Desk Lamp (L)"
-        >
-          <LampDesk className="h-3.5 w-3.5" />
-          Lamp {lampOn ? 'On' : 'Off'} (L)
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setQuickViewOpen(true)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-300/25 bg-[#1b1218]/80 px-2.5 py-1.5 text-[11px] font-medium text-amber-100 backdrop-blur-sm transition hover:border-amber-300/55 hover:bg-[#2a1b22]"
-          title="Accessible 2D Quick View (Q)"
-        >
-          <FileText className="h-3.5 w-3.5 text-amber-300" />
-          Quick View (Q)
-        </button>
-      </div>
     </>
   )
 }

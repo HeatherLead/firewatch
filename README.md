@@ -1,32 +1,43 @@
-# React + TypeScript + Vite
+# Lookout Cabin Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+An interactive 3D portfolio set in a fire lookout cabin, with a day and night cycle outside the windows. Built with React, TypeScript, React Three Fiber and Vite.
 
-Currently, two official plugins are available:
+The visual style is inspired by Firewatch by Campo Santo. Not affiliated.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run it
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+`npm run build` makes the production version in `dist`, and `npm run lint` checks the code.
+
+## Make it yours
+
+| What | Where |
+| --- | --- |
+| Name, bio, email, links, skills | `src/content/profile.ts` |
+| Career stops on the map | `src/content/experience.ts` |
+| Project books | `src/content/projects.ts` |
+| Asset credits | `src/content/credits.ts` |
+| Page title and link preview | `index.html`, `public/og.jpg` |
+
+## Contact form
+
+The form posts to `api/contact.ts`, which sends email through [Resend](https://resend.com). Copy `.env.example` to `.env` and fill in the three values. In production, set the same three as environment variables in Vercel.
+
+## Deploy
+
+1. Import the repository in Vercel. It detects Vite by itself.
+2. Add `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL`.
+3. Deploy, then send yourself a message through the form.
+
+## Useful addresses
+
+- `/?skipIntro=1` goes straight to the cabin.
+- `/?debug` shows the frame rate and tuning sliders.
+
+Keys: `1` to `4` open the stations, `L` lamp, `M` sound, `Esc` back.
+
+`/tracker` shows the project tracker in development only.

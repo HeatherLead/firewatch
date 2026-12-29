@@ -137,8 +137,6 @@ export const TIME_KEYFRAMES: TimeKeyframe[] = [
   },
 ]
 
-export const DAY_CYCLE_DURATION_SECONDS = 240
-
 export interface DayNightSnapshot {
   t: number
   phase: DayPhaseName

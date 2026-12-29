@@ -38,7 +38,7 @@ export const PROJECTS: ProjectItem[] = [
     highlights: [
       '240s continuous Morning / Afternoon / Evening / Night cycle',
       'Instanced & cutout silhouette optimizations keeping <10k triangles',
-      'Accessible 2D Quick View fallback alongside full 3D navigation',
+      'Keyboard access to every station alongside full 3D navigation',
     ],
   },
   {

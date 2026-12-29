@@ -1,38 +1,14 @@
 import * as THREE from 'three'
 import {
-  DAY_CYCLE_DURATION_SECONDS,
   TIME_KEYFRAMES,
   type DayNightSnapshot,
-  type DayPhaseName,
   type TimeKeyframe,
 } from '@/content/timeKeyframes'
-
-/**
- * Centralized mutable day/night clock state read directly in useFrame
- * (zero React state re-renders per frame).
- * Initial t = 0.48 starts just as Afternoon enters Firewatch Evening sunset.
- */
-export const dayClockState = {
-  progress: 0.48,
-  paused: false,
-  cycleSeconds: DAY_CYCLE_DURATION_SECONDS,
-}
+import { getPhaseForProgress } from '@/systems/dayClock'
 
 /** Normalized clock times at which the sun crosses the horizon. */
 const SUNRISE_T = 0.964
 const SUNSET_T = 0.56
-
-export function setDayProgress(t: number) {
-  dayClockState.progress = ((t % 1) + 1) % 1
-}
-
-export function getPhaseForProgress(t: number): DayPhaseName {
-  const norm = ((t % 1) + 1) % 1
-  if (norm < 0.25) return 'Morning'
-  if (norm < 0.5) return 'Afternoon'
-  if (norm < 0.75) return 'Evening'
-  return 'Night'
-}
 
 // Pre-allocated scratch objects so sampling never allocates inside useFrame
 const scratchColorA = new THREE.Color()

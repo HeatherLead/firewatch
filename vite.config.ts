@@ -57,8 +57,17 @@ function localApiContactPlugin(): Plugin {
   }
 }
 
+/** Link previews need full image addresses. Vercel gives the live domain at build time. */
+function absoluteShareImagePlugin(): Plugin {
+  const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  return {
+    name: 'absolute-share-image',
+    transformIndexHtml: (html) => (domain ? html.replace('content="/og.jpg"', `content="https://${domain}/og.jpg"`) : html),
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), localApiContactPlugin()],
+  plugins: [react(), tailwindcss(), localApiContactPlugin(), absoluteShareImagePlugin()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

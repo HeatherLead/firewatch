@@ -49,8 +49,8 @@ export function BookReaderOverlay() {
   const nextProject = PROJECTS[(currentIdx + 1) % PROJECTS.length]
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-4 pt-20 pb-16">
-      <div className="pointer-events-auto relative grid w-full max-w-4xl overflow-hidden rounded-2xl border-4 border-[#4e2c1d] bg-[#f4e5c8] text-[#2b1a14] shadow-[0_25px_70px_rgba(0,0,0,0.65)] md:grid-cols-2">
+    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-3 pt-14 sm:p-4 sm:pb-16 sm:pt-20">
+      <div className="pointer-events-auto relative grid max-h-full w-full max-w-4xl overflow-y-auto overscroll-contain rounded-2xl border-4 border-[#4e2c1d] bg-[#f4e5c8] text-[#2b1a14] shadow-[0_25px_70px_rgba(0,0,0,0.65)] md:grid-cols-2">
         {/* Center spine crease shadow */}
         <div className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-6 -translate-x-1/2 bg-gradient-to-r from-black/10 via-black/20 to-black/10 md:block" />
 
@@ -65,7 +65,7 @@ export function BookReaderOverlay() {
         </button>
 
         {/* Left Page: Overview, Problem Solved, Stack & Links */}
-        <div className="flex flex-col justify-between border-b border-[#b99c74]/40 p-6 sm:p-8 md:border-b-0 md:border-r">
+        <div className="flex flex-col justify-between border-b border-[#b99c74]/40 p-5 sm:p-8 md:border-b-0 md:border-r">
           <div>
             <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#8f302b]">
               <BookOpen className="h-3.5 w-3.5" />
@@ -131,7 +131,7 @@ export function BookReaderOverlay() {
         </div>
 
         {/* Right Page: Description, Implementation, Highlights & Page Navigation */}
-        <div className="flex flex-col justify-between bg-[#efe0c0]/70 p-6 sm:p-8">
+        <div className="flex flex-col justify-between bg-[#efe0c0]/70 p-5 sm:p-8">
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#7a3f28]">
               Project Overview

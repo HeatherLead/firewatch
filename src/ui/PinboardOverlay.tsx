@@ -29,10 +29,19 @@ interface GraphLink extends SimulationLinkDatum<GraphNode> {
   color: string
 }
 
-const BOARD_W = 860
-const BOARD_H = 500
-const PAD_X = 95
-const PAD_Y = 72
+/** Board size in its own units, and how far the cards keep apart */
+interface BoardLayout {
+  width: number
+  height: number
+  padX: number
+  padY: number
+  linkDistance: number
+  profileRadius: number
+  cardRadius: number
+}
+
+const WIDE: BoardLayout = { width: 860, height: 500, padX: 95, padY: 72, linkDistance: 170, profileRadius: 98, cardRadius: 74 }
+const PHONE: BoardLayout = { width: 400, height: 590, padX: 80, padY: 58, linkDistance: 130, profileRadius: 94, cardRadius: 78 }
 
 function getEndpointId(endpoint: string | number | GraphNode): string {
   return typeof endpoint === 'object' ? endpoint.id : String(endpoint)
@@ -42,13 +51,13 @@ function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val))
 }
 
-function createInitialGraph(): { nodes: GraphNode[]; links: GraphLink[] } {
+function createInitialGraph({ width, height }: BoardLayout): { nodes: GraphNode[]; links: GraphLink[] } {
   const nodes: GraphNode[] = PINBOARD_NODES.map((data) => ({
     id: data.id,
     data,
-    x: BOARD_W / 2 + data.initialOffset[0] * (BOARD_W * 0.34),
-    y: BOARD_H / 2 + data.initialOffset[1] * (BOARD_H * 0.34),
-    ...(data.id === 'profile' ? { fx: BOARD_W / 2, fy: BOARD_H / 2 - 14 } : {}),
+    x: width / 2 + data.initialOffset[0] * (width * 0.34),
+    y: height / 2 + data.initialOffset[1] * (height * 0.34),
+    ...(data.id === 'profile' ? { fx: width / 2, fy: height / 2 - 14 } : {}),
   }))
 
   const links: GraphLink[] = PINBOARD_EDGES.map((edge) => ({
@@ -72,7 +81,9 @@ function PinboardBoard({ isFocused }: { isFocused: boolean }) {
     moved: boolean
   } | null>(null)
 
-  const [{ nodes, links }] = useState(createInitialGraph)
+  const [layout] = useState(() => (window.innerWidth < 640 ? PHONE : WIDE))
+  const { width, height, padX, padY } = layout
+  const [{ nodes, links }] = useState(() => createInitialGraph(layout))
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string>('profile')
   const [, setTick] = useState(0)
@@ -83,17 +94,17 @@ function PinboardBoard({ isFocused }: { isFocused: boolean }) {
         'link',
         forceLink<GraphNode, GraphLink>(links)
           .id((d) => d.id)
-          .distance(170)
+          .distance(layout.linkDistance)
           .strength(0.55),
       )
       .force('charge', forceManyBody().strength(-520))
-      .force('center', forceCenter(BOARD_W / 2, BOARD_H / 2 - 10))
-      .force('collide', forceCollide<GraphNode>((d) => (d.id === 'profile' ? 98 : 74)))
+      .force('center', forceCenter(layout.width / 2, layout.height / 2 - 10))
+      .force('collide', forceCollide<GraphNode>((d) => (d.id === 'profile' ? layout.profileRadius : layout.cardRadius)))
       .alphaDecay(0.045)
       .on('tick', () => {
         for (const node of nodes) {
-          node.x = clamp(node.x, PAD_X, BOARD_W - PAD_X)
-          node.y = clamp(node.y, PAD_Y, BOARD_H - PAD_Y)
+          node.x = clamp(node.x, layout.padX, layout.width - layout.padX)
+          node.y = clamp(node.y, layout.padY, layout.height - layout.padY)
         }
         setTick((t) => (t + 1) % 100000)
       })
@@ -103,7 +114,7 @@ function PinboardBoard({ isFocused }: { isFocused: boolean }) {
       simulation.stop()
       simRef.current = null
     }
-  }, [nodes, links])
+  }, [nodes, links, layout])
 
   const connectedMap = useMemo(() => {
     const map = new Map<string, Set<string>>()
@@ -121,10 +132,10 @@ function PinboardBoard({ isFocused }: { isFocused: boolean }) {
 
   const toBoardCoords = (clientX: number, clientY: number) => {
     const rect = boardRef.current?.getBoundingClientRect()
-    if (!rect || rect.width === 0 || rect.height === 0) return { x: BOARD_W / 2, y: BOARD_H / 2 }
+    if (!rect || rect.width === 0 || rect.height === 0) return { x: width / 2, y: height / 2 }
     return {
-      x: clamp(((clientX - rect.left) / rect.width) * BOARD_W, PAD_X, BOARD_W - PAD_X),
-      y: clamp(((clientY - rect.top) / rect.height) * BOARD_H, PAD_Y, BOARD_H - PAD_Y),
+      x: clamp(((clientX - rect.left) / rect.width) * width, padX, width - padX),
+      y: clamp(((clientY - rect.top) / rect.height) * height, padY, height - padY),
     }
   }
 
@@ -174,11 +185,11 @@ function PinboardBoard({ isFocused }: { isFocused: boolean }) {
 
   return (
     <div
-      className={`pointer-events-none fixed inset-0 z-20 flex items-center justify-center p-3 pt-16 pb-16 transition-opacity duration-300 sm:p-6 sm:pt-16 ${
+      className={`pointer-events-none fixed inset-0 z-20 flex items-center justify-center p-3 pt-14 transition-opacity duration-300 sm:p-6 sm:py-16 ${
         isFocused ? 'opacity-100' : 'opacity-0'
       }`}
     >
-      <div className="pointer-events-auto relative flex w-full max-w-5xl flex-col overflow-hidden rounded-2xl border-[6px] border-[#4e2c1d] bg-[#a87243] shadow-[0_26px_70px_rgba(8,5,8,0.75)]">
+      <div className="pointer-events-auto relative flex max-h-full w-full max-w-5xl flex-col overflow-y-auto overscroll-contain rounded-2xl border-[6px] border-[#4e2c1d] bg-[#a87243] shadow-[0_26px_70px_rgba(8,5,8,0.75)]">
         {/* Corkboard top header strip */}
         <div className="flex items-center justify-between border-b border-[#6b3f23]/40 bg-[#3c2116] px-4 py-2 text-[#f7ebd9]">
           <div className="flex items-center gap-2">
@@ -204,17 +215,17 @@ function PinboardBoard({ isFocused }: { isFocused: boolean }) {
         {/* Cork surface + SVG strings + HTML pin cards */}
         <div
           ref={boardRef}
-          className="relative w-full select-none overflow-hidden"
+          className="relative w-full shrink-0 select-none overflow-hidden"
           style={{
-            aspectRatio: `${BOARD_W} / ${BOARD_H}`,
-            maxHeight: '58vh',
+            aspectRatio: `${width} / ${height}`,
+            maxHeight: layout === WIDE ? '58vh' : undefined,
             backgroundImage:
               'radial-gradient(circle at 30% 25%, rgba(255,220,170,0.16), transparent 55%), radial-gradient(circle at 75% 70%, rgba(70,35,14,0.22), transparent 60%)',
           }}
         >
           {/* Yarn / string connections */}
           <svg
-            viewBox={`0 0 ${BOARD_W} ${BOARD_H}`}
+            viewBox={`0 0 ${width} ${height}`}
             preserveAspectRatio="none"
             className="pointer-events-none absolute inset-0 h-full w-full"
           >
@@ -252,8 +263,8 @@ function PinboardBoard({ isFocused }: { isFocused: boolean }) {
             const isNeighbor = hoveredId ? connectedMap.get(hoveredId)?.has(node.id) : false
             const dimmed = Boolean(hoveredId && !isHovered && !isNeighbor)
 
-            const leftPct = (node.x / BOARD_W) * 100
-            const topPct = (node.y / BOARD_H) * 100
+            const leftPct = (node.x / width) * 100
+            const topPct = (node.y / height) * 100
 
             return (
               <div
@@ -271,7 +282,7 @@ function PinboardBoard({ isFocused }: { isFocused: boolean }) {
                   })`,
                   backgroundColor: data.cardColor,
                 }}
-                className={`absolute w-32 cursor-grab rounded-sm border border-[#7c5432]/35 px-2.5 pb-2.5 pt-4 text-[#281810] shadow-[0_8px_18px_rgba(24,12,6,0.36)] transition-[box-shadow,opacity] active:cursor-grabbing sm:w-40 ${
+                className={`absolute w-32 touch-none cursor-grab rounded-sm border border-[#7c5432]/35 px-2.5 pb-2.5 pt-4 text-[#281810] shadow-[0_8px_18px_rgba(24,12,6,0.36)] transition-[box-shadow,opacity] active:cursor-grabbing sm:w-40 ${
                   data.kind === 'profile' ? 'sm:w-48 ring-2 ring-[#6b3c22]/30' : ''
                 } ${isSelected ? 'z-20 ring-2 ring-[#e85d2a]' : 'z-10'} ${
                   dimmed ? 'opacity-50' : 'opacity-100'

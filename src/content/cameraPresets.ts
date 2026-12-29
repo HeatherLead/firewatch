@@ -2,6 +2,9 @@ import type { FocusableTarget } from '@/stores/usePortfolioStore'
 
 export const SEATED_CAMERA_POSITION: [number, number, number] = [-1.78, 1.19, -1.0]
 
+/** Where the visitor stands when the loading flight comes in through the window */
+export const ARRIVAL_CAMERA_POSITION: [number, number, number] = [-1.62, 1.5, -0.25]
+
 export interface CameraFocusPreset {
   title: string
   subtitle: string

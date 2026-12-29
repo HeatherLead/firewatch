@@ -32,11 +32,11 @@ export function MapOverlay() {
 
   return (
     <div
-      className={`pointer-events-none fixed inset-0 z-20 flex items-center justify-center p-3 pt-16 pb-16 transition-opacity duration-300 sm:p-6 sm:pt-16 ${
+      className={`pointer-events-none fixed inset-0 z-20 flex items-center justify-center p-3 pt-14 transition-opacity duration-300 sm:p-6 sm:py-16 ${
         status === 'focused' ? 'opacity-100' : 'opacity-0'
       }`}
     >
-      <div className="pointer-events-auto relative grid w-full max-w-5xl overflow-hidden rounded-2xl border-[6px] border-[#4e2c1d] bg-[#e9d7b5] text-[#2b1a12] shadow-[0_26px_70px_rgba(8,5,8,0.75)] lg:grid-cols-[1.35fr_1fr]">
+      <div className="pointer-events-auto relative grid max-h-full w-full max-w-5xl overflow-y-auto overscroll-contain rounded-2xl border-[6px] border-[#4e2c1d] bg-[#e9d7b5] text-[#2b1a12] shadow-[0_26px_70px_rgba(8,5,8,0.75)] lg:grid-cols-[1.35fr_1fr]">
         {/* Close button */}
         <button
           type="button"

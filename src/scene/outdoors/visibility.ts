@@ -1,12 +1,12 @@
 import * as THREE from 'three'
-import { CAMERA_FOCUS_PRESETS, SEATED_CAMERA_POSITION } from '@/content/cameraPresets'
+import { ARRIVAL_CAMERA_POSITION, CAMERA_FOCUS_PRESETS, SEATED_CAMERA_POSITION } from '@/content/cameraPresets'
 import { CABIN_DIMS } from '@/scene/cabinConfig'
 
 type Vec3 = [number, number, number]
 
-/** Every place the camera can stand: the chair (over its adjustable height), the stations and the flights between. */
+/** Every place the camera can stand: the chair (over its adjustable height), the arrival, the stations and the flights between. */
 const EYES: Vec3[] = [1, SEATED_CAMERA_POSITION[1], 1.5].map((y) => [SEATED_CAMERA_POSITION[0], y, SEATED_CAMERA_POSITION[2]])
-for (const { position } of Object.values(CAMERA_FOCUS_PRESETS)) {
+for (const position of [ARRIVAL_CAMERA_POSITION, ...Object.values(CAMERA_FOCUS_PRESETS).map((preset) => preset.position)]) {
   for (const t of [0.33, 0.67, 1]) {
     EYES.push(SEATED_CAMERA_POSITION.map((v, i) => THREE.MathUtils.lerp(v, position[i], t)) as Vec3)
   }

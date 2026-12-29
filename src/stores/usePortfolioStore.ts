@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { GRAPHICS, INITIAL_MUTED, INITIAL_QUALITY, saveMuted } from '@/systems/preferences'
 
 export type InteractionStatus = 'idle' | 'flying' | 'focused' | 'returning'
 export type FocusableTarget = 'pinboard' | 'map' | 'books' | 'contact'
@@ -6,11 +7,20 @@ export type InteractiveTarget = FocusableTarget | 'lamp'
 export type QualityMode = 'high' | 'low'
 export type BookStage = 'stacked' | 'grabbing' | 'open' | 'returning'
 export type ContactStage = 'idle' | 'writing' | 'folding' | 'sent'
+/** Watchtower drawing up, zooming at its window, fading into the cabin, gone */
+export type IntroStage = 'loading' | 'zooming' | 'arriving' | 'done'
 export type ContactField = 'name' | 'email' | 'message'
 
 export const FOCUSABLE_ORDER: FocusableTarget[] = ['pinboard', 'map', 'books', 'contact']
 
 interface PortfolioState {
+  introStage: IntroStage
+  /** 0 to 1 */
+  loadProgress: number
+  /** The cabin has been drawn and can be shown */
+  sceneReady: boolean
+  sceneFailed: boolean
+
   status: InteractionStatus
   activeTarget: FocusableTarget | null
   hoveredTarget: InteractiveTarget | null
@@ -30,8 +40,12 @@ interface PortfolioState {
   lampOn: boolean
   quality: QualityMode
   muted: boolean
-  quickViewOpen: boolean
+  creditsOpen: boolean
 
+  setIntroStage: (stage: IntroStage) => void
+  reportProgress: (progress: number) => void
+  markSceneReady: () => void
+  markSceneFailed: () => void
   setHoveredTarget: (target: InteractiveTarget | null, label?: string | null) => void
   setHoveredBookId: (id: string | null, label?: string | null) => void
   focusTarget: (target: FocusableTarget) => void
@@ -43,12 +57,17 @@ interface PortfolioState {
   requestReturn: () => void
   completeReturn: () => void
   toggleLamp: () => void
-  setQuality: (quality: QualityMode) => void
+  lowerQuality: () => void
   toggleMuted: () => void
-  setQuickViewOpen: (open: boolean) => void
+  setCreditsOpen: (open: boolean) => void
 }
 
 export const usePortfolioStore = create<PortfolioState>((set, get) => ({
+  introStage: GRAPHICS.webgl ? 'loading' : 'done',
+  loadProgress: 0,
+  sceneReady: false,
+  sceneFailed: !GRAPHICS.webgl,
+
   status: 'idle',
   activeTarget: null,
   hoveredTarget: null,
@@ -60,9 +79,17 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   activeContactField: null,
   lastTypedAt: 0,
   lampOn: false,
-  quality: 'high',
-  muted: true,
-  quickViewOpen: false,
+  quality: INITIAL_QUALITY,
+  muted: INITIAL_MUTED,
+  creditsOpen: false,
+
+  setIntroStage: (introStage) => set({ introStage }),
+
+  reportProgress: (progress) => set((state) => ({ loadProgress: Math.max(state.loadProgress, progress) })),
+
+  markSceneReady: () => set({ sceneReady: true, loadProgress: 1 }),
+
+  markSceneFailed: () => set({ sceneFailed: true, introStage: 'done' }),
 
   setHoveredTarget: (hoveredTarget, hoveredLabel = null) =>
     set({ hoveredTarget, hoveredLabel: hoveredTarget ? hoveredLabel : null }),
@@ -75,8 +102,8 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
     }),
 
   focusTarget: (target) => {
-    const { status } = get()
-    if (status !== 'idle') return
+    const { status, introStage } = get()
+    if (status !== 'idle' || introStage !== 'done') return
     set({
       status: 'flying',
       activeTarget: target,
@@ -146,9 +173,13 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
 
   toggleLamp: () => set((state) => ({ lampOn: !state.lampOn })),
 
-  setQuality: (quality) => set({ quality }),
+  lowerQuality: () => set({ quality: 'low' }),
 
-  toggleMuted: () => set((state) => ({ muted: !state.muted })),
+  toggleMuted: () => {
+    const muted = !get().muted
+    saveMuted(muted)
+    set({ muted })
+  },
 
-  setQuickViewOpen: (quickViewOpen) => set({ quickViewOpen }),
+  setCreditsOpen: (creditsOpen) => set({ creditsOpen }),
 }))
