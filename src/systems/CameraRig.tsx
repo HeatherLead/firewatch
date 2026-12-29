@@ -19,7 +19,7 @@ const UP_VEC = new THREE.Vector3(0, 1, 0)
 const BASE_FOV = 56
 /** Upright phones get a taller view, so the desk and window still fit across it */
 const MIN_HORIZONTAL_FOV = 50
-const MAX_FOV = 74
+const MAX_FOV = 92
 
 const ARRIVAL_OFFSET = new THREE.Vector3(...ARRIVAL_CAMERA_POSITION).sub(new THREE.Vector3(...SEATED_CAMERA_POSITION))
 const ARRIVAL_SECONDS = 2.2
